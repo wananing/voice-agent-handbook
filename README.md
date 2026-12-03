@@ -78,13 +78,13 @@
 
 1. pipecat-flows 独立包停在 1.4.0。README、导入时的 `DeprecationWarning`、`pyproject.toml` 里 `pipecat-ai>=1.4.0,<1.5.0` 的版本锁，三处指向同一件事：Flows 从 pipecat-ai 1.5.0 起并入本体的 `pipecat.flows`，本体版本还多了 YAML / JSON 声明式流程。新项目应直接使用本体。（[pipecat-flows](04-projects/frameworks/pipecat-flows.md)，commit 96223f4）
 
-2. livekit-agents 旧的文本判停插件 `livekit-plugins-turn-detector` 已标为 deprecated。接替它的 `inference/eot/detector.py:TurnDetector` 只看最后 1.2 s 的 16 kHz 音频，常量在 `transports.py:_CLIENT_BUFFER_SECONDS`，阈值表 `languages.py:LOCAL_LANGUAGES` 里中文为 0.355，本地运行常驻约 108 MB。仓库没有给出中文准确率，手册把它作为 smart-turn v3.2 的对照组。（[turn-detection](03-mechanisms/turn-detection.md)，commit e7e7783）
+2. livekit-agents 旧的文本判停插件 `livekit-plugins-turn-detector` 已标为 deprecated。接替它的 `inference/eot/detector.py:TurnDetector` 只看最后 1.2 s 的 16 kHz 音频，常量在 `transports.py:_CLIENT_BUFFER_SECONDS`，阈值表 `languages.py:LOCAL_LANGUAGES` 里中文为 0.355，本地运行常驻约 108 MB（配套独立发布了 14 语种 `eot-bench`，但模型权重受 LiveKit Model License 约束，禁止脱离 LiveKit Agents 框架使用）。开放麦中文可微调基线首选 BSD-2-Clause 的 smart-turn v3.2（HF 公布中文测试集 n=929 准确率 85.79%）。（[turn-detection](03-mechanisms/turn-detection.md)，commit e7e7783）
 
 3. 六个 TTS 里只有 CosyVoice 2/3 支持文本流式输入，它的 `Qwen2LM.inference_bistream` 按训练时 5:15 的比例交错文本和语音 token，另外五个都需要一次性给出整段文本。代价是 `cosyvoice/cli/model.py` 里有一条 assert 写明 bistream 不能走 vLLM，Triton runtime 里也没有它。要吞吐就要放弃文本流式，手册的建议是改成短语级调用加音频流式输出。（[cosyvoice](04-projects/tts/cosyvoice.md)，commit 074ca6d）
 
 4. Qwen3-Omni 和 Step-Audio2 mini 的开源仓库都是整段音频输入，实时交互只在 DashScope Realtime 和 StepFun realtime console 这类云服务上提供。Qwen3-Omni 的本地 Web demo 要录完再点 Submit，`vllm serve` 只跑 Thinker、只出文本；Step-Audio2 输出可走 SSE 流式，输入按 25 s 切块整段送。Ultravox 只出文本（`ultravox/inference/infer.py:LocalInference.infer_stream`），语音输出需外接 TTS。（[model-matrix](05-comparison/model-matrix.md)）
 
-5. TEN Framework 的许可证在 Apache-2.0 上加了条款。`LICENSE` 第 1 条禁止部署到终端用户设备（含移动终端），并禁止以与 Agora 竞争的方式部署。计划把 agent 跑在设备上的，选型前先读这份许可。（[ten-framework](04-projects/frameworks/ten-framework.md)，commit ca00160c）
+5. TEN Framework 的许可证在 Apache-2.0 上加了条款。`LICENSE` 第 1 条禁止部署到终端用户设备（含移动终端），并禁止以与 Agora 竞争的方式部署（注：独立的 `ten-vad` 仓库去掉了终端设备禁令，仅保留禁止与 Agora 竞争条款）。计划把编排框架跑在设备上的，选型前先读这份许可。（[ten-framework](04-projects/frameworks/ten-framework.md)，commit ca00160c）
 
 6. S2S 上每个工具调用都要收口，被打断时也一样。一份实践笔记实测：结果已回传、正在播报时被打断，补一个极短的 `{"interrupted": true}` 结果，20 次中 20 次重新出声；不补，20 次中 15 次。这 40 次打断里卡死 0 次，重复调用 0 次。即使结果由本地直接播报，调用也要先收口。（[tool-calls](03-mechanisms/tool-calls.md)）
 
@@ -108,7 +108,7 @@
 
 仓库自述是 README 或 benchmark 文档里的数字，都注明出处。各家口径经常对不上，六个 TTS 的"首包延迟"就有四种起算点，矩阵页末尾列出了这些差异，没有强行对齐。
 
-其余是推断或待确认：从代码读出但没有跑过的，或者仓库里没有给出的。全库目前有 255 处"待确认"。[决策页第 5 节](05-comparison/decision-guide.md#5-本手册还没有数据支撑的决策点)从里面挑了 13 个真正影响选型的。排在最前面的三个是：各家 S2S 上游的服务端判停能不能关，这决定按键设备能不能用 S2S；上游收到工具结果后有没有静默收口的选项，这决定工具密集的产品选 S2S 还是半级联；开源理解端的首 token 延迟，这决定自托管半级联能不能达到首音要求。半级联整条链路现在没有任何实测，只有实验目标。
+其余是推断或待确认：从代码读出但没有跑过的，或者仓库里没有给出的。全库目前有 218 处"待确认"。[决策页第 5 节](05-comparison/decision-guide.md#5-本手册还没有数据支撑的决策点)从里面挑了 10 个真正影响选型的待实测项（主流云 S2S 的服务端判停关闭与静默收口能力、18 个开源模型权重的商用许可已对照官方文档和模型卡核实回填）。排在最前面的包括：开源理解端在单张 24–48 GB 推理卡上的首 token 延迟（决定自托管半级联能否达到首音要求）、跳过再生成后 S2S"本地直念"的端到端有内容首音、以及理解端和语义判停在儿童语音上的真实表现。半级联整条链路现在仍没有任何端到端实测，只有实验目标。
 
 ## 时效
 
@@ -142,7 +142,7 @@
 
 ## 许可
 
-手册文本和图采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。各开源项目的代码和权重许可以它们自己的仓库为准，项目页头部记录了代码许可，权重许可有不少还是待确认。
+手册文本和图采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。各开源项目的代码和权重许可以它们自己的仓库与官方模型卡为准，详见各项目页头部与 [model-matrix](05-comparison/model-matrix.md)（其中 `Spark-TTS-0.5B` 与 `fish-speech` 权重仅限非商用，`livekit/turn-detector` 仅限框架内使用）。
 
 ## 涉及的开源项目
 

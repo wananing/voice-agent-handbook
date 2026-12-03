@@ -3,11 +3,11 @@
 > 仓库：https://github.com/FunAudioLLM/CosyVoice
 > 分析基于：commit 074ca6d
 > 状态：草稿
-> 最后更新：2026-10-01
+> 最后更新：2026-12-02
 
 ## 定位
 
-阿里通义 FunAudioLLM 的 LLM-based 零样本 TTS，当前主力是 Fun-CosyVoice3-0.5B-2512（另有 CosyVoice2-0.5B、CosyVoice-300M 系列）。它面向需要中文质量、零样本克隆和低首包的生产场景。同类项目里，它是少数**同时**提供文本流式输入（README 叫 "Bi-Streaming"）、音频流式输出、vLLM 和 Triton + TensorRT-LLM 部署路径的开源 TTS，代码和权重许可也比较宽松。代码是 Apache-2.0；权重许可仓库里没写，待确认。
+阿里通义 FunAudioLLM 的 LLM-based 零样本 TTS，当前主力是 Fun-CosyVoice3-0.5B-2512（另有 CosyVoice2-0.5B、CosyVoice-300M 系列）。它面向需要中文质量、零样本克隆和低首包的生产场景。同类项目里，它是少数**同时**提供文本流式输入（README 叫 "Bi-Streaming"）、音频流式输出、vLLM 和 Triton + TensorRT-LLM 部署路径的开源 TTS，代码和主力权重许可干净：代码为 Apache-2.0，Hugging Face 官方模型卡上 `CosyVoice2-0.5B` 与 `Fun-CosyVoice3-0.5B-2512` 权重均为 Apache-2.0（注：一代 `CosyVoice-300M` 为 `CC-BY-NC-4.0` 非商用，商用选型需避开一代）。
 
 在 voice agent 里，它适合做级联链路的 TTS 节点：上游 LLM 的文本按短语切好后送进来，音频流式输出给播放端。
 

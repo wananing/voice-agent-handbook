@@ -21,7 +21,7 @@
 
 "未说完"后的处理：LiveKit 从 `min_delay` 换成 `max_delay`；Pipecat 继续收音、再开口整轮重判、3 s 兜底；TEN 启动 5 s 强制提交。
 
-**3. 服务端判停。** S2S 上游自己判（OpenAI `server_vad` / `semantic_vad`、Qwen `smart_turn`）。三种姿态：关掉（`turn_detection=null` 后自己 `commit` + `response.create`；Gemini Live 用 `activity_start / end`）；半关（`create_response=False`，服务端切段但不自动回复）；关不掉（只能调参，如 Nova Sonic `endpointing_sensitivity`，或在上游前做停顿压缩）。代价：零实现但参数受限、多数不能运行中切换；关不掉时句中停顿被切两段、松键前就调工具、偶尔只识别出一个字（实践笔记实测）。
+**3. 服务端判停。** S2S 上游自己判（OpenAI `server_vad` / `semantic_vad`、百炼 Qwen `smart_turn` / `semantic_vad`）。三种姿态：关掉（OpenAI 与百炼 Qwen-Omni-Realtime `turn_detection=null` 后自己 `commit` + `response.create`；Gemini Live 用 `automaticActivityDetection.disabled=true` 配 `activityStart / end`）；半关（OpenAI `server_vad` / `semantic_vad` 均支持 `create_response=False`，服务端切段但不自动回复）；关不掉（只能调参，如 Nova Sonic `endpointing_sensitivity`，或在上游前做停顿压缩）。代价：零实现但参数受限、多数不能运行中切换；关不掉时句中停顿被切两段、松键前就调工具、偶尔只识别出一个字（实践笔记实测）。
 
 **4. 按键 / 手动判停。** 松键、点击、`commit` 即回合结束，没有判停等待。VAD 退化为辅助：短按过滤、停顿压缩（按键期间静音超过 K 的帧不转发）、补充窗口（松键过早时等再按，合并成同一轮，见 turn-model 的 `holding`）。代价：需要按键或 UI；松键太早截尾；误触。
 
@@ -70,11 +70,11 @@
 
 进 trace：按键期间上游切段次数、被压缩静音总时长、短按丢弃次数及丢弃后 5 s 内再按比例、P 值和实际等待、补充窗口命中率。
 
-语义模型选型：中文开放麦先用 smart-turn v3.2（8 MB、CPU、BSD、可用自有数据微调）；LiveKit v1-mini 作对照（闭源、常驻约 108 MB、只看 1.2 s）；TEN Turn Detection 只在 ASR 可靠且有 GPU 时考虑。
+语义模型选型：中文开放麦先用 smart-turn v3.2（8 MB、CPU 12–36 ms、BSD-2-Clause、中文集准确率 85.79%，可用自有数据微调）；LiveKit v1-mini 作对照（权重限框架内使用、常驻约 108 MB、只看 1.2 s）；TEN Turn Detection 只在 ASR 可靠、有 GPU 且不触碰终端部署限制时考虑。
 
 ## 各项目怎么做
 
-- livekit-agents：VAD → turn detector EOU 概率 → 低于语言阈值时 `min_delay` 换 `max_delay`；`mode="dynamic"` 学习抬高 `min_delay`；有 STT 时等 final。`voice/audio_recognition.py:AudioRecognition._run_eou_detection`、`voice/endpointing.py:DynamicEndpointing`、`inference/eot/detector.py:TurnDetector`。S2S 关服务端判停：`voice/agent_activity.py:AgentActivity._resolve_rt_turn_detection_enabled`（会话开始决定一次；Gemini、AWS、Ultravox 关不掉）。
+- livekit-agents：VAD → turn detector EOU 概率 → 低于语言阈值时 `min_delay` 换 `max_delay`；`mode="dynamic"` 学习抬高 `min_delay`；有 STT 时等 final。`voice/audio_recognition.py:AudioRecognition._run_eou_detection`、`voice/endpointing.py:DynamicEndpointing`、`inference/eot/detector.py:TurnDetector`。S2S 关服务端判停：`voice/agent_activity.py:AgentActivity._resolve_rt_turn_detection_enabled`（会话开始决定一次；AWS、Ultravox 关不掉，Gemini 协议可关但插件暂硬编码不可关）。
 - pipecat：默认 `TurnAnalyzerUserTurnStopStrategy` + 本地 smart-turn v3.2，VAD 停 → 模型判 → 等 finalized 转写或 STT P99。`turns/user_turn_strategies.py:UserTurnStrategies`、`audio/turn/smart_turn/local_smart_turn_v3.py:LocalSmartTurnAnalyzerV3`；S2S 本地判停后 commit：`services/openai/realtime/llm.py:OpenAIRealtimeLLMService._handle_user_stopped_speaking`。
 - ten-framework：默认直接用 ASR final；可选 TEN Turn Detection，`unfinished` 后 5 s 强制提交。`main_control._on_asr_result`、`ext/ten_turn_detection/`（`TurnDetector.eval`、`_eval_force_chat`）。
 - openai-realtime-agents：服务端 `server_vad`（0.9 / 300 / 500 ms）；按键模式 `turn_detection` 置 null，松开 commit + `response.create`。`App.tsx:updateSession`、`App.tsx:handleTalkButtonUp`。

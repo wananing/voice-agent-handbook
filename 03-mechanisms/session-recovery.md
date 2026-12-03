@@ -1,7 +1,7 @@
 # 会话恢复与上下文同步：断线、重连、上游会话映射
 
 > 状态：草稿
-> 最后更新：2026-10-02
+> 最后更新：2026-12-02
 
 ## 问题是什么
 
@@ -23,7 +23,7 @@
 2. **本地镜像 + 全量 diff。** 本地维护一份"上游现在有什么"的镜像，本地上下文变化时算 diff，增删条目推给上游。LiveKit 的 OpenAI 插件是代表：`RemoteChatContext` 只在收到服务端确认后更新，`compute_chat_ctx_diff` 做 LCS diff。
 3. **只同步工具结果。** 建会话时把历史灌一次，之后本地上下文的其他变化一概不推，只把新完成的工具结果 diff 出来回传。Pipecat 所有 S2S 服务都是这个套路。
 4. **上游为真相，本地只做显示用的镜像。** 本地用服务端事件重建 history，只用于 UI 或转发给后台模型。openai-realtime-agents 是这样。
-5. **状态走 instructions，历史在建连时注入一次。** 会话中尽量不碰上游；需要的状态写进 instructions，近期历史在建连时打包成一条消息写入。qwen-audio-agent 是这样。
+5. **状态走 instructions，历史在建连就绪前打包注入一次。** 会话中途不碰上游历史；需要的状态写进 instructions（默认懒刷新），近期历史在建连完成收到 `session.updated` 后、标记 ready 前，用单条 `<restored_context>` user 消息经 `conversation.item.create` 写入一次（协议动作上仍属建会话后插入，而非建会话初始化参数）。qwen-audio-agent 是这样。
 
 和同步相关的几个子问题，各家的回答：
 
@@ -62,7 +62,7 @@
 | 做法 | 延迟 | 复杂度 | 对上游的依赖 | 失败模式 |
 |---|---|---|---|---|
 | 每轮全量拼 | 长会话预填变长；前缀稳定时可命中前缀缓存 | 最低 | 无 | 超出模型上下文（unmute 的 vLLM `--max-model-len=1536`，超长行为待确认） |
-| 镜像 + 全量 diff | 每次同步逐条发、等确认（LiveKit 统一等 5 s） | 高：要维护镜像、LCS diff、`previous_item_id` | 上游必须支持删除、插入条目 | 镜像和服务端不一致（LiveKit 没处理 `conversation.item.truncated`，镜像里可能仍是全文，待确认）；中途插入不一定被模型使用 |
+| 镜像 + 全量 diff | 每次同步逐条发、等确认（LiveKit 统一等 5 s） | 高：要维护镜像、LCS diff、`previous_item_id` | 上游必须支持删除、插入条目 | 镜像和服务端不一致（LiveKit 的 OpenAI 插件未处理 `conversation.item.truncated` 事件，镜像里仍是未截断全文）；中途插入不一定被模型使用 |
 | 只同步工具结果 | 无额外开销 | 低 | 只要求能回传工具结果 | 本地的摘要、截断、改写都不会到达上游，要生效必须重建会话 |
 | 上游为真相 | 无 | 低 | 完全依赖上游 conversation | 断线即丢（openai-realtime-agents 手动换 agent 时历史全丢） |
 | 状态走 instructions | 每次 `session.update` 让缓存作废：一份实践笔记实测首音 +80–200 ms（粗粒度更新）或 +150–270 ms（每轮更新） | 中 | 要求能中途更新 instructions | 更新太频繁时成本和首音都变差；更新太少时模型选错动作 |
@@ -102,7 +102,7 @@ LiveKit 的 `RealtimeCapabilities` 和 qwen-audio-agent 的 provider 能力位�
 | [pipecat](../04-projects/frameworks/pipecat.md) | 首次收到 context 时灌历史，之后只 diff 新完成的工具结果回传；OpenAI 不自动重连，`reset_conversation` 手动重建；Gemini 连续 3 次失败内自动重连并带 resumption handle；Nova 主动换会话 | `services/openai/realtime/llm.py:OpenAIRealtimeLLMService._handle_context` / `reset_conversation`、`services/google/gemini_live/llm.py:GeminiLiveLLMService._reconnect`、`services/aws/nova_sonic/session_continuation.py:SessionContinuationHelper` | `LLMContextSummarizer` 只改本地 context，要生效需重建会话，仓库里没有自动接线；历史灌入格式各服务不同 |
 | [pipecat-flows](../04-projects/frameworks/pipecat-flows.md) | 切节点时 `APPEND` 追加任务说明，`RESET` 用任务说明替换全部历史；`RESET_WITH_SUMMARY` 已废弃，改在 pre_action 推 `LLMSummarizeContextFrame` | `manager.py:FlowManager._update_llm_context` | 断线不涉及；flow `state` 只在内存 |
 | [openai-realtime-agents](../04-projects/frameworks/openai-realtime-agents.md) | 上下文以服务端 conversation 为准，SDK 用服务端事件重建本地 history，只用于 UI 和委派；委派时全量重发过滤后的历史，丢掉 function_call / output | `App.tsx:handleSelectedAgentChange` | 没有断线重连；手动换 agent 会断开重连、历史全丢 |
-| [qwen-audio-agent](../04-projects/frameworks/qwen-audio-agent.md) | 状态走 instructions，更新时默认不重发 `session.update`；建连收到 `session.updated` 后，把近期对话拼成一条 `<restored_context>` user 条目写入；指数退避重连；内容安全拒绝时隔离出错回合再重建 | `RealtimeFrontend.updateAgentContext`、`restoreRecentConversation`、`voice/reconnect-backoff.mjs:ReconnectBackoff`、`voice/realtime-recovery-context.mjs:RealtimeRecoveryContext` | 上游声明 `restoreConversationContext=false` 时跳过注入；注入效果无评测，待确认；后台 ACP 上下文按 owner 跨语音会话复用 |
+| [qwen-audio-agent](../04-projects/frameworks/qwen-audio-agent.md) | 会话中途不推历史，状态走 instructions（默认懒刷新）；建连收到 `session.updated` 后、标 ready 前，用一次 `conversation.item.create` 把近期对话拼成单条 `<restored_context>` user 条目写入；指数退避重连；内容安全拒绝时隔离出错回合再重建 | `RealtimeFrontend.updateAgentContext`、`restoreRecentConversation`、`voice/reconnect-backoff.mjs:ReconnectBackoff`、`voice/realtime-recovery-context.mjs:RealtimeRecoveryContext` | 协议上属建连后单次插入（非初始化参数），上游声明 `restoreConversationContext=false` 时跳过；召回效果无评测，待确认；后台 ACP 上下文按 owner 跨语音会话复用 |
 | [ten-framework](../04-projects/frameworks/ten-framework.md) | 级联：`LLMExec` 每轮整段发；S2S：断线 1 s 后重连，`_resume_context` 把 `message_context` 逐条 `conversation.item.create` 发回 | `openai_mllm_python/extension.py:OpenAIRealtime2Extension._handle_reconnect` | 没有退避和次数上限（注释说的 exponential backoff 未实现）；没有镜像、diff、错误分级；`message_context` 怎么积累在 `ten_ai_base` 包里，待确认 |
 | [unmute](../04-projects/full-duplex/unmute.md) | 每轮把完整 `chat_history` 发给 LLM，历史只在内存 | `Chatbot.preprocessed_messages` | 断线即丢；无截断、无摘要 |
 | [moshi](../04-projects/full-duplex/moshi.md) | 上下文是模型内部 token 缓存，断线即 `reset_streaming()` | `handle_chat` | 硬上限：moshi-server 4096 步（约 5.5 分钟）、360 s 超时；不能注入上下文 |
@@ -147,7 +147,7 @@ LiveKit 的 `RealtimeCapabilities` 和 qwen-audio-agent 的 provider 能力位�
 ```
 
 - 输入固定为"人设 + 状态块 + 从本地投影的历史 + 工具表"，历史在建会话参数里带入，assistant 一侧只放用户实际听到的文本，被打断的条目带显式标记。
-- 不重放镜像。resumption handle 能用就用，但只当优化，不能替代重灌（进程重启就没了）。
+- 不重放镜像。resumption handle 能用就用，但只当优化，不能替代重灌（进程重启就没了）。选用默认带全量 diff 和镜像重放的框架（如 `livekit-agents` 的 OpenAI Realtime 插件）时：业务代码不要在会话中途调 `update_chat_ctx` 改写历史（避免触发 LCS diff 往上游插删文本条目），状态变化只走两轮间的 `update_instructions`；断线或换会话不要依赖插件内置 `_reconnect` 的 `RemoteChatContext` 镜像重放（源码未处理 `truncated` 且丢弃全部工具调用），改用 `RealtimeModelFallbackAdapter.restart_session()` 或外层重建器从已截断的本地 `chat_ctx` 新建会话。
 - 往音频会话灌文本历史后，模型可能改用纯文本回复。trace 要记每轮的回复模态；出现纯文本回复时交给本地 TTS 出声，同一会话里反复出现就在下一个空档换会话。
 - 错误分四类，按回合计重建预算（例如 3 次、指数退避、连接稳定一段时间后清零，参考 Pipecat Gemini 和 AWS 的取值）：
 

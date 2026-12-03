@@ -1,7 +1,7 @@
 # 打断与截断：按实际播放位置收口
 
 > 状态：草稿
-> 最后更新：2026-10-02
+> 最后更新：2026-12-02
 
 ## 问题是什么
 
@@ -95,8 +95,8 @@ agent 正在说话，用户开口了（或者按了键、点了屏幕、打了�
 
 | 粒度 | 做法 | 例子 |
 |---|---|---|
-| 级联、词级 | TTS 按播放时刻释放带时间戳的词，只有播到的词进 assistant 消息 | Pipecat（按 pts 释放 `TTSTextFrame`）、unmute（`TextToSpeech.__aiter__` 按 `start_s` 排队） |
-| 级联、估算 | 文本和音频同步器按语速匀速推进，算出"已播文本" | LiveKit `synchronized_transcript`（中文按单字切） |
+| 级联、词级 | TTS 按播放时刻释放带时间戳的词，只有播到的词进 assistant 消息 | Pipecat（默认按 pts 释放 `TTSTextFrame`）、unmute（`TextToSpeech.__aiter__` 按 `start_s` 排队）、LiveKit（显式开启 `use_tts_aligned_transcript=True` 且云 TTS 插件支持 `TimedString` 时） |
+| 级联、估算 | 文本和音频同步器按语速匀速推进，算出"已播文本" | LiveKit 默认路径 `synchronized_transcript`（`use_tts_aligned_transcript` 默认关，中文按单字切） |
 | S2S、按播放位置 truncate | 按播放器回报的位置发 `conversation.item.truncate{audio_end_ms}`；位置为 0 时删除条目 | LiveKit（`playback_position` 来自播放器） |
 | S2S、按墙钟估算 truncate | 从收到首个音频 delta 起算墙钟时间，`audio_end_ms = min(墙钟经过时间, 已收音频时长)` | Pipecat（没扣播放缓冲，偏大） |
 | 只记"开没开始播" | 收到 `playback.started` 才写转写，开始播了就写全文 | qwen-audio-agent |
@@ -106,7 +106,7 @@ agent 正在说话，用户开口了（或者按了键、点了屏幕、打了�
 
 - **指代错位**：模型说"有三条路线：A、B、C"，只播到 A 就被打断，用户说"第二个吧"，模型按全文理解成 B，用户其实不知道 B 是什么。
 - **以为已告知**：注意事项、价格、确认问题在没播出的部分里，模型后面不会再说。
-- **重连回放全文**：上下文镜像里存的是全文，断线重建会话时把用户从没听到的内容当作历史灌回上游（LiveKit 的推断风险，见下文"各解法的代价"）。
+- **重连回放全文**：上下文镜像里存的是全文，断线重建会话时把用户从没听到的内容当作历史灌回上游（LiveKit 的 OpenAI 插件实锤存在此问题，见下文"各解法的代价"）。
 
 OpenAI Realtime 的截断原语在 LiveKit 里的落法可作参考（`llm/_realtime/openai.py:RealtimeSession.truncate`）：
 
@@ -137,11 +137,11 @@ OpenAI Realtime 的截断原语在 LiveKit 里的落法可作参考（`llm/_real
 | 服务端事件触发 | 零实现 | 参数受上游控制；本地的打断门槛被绕过（LiveKit 开服务端判停时直接忽略本地音频打断，`allow_interruptions=False` 也不成立） |
 | 最短时长 0.5 s | 挡掉短噪声 | 每次真打断都晚 0.5 s 停 |
 | 暂停-恢复 | 误打断不丢内容 | 需要输出支持 pause；设备深缓冲下难做；恢复后用户可能已错过上下文 |
-| 一次性清空 | 简单 | 迟到帧会被当成新回复播出（Pipecat 读代码推断，是否真会发生取决于上游 cancel 后还发不发 delta，待确认） |
+| 一次性清空 | 简单 | 迟到帧会被当成新回复播出（OpenAI Realtime WebSocket 按实时 5–10 倍速度生成音频，cancel 到达前已在途的帧仍会到达客户端，Pipecat 无代际过滤时会漏播） |
 | 代际过滤 | 任何时刻到达的旧帧都能判 | 每个出声来源都要带编号；长生命周期任务要每次重领租约，否则会出现"每个连接只有第一轮有声音"（一份实践笔记记录的 bug） |
 | 按回执截断 | 上下文和用户听到的一致 | 设备要实现播放回执；回执超时要有估算兜底 |
 | 按墙钟截断 | 不依赖设备 | 没扣播放缓冲，`audio_end_ms` 偏大，模型以为用户多听了一截 |
-| 不截断 | 零实现 | 模型以为用户听到了全文：指代错位、该说的不再说；LiveKit 推断还有一层：服务端镜像没处理 `conversation.item.truncated`，重连重放时被截断的回复可能以全文回到上游（待确认） |
+| 不截断 | 零实现 | 模型以为用户听到了全文：指代错位、该说的不再说；LiveKit 还有一层：OpenAI 插件服务端镜像未处理 `conversation.item.truncated`（`llm/_realtime/openai.py:1226-1240`），`_reconnect` 重放镜像时被截断的回复会以全文回到上游 |
 | 写已播 + 标记 | 模型知道自己被打断，可以接着问"你想说什么" | 标记写法各家不同，对模型后续输出的影响没有项目验证过（待确认） |
 | 全文写入 | 简单 | 等于不截断 |
 
@@ -149,11 +149,11 @@ OpenAI Realtime 的截断原语在 LiveKit 里的落法可作参考（`llm/_real
 
 | 项目 | 做法 | 代码路径 | 备注 |
 |---|---|---|---|
-| [livekit-agents](../04-projects/frameworks/livekit-agents.md) | 级联由本地 VAD 触发，S2S 开服务端判停时由 `input_speech_started` 触发；门槛 `min_duration` / `min_words` / adaptive / AEC 预热；支持暂停的输出先暂停、2 s 无回合则恢复；打断时 `clear_buffer()`，按播放器回报记 `partial` / `skipped`，`partial` 调 `rt_session.truncate(audio_end_ms=播放位置)`，`skipped` 从服务端删除；本地消息只写已转发文本并标 `interrupted=True` | `voice/agent_activity.py:AgentActivity._interrupt_by_audio_activity`、`_on_input_speech_started`、`voice/turn.py:InterruptionOptions`、`voice/generation.py:forward_generation`、`llm/_realtime/openai.py:RealtimeSession.truncate` | 中文已播文本按单字匀速估算；Gemini、AWS 不支持截断，只改本地；服务端镜像未处理 `truncated` 事件（推断） |
-| [pipecat](../04-projects/frameworks/pipecat.md) | 用户回合开始即广播 `InterruptionFrame`；各 processor 重建处理 task、丢可打断帧；TTS 清缓冲取消 context；输出端清音频和时钟队列；级联按 pts 词级截断；OpenAI Realtime 按墙钟发 truncate，Gemini Live 不截断 | `processors/frame_processor.py:FrameProcessor.broadcast_interruption`、`_start_interruption`、`services/tts_service.py:TTSService._handle_interruption`、`transports/base_output.py:MediaSender.handle_interruptions`、`services/openai/realtime/llm.py:_truncate_current_audio_response` | 没有代际或回合 id 过滤迟到帧；`_handle_evt_audio_delta` 不比对已取消的 `response_id`（推断） |
+| [livekit-agents](../04-projects/frameworks/livekit-agents.md) | 级联由本地 VAD 触发，S2S 开服务端判停时由 `input_speech_started` 触发；门槛 `min_duration` / `min_words` / adaptive / AEC 预热；支持暂停的输出先暂停、2 s 无回合则恢复；打断时 `clear_buffer()`，按播放器回报记 `partial` / `skipped`，`partial` 调 `rt_session.truncate(audio_end_ms=播放位置)`，`skipped` 从服务端删除；本地消息只写已转发文本并标 `interrupted=True` | `voice/agent_activity.py:AgentActivity._interrupt_by_audio_activity`、`_on_input_speech_started`、`voice/turn.py:InterruptionOptions`、`voice/generation.py:forward_generation`、`llm/_realtime/openai.py:RealtimeSession.truncate` | 默认按单字匀速估算已播文本（显式开 `use_tts_aligned_transcript=True` 且插件支持才用词级时间戳）；Gemini、AWS 不支持截断，只改本地；OpenAI 插件服务端镜像未处理 `truncated` 事件 |
+| [pipecat](../04-projects/frameworks/pipecat.md) | 用户回合开始即广播 `InterruptionFrame`；各 processor 重建处理 task、丢可打断帧；TTS 清缓冲取消 context；输出端清音频和时钟队列；级联按 pts 词级截断；OpenAI Realtime 按墙钟发 truncate，Gemini Live 不截断 | `processors/frame_processor.py:FrameProcessor.broadcast_interruption`、`_start_interruption`、`services/tts_service.py:TTSService._handle_interruption`、`transports/base_output.py:MediaSender.handle_interruptions`、`services/openai/realtime/llm.py:_truncate_current_audio_response` | 没有代际或回合 id 过滤迟到帧；`_handle_evt_audio_delta` 不比对已取消的 `response_id` |
 | [pipecat-flows](../04-projects/frameworks/pipecat-flows.md) | 沿用 pipecat；特有的是函数 `cancel_on_interruption` 默认 False，插话不取消函数，边函数仍完成节点切换 | `types.py:FlowsFunctionSchema`、`FlowsDirectFunctionWrapper._initialize_metadata` | 在独立包锁定的 pipecat 1.4.x 上的确切行为待确认 |
 | [ten-framework](../04-projects/frameworks/ten-framework.md) | 级联：部分转写 > 2 字符（或 VAD 起说、判停扩展的 `flush`）触发；`_interrupt` 依次 `flush_llm`、`tts_flush`、给 `agora_rtc` 发 `flush`；TTS 按 `request_id` 丢迟到文本。S2S：上游 `speech_started` → 只 flush 播放 | `ex/voice-assistant/.../main_python/extension.py:MainControlExtension._interrupt`、`_on_asr_result`、`openai_mllm_python/extension.py:start_connection` | 不截断上下文；S2S 的 truncate 被注释掉；`agora_rtc` flush 的行为（预编译包）待确认 |
-| [openai-realtime-agents](../04-projects/frameworks/openai-realtime-agents.md) | 语音打断交给服务端 VAD；按键按下、发文本时 `interrupt()`：WebRTC 下只发 `response.cancel` + `output_audio_buffer.clear`，不发 truncate；收到 `conversation.item.truncated` 时 retrieve 刷新本地镜像 | SDK `openaiRealtimeWebRtc.mjs:OpenAIRealtimeWebRTC.interrupt` | 服务端是否按播放位置自动截断待确认；委派中被打断时 `fetch` 不取消，过时答案可能被念出来（推断） |
+| [openai-realtime-agents](../04-projects/frameworks/openai-realtime-agents.md) | 语音打断交给服务端 VAD；按键按下、发文本时 `interrupt()`：WebRTC 下只发 `response.cancel` + `output_audio_buffer.clear`，不发 truncate；收到 `conversation.item.truncated` 时 retrieve 刷新本地镜像 | SDK `openaiRealtimeWebRtc.mjs:OpenAIRealtimeWebRTC.interrupt` | OpenAI 官方文档确认 WebRTC / SIP 路径由服务端按实际下发位置自动截断；委派中被打断时 `fetch` 不取消，过时答案可能被念出来（推断） |
 | [qwen-audio-agent](../04-projects/frameworks/qwen-audio-agent.md) | 服务端 `speech_started`、手动文本、客户端 `interrupt` 三个入口动作一致：回合代际 +1、关闭播报窗口、发 `PLAYBACK_CLEAR`、响应队列代际 +1 并 `response.cancel`；单槽位上游超时则重连；取消期间的事件标 `suppressed` | `RealtimeInputRuntime.#startSpeech`、`RealtimeResponseSlot.recover`、`announcement-manager.mjs:AnnouncementManager.dismissActive` | 不发 truncate；收到 `playback.started` 才写转写，开始播了就写全文；过期回合的工具调用回 `{status:'superseded'}` |
 | [xiaozhi-esp32](../04-projects/devices/xiaozhi-esp32.md) | 按键、点击、唤醒词都发 `abort`；按键路径切到 Listening 并 `ResetDecoder`，`playback_generation_` 拒掉等队列空位的旧包 | `Application::AbortSpeaking`、`main/audio/audio_service.cc:AudioService` | 点击只发 `abort` 不切状态，已缓冲的最多约 1.2 s 音频可能播完（推断，待实机确认）；没有播放回执 |
 | [xiaozhi-esp32-server](../04-projects/devices/xiaozhi-esp32-server.md) | `abort` → 置 `client_abort`、清队列、回 `tts stop`；语音打断在判停 + ASR 完成后才发生，设备声明服务端 AEC 时 VAD 有声即打断；每轮 uuid（`sentence_id`）丢旧音频 | `abortHandle.py:handleAbortMessage`、`receiveAudioHandle.py:startToChat`、`sendAudioHandle.py` | 全文写入历史，无打断标记；manual 模式不做语音打断 |

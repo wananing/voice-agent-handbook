@@ -1,10 +1,10 @@
 # FunASR
 
 > 仓库：https://github.com/modelscope/FunASR
-> 许可：代码 MIT；模型权重在 ModelScope 另有许可，待确认（见仓库 LICENSE 文件）
+> 许可：代码 MIT；Hugging Face 官方权重（`paraformer-zh`、`fsmn-vad`、`ct-punc`、`Fun-ASR-Nano-2512`）为 Apache-2.0，仓内另附 `MODEL_LICENSE`（FunASR Model License v1.1，允许商用，需保留署名与模型名）
 > 分析基于：commit 12e417f
 > 状态：草稿
-> 最后更新：2026-10-01
+> 最后更新：2026-12-02
 
 ## 定位
 

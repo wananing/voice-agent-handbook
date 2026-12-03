@@ -12,10 +12,10 @@
 
 **（a）上下文同步**
 - 无状态全量拼：级联、无状态端到端模型（Qwen3-Omni、Step-Audio 2、Ultravox）。只有长度问题。代价最低，超长会溢出（unmute vLLM `--max-model-len=1536`）。
-- 本地镜像 + 全量 diff：LiveKit OpenAI 插件（`RemoteChatContext` + `compute_chat_ctx_diff` LCS diff，每次同步等确认，统一 5 s）。代价：复杂，要求上游能删改条目；镜像没处理 `conversation.item.truncated`，可能仍是全文（需实测）；中途插入不一定被模型使用。
+- 本地镜像 + 全量 diff：LiveKit OpenAI 插件（`RemoteChatContext` + `compute_chat_ctx_diff` LCS diff，每次同步等确认，统一 5 s）。代价：复杂，要求上游能删改条目；镜像未处理 `conversation.item.truncated`，保留未截断全文；中途插入不一定被模型使用。
 - 只同步工具结果：Pipecat 所有 S2S 服务。建会话灌一次历史，之后只回传新工具结果。代价：本地摘要、截断、改写到不了上游，要生效必须重建。
 - 上游为真相：openai-realtime-agents，本地 history 只用于 UI 和委派。断线即丢。
-- 状态走 instructions + 建连注入一次历史：qwen-audio-agent。代价：每次 `session.update` 让缓存作废，实践笔记实测首音 +80–200 ms（粗粒度更新）或 +150–270 ms（每轮更新），未命中缓存输入 ×3.2。
+- 状态走 instructions + 建连就绪前单次 `conversation.item.create` 打包注入历史：qwen-audio-agent（协议上仍属建连后插入，非初始化参数）。代价：每次 `session.update` 让缓存作废，实践笔记实测首音 +80–200 ms（粗粒度更新）或 +150–270 ms（每轮更新），未命中缓存输入 ×3.2。
 
 关键事实：
 - 工具结果回传是所有 S2S 实现里唯一在会话中途稳定同步的内容。

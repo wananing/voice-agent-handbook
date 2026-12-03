@@ -1,10 +1,10 @@
 # livekit-agents
 
 > 仓库：https://github.com/livekit/agents
-> 许可：Apache-2.0（Krisp 降噪插件为商业授权）（见仓库 LICENSE 文件）
+> 许可：代码 Apache-2.0；`turn-detector` 与本地 `v1-mini` 判停权重为 LiveKit Model License（仅限配合 LiveKit Agents 使用，禁止独立拆出）；Krisp 降噪插件为商业授权
 > 分析基于：commit e7e7783（`livekit-agents` 1.8.3）
 > 状态：草稿
-> 最后更新：2026-10-02
+> 最后更新：2026-12-02
 
 下文路径默认相对 `livekit-agents/livekit/agents/`，插件路径相对 `livekit-plugins/`。标"推断"的是按代码路径推出、没有跑过的结论。
 
@@ -116,16 +116,16 @@ room_io 输出（AudioSource）→ 房间
 
 - **旧插件** `livekit-plugins-turn-detector`（`english` / `multilingual`）是文本模型，输入最近 6 轮对话、最多 128 token（`turn_detector/base.py` 的 `MAX_HISTORY_TURNS` / `MAX_HISTORY_TOKENS`），用 ONNX 在共享推理进程里跑。`__init__.py` 里已经标为 deprecated。
 - **新版** `inference/eot/detector.py:TurnDetector`。`v1` 走云端，`v1-mini` 走本地。本地版常驻约 108 MB，只吃最后 1.2 s 的 16 kHz 音频（`inference/eot/transports.py:_CLIENT_BUFFER_SECONDS`）。各语言阈值见 `inference/eot/languages.py:LOCAL_LANGUAGES`，其中 `zh: 0.355`。
-- 两代的训练数据和中文准确率，仓库里都没有，待确认。
+- LiveKit 另在独立仓库 `livekit/eot-bench`（Apache-2.0）与 `livekit/eot-bench-data` 公布了覆盖 14 语种（含中文，不含儿童语音）的判停基准；注意 `turn-detector` 与 `v1-mini` 权重受 LiveKit Model License 约束，禁止脱离 LiveKit Agents 框架使用。
 
 **`turn_detection` 模式**：`voice/turn.py:TurnDetectionMode` 取 `"stt"`、`"vad"`、`"realtime_llm"`、`"manual"`，或者一个检测器对象。不传时按 realtime_llm → vad → stt → manual 的顺序自动选。`"manual"` 配合 `AgentSession.commit_user_turn()` / `clear_user_turn()`，可以做按键说话。
 
-**实时模型能不能外置判停：能，但取决于上游。**
+**实时模型能不能外置判停：能，但取决于上游与插件实现。**
 
 - 判定在 `AgentActivity._resolve_rt_turn_detection_enabled`，会话开始时决定一次，运行中不能切换。
 - 只有上游声明了 `can_disable_turn_detection`，并且用户显式配了 VAD 加 turn detector（或 `"vad"` 模式、自适应打断），或者用了 `"manual"`，才会关掉服务端判停。关掉的方式是建会话时传 `turn_detection_disabled=True`（`llm/_realtime/openai.py:RealtimeModel.session`）。
 - OpenAI 插件还支持一种"半关闭"：`create_response=False` 时，服务端仍然切段，但不自动回复，框架按客户端判停处理（`llm/_realtime/openai.py:_server_turn_taking_enabled`）。
-- Gemini、AWS、Ultravox 等上游声明不能关。对这类上游，客户端配置的检测器会被忽略，只打一条 warning（`AgentActivity._validate_turn_detection`）。
+- Gemini、AWS、Ultravox 等插件声明不能关（注：Gemini Live 官方协议本身支持 `automaticActivityDetection.disabled=true` 配 `activityStart/End` 手动划窗，LiveKit 插件因自身管线尚未适配该机制而硬编码为 `False`，见 `livekit-plugins-google/.../realtime_api.py:452`）。对这类插件，客户端配置的检测器会被忽略，只打一条 warning（`AgentActivity._validate_turn_detection`）。
 
 ### [打断与截断](../../03-mechanisms/interruption.md)
 
@@ -150,12 +150,12 @@ room_io 输出（AudioSource）→ 房间
 **按播放位置截断**
 
 - `voice/generation.py:forward_generation` 在打断时先 `clear_buffer()`，再等播放器回报。确实播出过本段帧的，记为 `partial`，同时记录 `playback_position` 和 `synchronized_transcript`；一帧都没播出的记为 `skipped`。
-- `synchronized_transcript` 是估算值：文本和音频同步器按语速匀速推进，中文按单字切（`voice/transcription/synchronizer.py`）。
+- `synchronized_transcript` 默认是估算值：`use_tts_aligned_transcript` 默认关闭，文本和音频同步器按语速匀速推进，中文按单字切；显式开启 `use_tts_aligned_transcript=True` 且所接云 TTS 插件声明 `aligned_transcript=True`（ElevenLabs、Cartesia 等）时，才按 `TimedString` 词级时间戳推进（`voice/agent_session.py:482-485`、`voice/transcription/synchronizer.py:239-256`）。
 - 级联：本地 assistant 消息只写已转发的文本，并标 `interrupted=True`。
 - 实时模型：在 `_realtime_generation_task_impl` 里，`partial` 的消息调用 `rt_session.truncate(message_id, audio_end_ms=播放位置, audio_transcript=已播文本)`，前提是上游声明了 `message_truncation`。
   - OpenAI 实现（`llm/_realtime/openai.py:RealtimeSession.truncate`）：音频模态发 `conversation.item.truncate`，播放位置为 0 时改发 `conversation.item.delete`；文本模态则用已播文本"删了再建"这条 item。
   - `skipped` 的消息用 `update_chat_ctx(agent._chat_ctx)` 从服务端删掉。
-- 待确认（推断）：OpenAI 插件没有处理 `conversation.item.truncated` 事件，服务端镜像 `RemoteChatContext` 里仍是完整文本。重连时重放的是镜像，被截断的回复可能以全文形式回到上游。
+- OpenAI 插件在音频模态下 `truncate()` 不更新 `_remote_chat_ctx`，接收循环也没有处理 `conversation.item.truncated` 事件（`llm/_realtime/openai.py:998-1007, 1226-1240`），服务端镜像 `RemoteChatContext` 里保留的仍是未截断全文。`_reconnect` 重放镜像时会把未播完的回复按全文灌回上游（`RealtimeModelFallbackAdapter` 则用已截断的本地 `agent._chat_ctx` 新建会话）。
 - Gemini、AWS 不支持截断，只在本地改写 assistant 消息，上游保留完整回复。
 
 ### [首音优化](../../03-mechanisms/first-audio.md)
@@ -261,7 +261,7 @@ room_io 输出（AudioSource）→ 房间
 - **统一抽象的代价**：两条路径共享 API，但很多行为只在一侧成立，比如抢先生成、`max_tool_steps`、占位结果只在级联，截断只在支持它的上游。读文档时容易以为"都支持"，要看 `RealtimeCapabilities` 才能确定。
 - **实时模型下受制于上游**：能不能外置判停、能不能截断、能不能静默收口、历史能不能改，全看上游声明。框架提供的是"能力位 + 降级"，没法越过上游的限制。上游不能关判停时，本地 turn detector 直接失效。
 - **工具结果回传偏保守**：实时路径要等所有排队发言播完才回传。同步工具在打断后会拖住下一轮，最长约 5 s（`voice/speech_handle.py:INTERRUPTION_TIMEOUT`）。
-- **上下文一致性有缝**：`say()` 走 TTS 时只写本地上下文，要等下一次全量 diff 才同步到上游。重连重放的是服务端镜像而不是"用户听到的"，被截断的回复和工具调用都可能丢或失真（推断）。
+- **上下文一致性有缝**：`say()` 走 TTS 时只写本地上下文，要等下一次全量 diff 才同步到上游。OpenAI 插件内置 `_reconnect` 重放的是服务端镜像而不是"用户听到的"，被截断的回复按全文重放且丢弃全部工具调用；生产中重连或换会话应走 `RealtimeModelFallbackAdapter.restart_session()`。
 - **往音频会话里灌文本历史有风险**：框架专门有一条报错，说文本上下文同步到上游后，模型可能改用文本回复（`_process_one_message` 里的 "Text message received from Realtime API with audio modality"）。
 - **部署绑定 LiveKit**：输入输出、派单都围绕 LiveKit 房间和 worker 协议。一会话一进程，隔离好，但每个会话的资源开销比协程模型高。
 - **半级联可用但没有专门优化**：OpenAI 插件只能在 audio 和 text 中二选一（`llm/_realtime/openai.py`，注释 "they do not support both text and audio modalities"）。`modalities=["text"]` 加会话 TTS 时，框架把文本流 tee 给 TTS，模型的话和 `say()` 用同一个音色。这条路径和级联共用 `perform_tts_inference`，没有额外的首音优化，延迟数字待确认。

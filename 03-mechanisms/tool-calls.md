@@ -1,7 +1,7 @@
 # 工具回合：委派、异步工具、执行期出声
 
 > 状态：草稿
-> 最后更新：2026-10-02
+> 最后更新：2026-12-02
 
 ## 问题是什么
 
@@ -51,7 +51,7 @@
 - **pipecat-flows**：边函数一律 `run_llm=False`，切到新节点后再由 `LLMRunFrame` 推理。注意这等于把"再生成"挪到了新节点，首音仍多一轮。
 - **小智服务端**：工具返回值声明后续动作：`RESPONSE` 直接念不再过 LLM、`REQLLM` 写回历史并递归 `chat(depth+1)`、`RECORD` 只记历史、`NONE` 什么都不做。
 - **qwen-audio-agent**：同一 response 里模型已经说过话、且工具不要求结果摘要（`needsToolResultSummary`），就不再 `response.create`。
-- **S2S 上游的约束**：会在收到结果后自动续答的上游，要靠静默选项才能"收口不再生成"。LiveKit 把 `reply_required=False` 翻译成 Gemini 的 `FunctionResponseScheduling.SILENT`。qwen-audio-agent 对 Doubao、Google 声明 `automaticToolResponses`，运行时不再发 `response.create`。"GPT-Live"在两个项目里指的是两个不同的上游，结论不冲突：LiveKit 的 `GPTLiveModel` 连 `gpt-live-1`（`/live/sessions` 委派协议），上游不会因收到结果就自己续答，而是插件在所有调用都有结果后自己发 `response.create`；上游没有不续答就关闭调用的办法，没收口的调用会卡住后续工具调用，续答内容由语音模型说出，所以做不到静默收口，`reply_required=False` 只打 warning（`gpt_live_model.py:_append_items` / `_maybe_continue_response`，"GPT Live will answer it anyway"）。qwen-audio-agent 的 GPT-Live provider 实际连 OpenAI Realtime GA（`gpt-realtime-2.1`），写入 `function_call_output` 后不会自动续答，要客户端发 `response.create`，不发就是静默收口（`voice/realtime-provider.mjs:RealtimeFrontend.sendFunctionOutput`）。
+- **S2S 上游的约束**：各家协议语义分两类。一类是**默认不自动续答**（OpenAI Realtime GA、百炼 Qwen3.x-Omni / Qwen-Audio 3.0 Realtime）：写入 `function_call_output` 后官方文档保证只更新会话状态，不发 `response.create` 即为静默收口（注：百炼旧版 `qwen-omni-turbo-realtime` 不支持工具调用）。另一类是**默认自动续答**：Gemini Live 对同步工具自动续答，但声明 `behavior: "NON_BLOCKING"` 后回传支持 `scheduling="SILENT" | "WHEN_IDLE" | "INTERRUPT"`（LiveKit 把 `reply_required=False` 翻译成 `SILENT`；`WHEN_IDLE` 则由服务端在双方空闲时播报结果，省去客户端插话窗口状态机；注意 Vertex AI 支持滞后于 AI Studio）；豆包 `seeduplex` 自动续答无静默开关，而豆包 `volc.speech.dialog` 提供 `ChatTTSText (500)` 用同一音色覆盖播报外部文本。"GPT-Live"在两个项目里指的是两个不同的上游，结论不冲突：LiveKit 的 `GPTLiveModel` 连 `gpt-live-1`（`/live/sessions` 委派协议），上游没有不续答就关闭调用的办法，`reply_required=False` 只打 warning（`gpt_live_model.py:_append_items` / `_maybe_continue_response`，"GPT Live will answer it anyway"）；qwen-audio-agent 的 GPT-Live provider 实际连 OpenAI Realtime GA（`gpt-realtime-2.1`），不发 `response.create` 即静默收口（`voice/realtime-provider.mjs:RealtimeFrontend.sendFunctionOutput`）。
 
 ### 3. 异步工具（先收口，结果晚到再补）
 

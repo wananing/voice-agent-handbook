@@ -1,10 +1,10 @@
 # FireRedASR
 
 > 仓库：https://github.com/FireRedTeam/FireRedASR
-> 许可：代码 Apache-2.0；权重待确认（见仓库 LICENSE 文件）
+> 许可：代码与官方权重（AED-L / LLM-L）均为 Apache-2.0（LLM 版底座 Qwen2-7B-Instruct 亦为 Apache-2.0）
 > 分析基于：commit 834635e
 > 状态：草稿
-> 最后更新：2026-10-01
+> 最后更新：2026-12-02
 
 ## 定位
 

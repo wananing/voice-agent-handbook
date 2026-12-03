@@ -14,7 +14,7 @@
 
 ## 1. 项目总表
 
-许可证是代码许可（仓库 LICENSE），权重许可多数待确认。commit 是项目页"分析基于"所记版本，引用代码路径时以它为准。
+许可证同时列出代码许可（仓库 LICENSE）与官方模型卡权重许可。commit 是项目页"分析基于"所记版本，引用代码路径时以它为准。
 
 ### frameworks：编排框架
 
@@ -22,7 +22,7 @@
 |---|---|---|---|---|
 | pipecat | 帧驱动 Python pipeline 框架，打断靠高优先级帧广播 + 清各处理器队列，级联与 S2S 共用工具执行和上下文聚合 | BSD-2-Clause | 422ad13（CHANGELOG 1.12.0） | 04-projects/frameworks/pipecat.md |
 | pipecat-flows | 叠在 pipecat 上的节点图对话流程，每节点限定可见函数；独立包已冻结，1.5.0 起并入 pipecat | BSD-2-Clause | 96223f4（1.4.0，2026-07-05） | 04-projects/frameworks/pipecat-flows.md |
-| livekit-agents | 以 SpeechHandle 调度为核心的 Python 语音运行时，级联和实时模型共用会话、工具、打断 API | Apache-2.0（Krisp 插件商业授权） | e7e7783（1.8.3） | 04-projects/frameworks/livekit-agents.md |
+| livekit-agents | 以 SpeechHandle 调度为核心的 Python 语音运行时，级联和实时模型共用会话、工具、打断 API | 代码 Apache-2.0；`turn-detector`/`v1-mini` 权重限框架内使用；Krisp 插件商业授权 | e7e7783（1.8.3） | 04-projects/frameworks/livekit-agents.md |
 | ten-framework | C 内核 + 多语言扩展的图式实时框架，在 `property.json` 的 graph 里拼 RTC/ASR/LLM/TTS | Apache-2.0 加附加条款（不得部署在终端用户设备、不得与 Agora 竞争） | ca00160c（0.11.73） | 04-projects/frameworks/ten-framework.md |
 | openai-realtime-agents | OpenAI 官方 Realtime 多 agent 示例（TS）：chat-supervisor 委派与 handoff | MIT | 94c9e91（2026-01-07，SDK 0.0.5） | 04-projects/frameworks/openai-realtime-agents.md |
 | qwen-audio-agent | 实时模型做前台，长任务经 ACP/A2A 委派后台 agent，结果在安全窗口注入前台说出 | Apache-2.0 | f6dd0e3（v2.0.x） | 04-projects/frameworks/qwen-audio-agent.md |
@@ -38,36 +38,36 @@
 
 | 项目 | 一句话定位 | 许可证 | 分析 commit | 手册页 |
 |---|---|---|---|---|
-| qwen3-omni | 全模态 Thinker-Talker，开源版请求响应式，能出文本和语音 | 代码 Apache 2.0；权重待确认 | e423585 | 04-projects/e2e-models/qwen3-omni.md |
-| step-audio2 | 7B 级端到端音频模型，原生工具调用，每回合可选出文本或语音 | 权重 Apache 2.0（mini 系列） | 76e272b | 04-projects/e2e-models/step-audio2.md |
-| ultravox | 语音进文本出的音频 LLM，适合当半级联理解端 | 代码 MIT；权重随底座，待确认 | 69ddc63 | 04-projects/e2e-models/ultravox.md |
+| qwen3-omni | 全模态 Thinker-Talker，开源版请求响应式，能出文本和语音 | 代码与权重均为 Apache-2.0 | e423585 | 04-projects/e2e-models/qwen3-omni.md |
+| step-audio2 | 约 8B 端到端音频模型，原生工具调用，每回合可选出文本或语音 | 代码与 mini 权重均为 Apache-2.0 | 76e272b | 04-projects/e2e-models/step-audio2.md |
+| ultravox | 语音进文本出的音频 LLM，适合当半级联理解端 | 代码与投影 MIT；整体随底座（Qwen3 为 Apache-2.0，GLM-4.6 为 MIT，Llama 3.x 有 7 亿月活限制） | 69ddc63 | 04-projects/e2e-models/ultravox.md |
 
 ### asr
 
 | 项目 | 一句话定位 | 许可证 | 分析 commit | 手册页 |
 |---|---|---|---|---|
-| funasr | 阿里中文 ASR 工具箱，C++ 2pass websocket：流式 partial + VAD 断句后离线模型定稿 | 代码 MIT；权重待确认 | 12e417f | 04-projects/asr/funasr.md |
-| sensevoice | 234M 非流式多语种整句模型，内置标点 / ITN，带情感和事件标签 | 代码 MIT；权重待确认 | ea15219 | 04-projects/asr/sensevoice.md |
-| fireredasr | 1.1B AED / 8.3B LLM 非流式中文模型，适合当准确率参照 | 代码 Apache-2.0；权重待确认 | 834635e | 04-projects/asr/fireredasr.md |
+| funasr | 阿里中文 ASR 工具箱，C++ 2pass websocket：流式 partial + VAD 断句后离线模型定稿 | 代码 MIT；HF 官方权重 Apache-2.0（附 FunASR Model License v1.1，可商用需署名） | 12e417f | 04-projects/asr/funasr.md |
+| sensevoice | 234M 非流式多语种整句模型，内置标点 / ITN，带情感和事件标签 | 代码 MIT；权重 FunASR Model License v1.1（官方确认可商用，需署名） | ea15219 | 04-projects/asr/sensevoice.md |
+| fireredasr | 1.1B AED / 8.3B LLM 非流式中文模型，适合当准确率参照 | 代码与权重均为 Apache-2.0 | 834635e | 04-projects/asr/fireredasr.md |
 | sherpa-onnx | 跨平台本地语音推理运行时（不是模型），承载流式 / 非流式 ASR、VAD、唤醒等 | Apache-2.0（模型随来源） | 040afe3 | 04-projects/asr/sherpa-onnx.md |
 
 ### tts
 
 | 项目 | 一句话定位 | 许可证 | 分析 commit | 手册页 |
 |---|---|---|---|---|
-| cosyvoice | LLM + flow matching 零样本 TTS，文本流入 + 音频流出，有 vLLM / TRT-LLM 部署 | 代码 Apache-2.0；权重待确认 | 074ca6d | 04-projects/tts/cosyvoice.md |
-| fish-speech | Dual-AR 高表现力多语种 TTS，本仓库无句内流式 | Fish Audio Research License，商用需另签 | 214da3c | 04-projects/tts/fish-speech.md |
-| index-tts | 情感与音色分离、可控性最强的零样本 TTS，官方路径整段输出 | bilibili Model Use License | ee40fa7 | 04-projects/tts/index-tts.md |
-| spark-tts | Qwen2.5 + BiCodec 极简 TTS，16 kHz，流式只在 Triton 路径 | 代码 Apache-2.0；权重待确认 | 2f1ea90 | 04-projects/tts/spark-tts.md |
-| fireredtts2 | 面向多人长对话的逐帧（80 ms）流式 TTS | 代码 Apache-2.0；权重待确认 | 404f3f6 | 04-projects/tts/fireredtts2.md |
-| voxcpm | 连续表征扩散自回归 TTS，48 kHz，可凭描述设计音色 | 代码和权重 Apache-2.0 | f772e49 | 04-projects/tts/voxcpm.md |
+| cosyvoice | LLM + flow matching 零样本 TTS，文本流入 + 音频流出，有 vLLM / TRT-LLM 部署 | 代码 Apache-2.0；CV2/CV3 权重 Apache-2.0（CV1 为非商用） | 074ca6d | 04-projects/tts/cosyvoice.md |
+| fish-speech | Dual-AR 高表现力多语种 TTS，本仓库无句内流式 | 代码与权重均限非商用（Research License / CC-BY-NC-SA-4.0），商用需另签 | 214da3c | 04-projects/tts/fish-speech.md |
+| index-tts | 情感与音色分离、可控性最强的零样本 TTS，官方路径整段输出 | 1.5 为 Apache-2.0；2/2.5 为 bilibili 许可（≤1 亿月活且 ≤10 亿营收免费商用） | ee40fa7 | 04-projects/tts/index-tts.md |
+| spark-tts | Qwen2.5 + BiCodec 极简 TTS，16 kHz，流式只在 Triton 路径 | 代码 Apache-2.0；**HF 权重 CC-BY-NC-SA-4.0（仅限非商用）** | 2f1ea90 | 04-projects/tts/spark-tts.md |
+| fireredtts2 | 面向多人长对话的逐帧（80 ms）流式 TTS | 代码与 HF 卡 Apache-2.0；README 声明克隆仅限学术研究 | 404f3f6 | 04-projects/tts/fireredtts2.md |
+| voxcpm | 连续表征扩散自回归 TTS，48 kHz，可凭描述设计音色 | 代码和权重均为 Apache-2.0 | f772e49 | 04-projects/tts/voxcpm.md |
 
 ### turn-vad：判停与 VAD
 
 | 项目 | 一句话定位 | 许可证 | 分析 commit | 手册页 |
 |---|---|---|---|---|
-| smart-turn | 只看音频的语义判停模型，pipecat 默认判停 | BSD 2-clause | 4786657（v3.2） | 04-projects/turn-vad/smart-turn.md |
-| ten-vad | 轻量帧级 VAD，句尾检测比 Silero 快 | Apache 2.0 加附加条款（禁止与 Agora 竞争的部署） | 22a3bcd | 04-projects/turn-vad/ten-vad.md |
+| smart-turn | 只看音频的语义判停模型，pipecat 默认判停 | 代码、权重、数据均为 BSD 2-clause | 4786657（v3.2） | 04-projects/turn-vad/smart-turn.md |
+| ten-vad | 轻量帧级 VAD，句尾检测比 Silero 快 | Apache 2.0 加附加条款（禁止与 Agora 竞争；无终端设备禁令） | 22a3bcd | 04-projects/turn-vad/ten-vad.md |
 
 ### audio-processing：音频前处理与传输
 
@@ -121,13 +121,13 @@
 路径相对 `livekit-agents/livekit/agents/`，插件相对 `livekit-plugins/`。识别特征：`AgentSession`、`Agent`、`@function_tool`、`RunContext`、`JobContext`、`livekit.plugins.*`。
 
 - 链路：级联、S2S（`RealtimeModel`）、半级联（文本模态 + 会话 TTS，`_realtime_generation_task_impl` 内 `_process_one_message`）；`DuplexModel`（GPT-Live）被包成 RealtimeModel。
-- 判停默认：VAD + 可选 turn detector（新版只看音频，本地 `v1-mini` / 云端 `v1`，`inference/eot/detector.py:TurnDetector`，`zh` 阈值 0.355）+ 端点等待默认 min 0.5 / max 3.0 s（`voice/turn.py:EndpointingOptions`，可动态学习 `voice/endpointing.py:DynamicEndpointing`），主逻辑 `voice/audio_recognition.py:AudioRecognition._run_eou_detection`。外置取决于上游 `can_disable_turn_detection`：OpenAI 可关，Gemini / AWS / Ultravox 不能，会话开始定一次（`voice/agent_activity.py:AgentActivity._resolve_rt_turn_detection_enabled`）；`manual` 模式做按键说话。
-- 打断与截断：入口 `AgentActivity.interrupt`、`_interrupt_by_audio_activity`、`_on_input_speech_started`；门槛 `voice/turn.py:InterruptionOptions`（`min_duration` 0.5 s、可选 `min_words`、误打断 2 s 后恢复播放、`mode="adaptive"`）；`aec_warmup_duration` 默认 3.0 s。截断按播放位置：`voice/generation.py:forward_generation` 记 `playback_position` 和估算的 `synchronized_transcript`（中文按单字）；实时模型需上游声明 `message_truncation`（OpenAI 实现 `llm/_realtime/openai.py:RealtimeSession.truncate`），Gemini / AWS 只改本地。
+- 判停默认：VAD + 可选 turn detector（新版只看音频，本地 `v1-mini` / 云端 `v1`，`inference/eot/detector.py:TurnDetector`，`zh` 阈值 0.355，权重限框架内使用）+ 端点等待默认 min 0.5 / max 3.0 s（`voice/turn.py:EndpointingOptions`，可动态学习 `voice/endpointing.py:DynamicEndpointing`），主逻辑 `voice/audio_recognition.py:AudioRecognition._run_eou_detection`。外置取决于插件 `can_disable_turn_detection`：OpenAI 可关，AWS / Ultravox 不能，Gemini 协议可关但插件暂硬编码为不可关，会话开始定一次（`voice/agent_activity.py:AgentActivity._resolve_rt_turn_detection_enabled`）；`manual` 模式做按键说话。
+- 打断与截断：入口 `AgentActivity.interrupt`、`_interrupt_by_audio_activity`、`_on_input_speech_started`；门槛 `voice/turn.py:InterruptionOptions`（`min_duration` 0.5 s、可选 `min_words`、误打断 2 s 后恢复播放、`mode="adaptive"`）；`aec_warmup_duration` 默认 3.0 s。截断按播放位置：`voice/generation.py:forward_generation` 记 `playback_position` 和估算的 `synchronized_transcript`（默认按单字匀速，显式开 `use_tts_aligned_transcript=True` 且插件支持才用词级时间戳）；实时模型需上游声明 `message_truncation`（OpenAI 实现 `llm/_realtime/openai.py:RealtimeSession.truncate`），Gemini / AWS 只改本地。
 - 工具回合：异步 = 首次 `ctx.update()` 即收口，结果等会话空闲合并回帖（`voice/events.py:RunContext.update`、`voice/tool_executor.py:_ToolExecutor._deliver_reply`）；跳过再生成 `reply_required=False`（`voice/generation.py:make_tool_output`）、`StopResponse`、`cancel_tool_reply()`；执行期出声 `session.say()`（`voice/agent_session.py:AgentSession.say`，可不进上下文、可传预合成音频）、`RunContext.with_filler`；委派 GPT-Live 插件 `delegation="responses" | "client"`。
 - S2S 封装与重连：能力位 `RealtimeCapabilities`；OpenAI 维护服务端镜像（`llm/remote_chat_context.py:RemoteChatContext`）+ LCS diff（`llm/utils.py:compute_chat_ctx_diff`），重连重放镜像且排除工具调用（`RealtimeSession._main_task` 内 `_reconnect`）；Gemini 用 resumption handle；跨模型兜底 `llm/realtime_fallback_adapter.py:RealtimeModelFallbackAdapter`。
-- 评测：`AgentSession.run` → `voice/run_result.py:RunResult` 断言与 judge（注入的是文本）；整段 judge `evals/judge.py`、`evals/evaluation.py:JudgeGroup`；仿真 `simulation.py:SimulationContext`；无判停或首音基准。
+- 评测：`AgentSession.run` → `voice/run_result.py:RunResult` 断言与 judge（注入的是文本）；整段 judge `evals/judge.py`、`evals/evaluation.py:JudgeGroup`；仿真 `simulation.py:SimulationContext`；另有独立仓库 `eot-bench`（14 语种判停基准）。
 - 并发：worker 管预热进程池，一进程一个 job（`ipc/job_proc_executor.py:ProcJobExecutor.launch_job`），按 CPU 负载接单（`worker.py:_DefaultLoadCalc`，阈值 0.7）；turn detector 在 worker 级共享推理进程。
-- 已知坑：很多行为只在级联成立（抢先生成、`max_tool_steps`、占位结果）；实时路径要等所有排队发言播完才回传工具结果，同步工具被打断后拖住下一轮最长约 5 s（`voice/speech_handle.py:INTERRUPTION_TIMEOUT`）；OpenAI 镜像未处理 `conversation.item.truncated`，重连可能把截断回复以全文重放（推断）；`say()` 只写本地上下文；部署绑定 LiveKit 房间和 worker。
+- 已知坑：很多行为只在级联成立（抢先生成、`max_tool_steps`、占位结果）；实时路径要等所有排队发言播完才回传工具结果，同步工具被打断后拖住下一轮最长约 5 s（`voice/speech_handle.py:INTERRUPTION_TIMEOUT`）；OpenAI 镜像未处理 `conversation.item.truncated`，内置 `_reconnect` 会把截断回复以全文重放（生产重连应走 `RealtimeModelFallbackAdapter.restart_session`）；`say()` 只写本地上下文；部署绑定 LiveKit 房间和 worker。
 
 ### ten-framework
 
@@ -204,9 +204,9 @@
 
 | 项目 | 流式 | 首字 / chunk | 端点 | 中文 CER（自述） | 部署 | 许可 |
 |---|---|---|---|---|---|---|
-| funasr | 是：2pass，在线 Paraformer 出 partial，离线模型定稿 | 块 600 ms，回看 / 前瞻各 300 ms；首字实测待确认 | FSMN-VAD，C++ 默认尾部静音 800 ms、最长段 15 s | Paraformer-zh AISHELL-1 1.95%（`README_zh.md`） | C++ ONNX websocket；GPU 走 Triton；端侧弱 | 代码 MIT；权重待确认 |
-| sensevoice | 否，整句；`sensevoice-server` 每 400 ms 重编码伪流式 | 首字待确认 | 模型无；server 内置 FSMN-VAD，尾部静音约 1850 ms（推断） | 184 条长音频 7.81（fp32）/ 8.17（Q8）（`runtime/llama.cpp/BENCHMARKS.md`） | Python / ONNX / libtorch / llama.cpp GGUF；server 全局锁，默认 4 连接 | 代码 MIT；权重待确认 |
-| fireredasr | 否，无 chunk 接口 | 不适用，只有整句 final | 无，需外接 | AED aishell1 0.55 / Average-4 3.18；LLM 0.76 / 3.05（`README.md`） | Python 按文件批量；AED 有 Triton + TensorRT | 代码 Apache-2.0；权重待确认 |
+| funasr | 是：2pass，在线 Paraformer 出 partial，离线模型定稿 | 块 600 ms，回看 / 前瞻各 300 ms；首字实测待确认 | FSMN-VAD，C++ 默认尾部静音 800 ms、最长段 15 s | Paraformer-zh AISHELL-1 1.95%（`README_zh.md`） | C++ ONNX websocket；GPU 走 Triton；端侧弱 | 代码 MIT；HF 权重 Apache-2.0（可商用需署名） |
+| sensevoice | 否，整句；`sensevoice-server` 每 400 ms 重编码伪流式 | 首字待确认 | 模型无；server 内置 FSMN-VAD，尾部静音约 1850 ms（推断） | 184 条长音频 7.81（fp32）/ 8.17（Q8）（`runtime/llama.cpp/BENCHMARKS.md`） | Python / ONNX / libtorch / llama.cpp GGUF；server 全局锁，默认 4 连接 | 代码 MIT；权重可商用（需署名） |
+| fireredasr | 否，无 chunk 接口 | 不适用，只有整句 final | 无，需外接 | AED aishell1 0.55 / Average-4 3.18；LLM 0.76 / 3.05（`README.md`） | Python 按文件批量；AED 有 Triton + TensorRT | 代码与权重均为 Apache-2.0 |
 | sherpa-onnx | 运行时：流式 transducer / paraformer / CTC | 在线 paraformer 610 ms；zipformer 中文数值待确认；首字待确认 | 出字后静音 1.2 s、未出字 2.4 s、段长 20 s；另有 Silero / TEN VAD | 仓库不给，取决于模型 | C++ 核心，12 种语言绑定 + WASM，移动端 / NPU | Apache-2.0 |
 
 要点：SenseVoice、FireRedASR 是整句模型，适合当定稿或二遍；FunASR 热词和时间戳只在离线那一遍；FireRedASR 无标点 / ITN / 时间戳。
@@ -215,22 +215,22 @@
 
 | 项目 | 文本流入 | 音频流出 | 首包（自述，口径） | 中文 TN | 部署 / 显存 | 许可 |
 |---|---|---|---|---|---|---|
-| cosyvoice | 支持（CV2 / 3 bistream），不能与 vLLM 同用 | 支持，首块先攒约 1.1–2.1 s 音频的 token（推断） | Triton + TRT-LLM，L20 并发 1：CV2 P50 218 ms，开说话人缓存 185 ms（客户端发请求到收到首块）；README"低至 150 ms"未说明口径 | 有；文本流入时跳过 | vLLM、TensorRT、Triton + TRT-LLM；显存待确认 | 代码 Apache-2.0；权重待确认 |
-| fish-speech | 不支持 | 名义支持，实际整段出 | H200 约 100 ms，是外部 SGLang-Omni 的数字；本仓库路径待确认 | 无（`normalize` 未生效） | 本仓库无加速；建议 ≥ 24 GB | Research License，商用需另签 |
-| index-tts | 不支持 | PyTorch 按文本段整段出；TRT 后端（仅 2.0）100 code 一块 | 无首包数字；RTF（4090，2.5 bf16）7 字 0.29，推断 7 字首包约 0.4 s | 有，支持拼音 | DeepSpeed / torch.compile / TRT；< 10 GB 进 low-VRAM | bilibili Model Use License |
-| spark-tts | 不支持 | 本地整段；Triton + TRT-LLM 流式 | Triton，L20，首块 P50 并发 1 为 210 ms（客户端发请求到收到首块；流式行指向第三方 fork） | 无 | Triton + TRT-LLM；显存待确认；16 kHz | 代码 Apache-2.0；权重待确认 |
-| fireredtts2 | 不支持 | 逐帧，每块 80 ms | README"低至 140 ms"（L20），未说明口径 | 无 | 无 vLLM / TRT；fp32 约 14 GB、bf16 约 9 GB | 代码 Apache-2.0；权重待确认；克隆仅限学术研究 |
-| voxcpm | 不支持 | 每步一个 patch，约 160 ms（推断） | 无首包数字；RTF（4090）VoxCPM2 约 0.30，Nano-vLLM 约 0.13 | 有（wetext），默认关 | torch.compile；外部 Nano-vLLM / vLLM-Omni；VoxCPM2 约 8 GB | 代码和权重 Apache-2.0，可商用 |
+| cosyvoice | 支持（CV2 / 3 bistream），不能与 vLLM 同用 | 支持，首块先攒约 1.1–2.1 s 音频的 token（推断） | Triton + TRT-LLM，L20 并发 1：CV2 P50 218 ms，开说话人缓存 185 ms（客户端发请求到收到首块）；README"低至 150 ms"未说明口径 | 有；文本流入时跳过 | vLLM、TensorRT、Triton + TRT-LLM；显存待确认 | 代码与 CV2/CV3 权重均为 Apache-2.0（CV1 非商用） |
+| fish-speech | 不支持 | 名义支持，实际整段出 | H200 约 100 ms，是外部 SGLang-Omni 的数字；本仓库路径待确认 | 无（`normalize` 未生效） | 本仓库无加速；建议 ≥ 24 GB | 代码与权重均限非商用，商用需另签 |
+| index-tts | 不支持 | PyTorch 按文本段整段出；TRT 后端（仅 2.0）100 code 一块 | 无首包数字；RTF（4090，2.5 bf16）7 字 0.29，推断 7 字首包约 0.4 s | 有，支持拼音 | DeepSpeed / torch.compile / TRT；< 10 GB 进 low-VRAM | 1.5 Apache-2.0；2/2.5 bilibili 许可（大主体需申请） |
+| spark-tts | 不支持 | 本地整段；Triton + TRT-LLM 流式 | Triton，L20，首块 P50 并发 1 为 210 ms（客户端发请求到收到首块；流式行指向第三方 fork） | 无 | Triton + TRT-LLM；显存待确认；16 kHz | 代码 Apache-2.0；**HF 权重 CC-BY-NC-SA-4.0 非商用** |
+| fireredtts2 | 不支持 | 逐帧，每块 80 ms | README"低至 140 ms"（L20），未说明口径 | 无 | 无 vLLM / TRT；fp32 约 14 GB、bf16 约 9 GB | 代码与 HF 卡 Apache-2.0；克隆声明仅限学术研究 |
+| voxcpm | 不支持 | 每步一个 patch，约 160 ms（推断） | 仓库无首包数字；外部 `nano-vllm-voxcpm` 4090 低并发约 100–200 ms | 有（wetext），默认关 | torch.compile；外部 Nano-vLLM / vLLM-Omni；VoxCPM2 约 8 GB | 代码和权重 Apache-2.0，可商用 |
 
-要点：只有 CosyVoice CV2 / 3 训练了文本流入；六个都没有显式取消接口；CosyVoice 218 / 185 ms 与 Spark-TTS 210 ms 口径最接近，其余宣传值起止点不明。
+要点：本手册对比的六个自托管中文 TTS 里只有 CosyVoice CV2 / 3 训练了文本流入；六个都没有显式取消接口；CosyVoice 218 / 185 ms 与 Spark-TTS 210 ms 口径最接近，其余宣传值起止点不明。
 
 ### 端到端（含 moshi）
 
 | 项目 | 输入 / 输出 | 流式 | 首包 / 延迟 | 中文 | 工具调用 | 部署 / 显存 | 许可 |
 |---|---|---|---|---|---|---|---|
-| qwen3-omni | 文本、图像、音频、视频 → 文本 + 语音（`vllm serve` 只出文本） | 开源仓库不能，整段进整段出 | 待确认 | 含中文；WenetSpeech net / meeting 4.69 / 5.89（页标 WER） | 手写 `<tools>` 模板单次触发示例；回注续答待确认 | 30B-A3B MoE；15 s 视频输入 78.85 GB；纯音频待确认 | 代码 Apache 2.0；权重待确认 |
-| step-audio2 | 音频 + 文本 → 文本，或文本 + 语音 | 输出可流式；输入整段（25 s 切块） | 待确认 | mini AISHELL 0.78，中文平均 3.19（页标 CER） | 原生 parser + 完整回注示例；并行调用待确认 | 7B 级；24 GB 是否够待确认 | 权重 Apache 2.0 |
-| ultravox | 音频 + 文本 → 只出文本 | 输出文本流式；输入整段 | 待确认 | 有 wenetspeech 训练数据；无评测数字，待确认 | 本仓库无，继承底座待确认 | 随底座：8B 单卡，70B 多卡 | 代码 MIT；权重随底座，待确认 |
+| qwen3-omni | 文本、图像、音频、视频 → 文本 + 语音（`vllm serve` 只出文本） | 开源仓库不能，整段进整段出 | 待确认 | 含中文；WenetSpeech net / meeting 4.69 / 5.89（页标 WER） | 手写 `<tools>` 模板单次触发示例；回注续答待确认 | 30B-A3B MoE；BF16 15 s 视频 78.85 GB；`vLLM-Omni` FP8 约 30–34 GB | 代码与权重均为 Apache-2.0 |
+| step-audio2 | 音频 + 文本 → 文本，或文本 + 语音 | 输出可流式；输入整段（25 s 切块） | 待确认 | mini AISHELL 0.78，中文平均 3.19（页标 CER） | 原生 parser + 完整回注示例；并行调用待确认 | 约 8B（纯文本推算 24 GB 可跑，挂 token2wav 建议 32–48 GB） | 代码与 mini 权重均为 Apache-2.0 |
+| ultravox | 音频 + 文本 → 只出文本 | 输出文本流式；输入整段 | 外部 A100 + vLLM 8B TTFT 约 150–200 ms | 有 wenetspeech 训练数据；无评测数字，待确认 | 本仓库无，继承底座待确认 | 随底座：8B 单卡 24 GB，70B 多卡 | 代码与投影 MIT；整体随底座 |
 | moshi | 用户音频流 → 音频 + 自身文本 | 原生全双工，每 80 ms 一步 | README 理论 160 ms，L4 实测约 200 ms | 不支持，只说英语 | 无 | PyTorch bf16 约 24 GB；Rust int8、MLX int4 / int8 | 权重 CC-BY 4.0；代码 MIT / Apache-2.0 |
 
 要点：只有 moshi 是流式进流式出，判停和打断在模型内；其余三家开源形态是请求-响应，判停打断由外层负责，接近半级联；四个都不产出用户转写。
@@ -243,7 +243,7 @@
 
 | 项目 | 类型 | 输入 | 输出 | 体量与速度（自述） | 中文 | 接入 | 关键路径 |
 |---|---|---|---|---|---|---|---|
-| smart-turn | 只看音频的语义判停 | 16 kHz，整轮最长 8 s，每次整轮重算 | P(complete)，阈值写死 0.5 | int8 8 MB；部分 CPU 低至 10 ms，多数云主机 < 100 ms | 23 种语言含中文，效果待确认 | pipecat 默认判停 | `inference.py:predict_endpoint`；pipecat `audio/turn/smart_turn/local_smart_turn_v3.py:LocalSmartTurnAnalyzerV3` |
+| smart-turn | 只看音频的语义判停 | 16 kHz，整轮最长 8 s，每次整轮重算 | P(complete)，阈值写死 0.5 | int8 8 MB；现代云主机 CPU 约 12–36 ms | HF 公布 v3.2 中文集（n=929）准确率 85.79%（FPR 4.95%、FNR 9.26%），无儿童数据 | pipecat 默认判停 | `inference.py:predict_endpoint`；pipecat `audio/turn/smart_turn/local_smart_turn_v3.py:LocalSmartTurnAnalyzerV3` |
 | ten-vad | 帧级 VAD | 16 kHz int16，每次 160 或 256 样本 | 帧级概率 + 0/1，无起止状态机 | 库约 300 KB；RTF 0.0086（Silero 0.0127） | 中文待确认 | TEN 扩展、sherpa-onnx | `include/ten_vad.h:ten_vad_process`；`include/ten_vad.py:TenVad` |
 
 两者不同层：ten-vad 给"静音开始了"，smart-turn 判"说完没有"。ten-vad 上层状态机默认值差异大：TEN 扩展 1000 ms 静音判结束，sherpa-onnx 0.5 s。

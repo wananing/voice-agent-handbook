@@ -3,7 +3,7 @@
 > 仓库：https://github.com/TEN-framework/ten-vad
 > 分析基于：commit `22a3bcd`（2026-02-02）
 > 状态：草稿
-> 最后更新：2026-10-01
+> 最后更新：2026-12-02
 
 ## 定位
 
@@ -16,7 +16,7 @@ TEN VAD 是 Agora / TEN 生态出的**帧级语音活动检测**库：每送进 
 - 和 Silero VAD 比，README 声称精度更高、计算量和内存更小，句尾"语音→非语音"的转换检测更快，而 Silero 有"几百毫秒"的滞后，并且会漏掉两段语音之间的短静音（`README.md:106`、`:136`）。
 - 和 smart-turn 这类判停模型不是同一层：TEN VAD 是判停的前一级，给后者提供"静音开始了"的信号。
 
-许可：Apache 2.0 **加附加条款**，禁止以与 Agora 产品竞争的方式部署（`LICENSE` 第 1–5 条）；`pitch_est.cc` 派生自 LPCNet（BSD）。商用前要看清条款。
+许可：Apache 2.0 **加附加条款**，禁止以与 Agora 产品竞争的方式部署（`LICENSE` 第 1–5 条）；注意它**没有** `ten-framework` 主仓库里"禁止部署在终端用户设备"那一条限制，非竞品业务可以跑在移动端或客户端；`pitch_est.cc` 派生自 LPCNet（BSD）。商用前要看清条款。
 
 ## 整体架构
 

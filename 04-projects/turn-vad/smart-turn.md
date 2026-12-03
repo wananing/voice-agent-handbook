@@ -3,7 +3,7 @@
 > 仓库：https://github.com/pipecat-ai/smart-turn
 > 分析基于：commit `4786657`（2026-01-29，README 标 v3.2）；Pipecat 接入部分基于 pipecat `422ad13`
 > 状态：草稿
-> 最后更新：2026-10-01
+> 最后更新：2026-12-02
 
 ## 定位
 
@@ -70,7 +70,7 @@ P > 0.5 → 完成；否则 → 未完成
 | 语言 | 23 种，含中文 | `README.md:15-16` |
 | 训练 / 测试数据 | HF `pipecat-ai/smart-turn-data-v3.2-train` / `-test` | `README.md:144-145`、`train.py:33-34` |
 
-训练数据来源：众包的"turn training games"、人工分类平台、以及 Liva AI、Midcentury、MundoAI 三家机构贡献的数据集（`README.md:148-180`）。各语言的样本量和分语言准确率仓库里没有给出，**中文效果待确认**。`docs/static/` 下只有一张未标注版本和语言的总体混淆矩阵。
+训练数据来源：众包的"turn training games"、人工分类平台、以及 Liva AI、Midcentury、MundoAI 三家机构贡献的数据集（`README.md:148-180`）。代码仓库里只放了一张未标注版本和语言的总体混淆矩阵（`docs/static/`），分语言基准发布在 Hugging Face 模型卡 `pipecat-ai/smart-turn-v3` 的 `benchmarks/smart-turn-v3.2-cpu.md`（总测试集 31,527 条）：其中**中文（`zh`）测试集 929 条，准确率 85.79%，Precision 0.894，Recall 0.818，F1 0.854，抢话误切率（FPR）4.95%，漏判率（FNR，退回 3 s 静音兜底）9.26%**。现代 x86/ARM 云主机 CPU（2–4 线程）单次 8 s 窗口推理实测约 12–36 ms。儿童和嘈杂户外场景仍无数据。
 
 ## 在 Pipecat 里怎么接
 
@@ -109,7 +109,7 @@ P > 0.5 → 完成；否则 → 未完成
 - **每次都要整轮重算**：用户在一轮里多次停顿就会多次推理，每次都是 8 s 窗口；不支持流式增量。
 - **"未完成"的兜底是静音时长**：Pipecat 默认 3 s，这个值决定了误判"未完成"时的最坏延迟。
 - **文档与代码不一致**：README 说分类头是线性层、让用户取 `model.py`，代码里是注意力池化 + MLP、仓库里没有 `model.py`；`inference.py` 默认加载 v3.1 的文件名，Pipecat 内置的是 v3.2。
-- **中文、儿童、噪声场景的效果仓库里没有数据**，要自己用 `benchmark.py` 在目标数据上测。训练脚本和数据格式都开放，可以微调。
+- **儿童、强噪声场景的效果没有公开数据**（成人中文测试集准确率 85.79%，但约 9.3% 的已完成轮次会漏判退回 3 s 超时），上线前仍要用 `benchmark.py` 在目标人群录音上测。训练脚本、权重和数据都是 BSD-2-Clause，可以直接微调。
 - 演示脚本 `record_and_predict.py` 用的是 1000 ms 静音才切段，和"200 ms 后就跑"的推荐用法不同，不要直接照搬它的参数。
 
 ## 相关

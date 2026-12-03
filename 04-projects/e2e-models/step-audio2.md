@@ -4,7 +4,7 @@
 > 许可：代码 Apache-2.0（见仓库 LICENSE 文件）；权重 Apache-2.0
 > 分析基于：commit 76e272b
 > 状态：草稿
-> 最后更新：2026-10-01
+> 最后更新：2026-12-02
 
 ## 定位
 
@@ -107,7 +107,7 @@ system / 历史 / 工具 schema（文本）────────────�
   - 只出文本时，就是[半级联](../../02-architectures/half-cascade.md)的理解端，外接自己的 TTS；
   - 出语音时，就是轮次式的 S2S，可以用 `prompt_wav` 换音色。克隆效果和稳定性待确认。
 - **vLLM 绑定私有分支**：stepfun 分支基于 v0.10.1，带专用的 tokenizer-mode、audio-parser、tool-parser。升级和社区修复要等上游合并。用标准 OpenAI SDK 直接发 `role: tool` / `user` 能否被接受，待确认（示例都用 `human` / `input`）。
-- **资源**：仓库没有显存或 GPU 要求的数字，只提到自建 docker 镜像需要 32 GiB 内存。docker 示例是单卡 `--tensor-parallel-size 1`、`--max-num-seqs 32`、`--max-model-len 16384`。7B 级 BF16 单张 24 GB 卡是否够用，待确认。
+- **资源**：仓库没有显存或 GPU 要求的数字，只提到自建 docker 镜像需要 32 GiB 内存。docker 示例是单卡 `--tensor-parallel-size 1`、`--max-num-seqs 32`、`--max-model-len 16384`。按参数量推算（Qwen2-Audio 编码器约 0.6B + Qwen2.5-7B 约 7.6B，BF16 权重约 16.5 GB）：半级联只出文本（不挂 `token2wav`、收紧上下文）24 GB 单卡可跑，挂 `token2wav` 或跑默认 16k 上下文多路并发建议 32–48 GB，待实测。
 - **mini 和完整版差距**：工具调用质量没有 mini 的公开数字；推理类评测明显落后于完整版。
 - **流式输入不支持**：音频必须整段提交，长音频按 25 s 切块。
 

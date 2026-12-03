@@ -3,7 +3,7 @@
 > 仓库：https://github.com/QwenLM/Qwen3-Omni
 > 分析基于：commit e423585
 > 状态：草稿
-> 最后更新：2026-10-01
+> 最后更新：2026-12-02
 
 ## 定位
 
@@ -105,12 +105,12 @@ README 的描述：MoE 架构的 Thinker–Talker 设计，AuT 音频编码器�
   - Talker 只能经 transformers 使用。README 说 transformers 跑 MoE "can be very slow"。
   - vLLM 服务只有 Thinker。
   - 实际部署常见的组合是"vLLM 跑 Thinker 出文本 + 外接流式 TTS"。
-- **显存**：README 只给了视频输入的最低显存。BF16 + FlashAttention 2、15 s 视频：Instruct 78.85 GB，Thinking 68.74 GB。纯音频短句没有数字，待确认。README 的 `vllm serve` 示例有 `-tp 1` 和 `-tp 4` 两种。仓库没有官方量化版本，待确认。
+- **显存**：README 只给了视频输入的最低显存。BF16 + FlashAttention 2、15 s 视频：Instruct 78.85 GB，Thinking 68.74 GB。纯音频短句没有数字，待确认。外部 `vLLM-Omni` 支持多阶段分离服务（`vllm serve ... --omni`）与 FP8 量化，FP8 下权重显存降至约 30–34 GB，可放进单张 48 GB 级显卡。
 - **工具调用不是开箱即用**：要自己写模板、解析 `<tool_call>`、设计回注格式。
 - **语音输出只有 3 个内置音色**，不支持声音克隆。
 - **选 Instruct 还是 Thinking**：Thinking 会先输出思维链，首 token 更晚。实时对话一般用 Instruct；如果只要文本，就加 `disable_talker()`。
 - **系统提示**：README 推荐的那段语音助手提示原本是为了让 Talker 念得顺，接外部 TTS 时同样适用。
-- **许可证**：代码是 Apache 2.0（`LICENSE`）；权重许可证仓库里没写，待确认（需看 HF 模型卡）。
+- **许可证**：代码（`LICENSE`）与 Hugging Face 官方模型卡（`Qwen3-Omni-30B-A3B-Instruct / Thinking / Captioner` 及 `Qwen2.5-Omni-7B`）均为 Apache-2.0。
 
 ## 取舍与局限
 

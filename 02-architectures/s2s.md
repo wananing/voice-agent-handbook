@@ -1,7 +1,7 @@
 # 端到端 S2S：语音进语音出
 
 > 状态：草稿
-> 最后更新：2026-10-02
+> 最后更新：2026-12-02
 
 **要点**：S2S 把听、想、说交给一个实时模型，音频进、音频出，中间没有独立的 ASR 和 TTS。普通回合最快、最自然，但代价是**你接入的是别人的会话模型**：判停、上下文、缓存、会话长度、错误语义都由上游决定。工程上的大部分功夫花在两件事上：一是摸清并绕开上游的限制，二是把"智力"和"事实"从模型里搬到自己的代码里。
 
@@ -46,7 +46,7 @@ Qwen3-Omni、Step-Audio 2 这类模型有开源权重，但开源仓库里**没�
 - **工具密集**的产品：S2S 的工具回合是所有形态里最慢的（见第 3 节）。
 - **事实必须准确、需要出声前审核**的高风险场景：出声前没有完整文本，护栏只能事后纠偏。
 - 需要长会话、强记忆的产品：上游通常只保留有限轮数，中途注入的上下文不一定被使用。
-- 按键说话、儿童语音、户外噪声这类**判停容易出错**的场景：服务端 VAD 往往关不掉。能关或能半关（只静音不触发回复）时可以用，关不掉时要按 [turn-detection](../03-mechanisms/turn-detection.md) 里"按键 + 服务端判停关不掉"的做法兜底，不作首选。
+- 按键说话、儿童语音、户外噪声这类**判停容易出错**的场景：能否把服务端 VAD 关掉因上游而异。OpenAI Realtime（`turn_detection: null`，且 `server_vad` / `semantic_vad` 均支持 `create_response=false` 只切段不回复）、百炼 Qwen-Omni-Realtime（`turn_detection: null` 手动 `commit`）和 Gemini Live（`automaticActivityDetection.disabled: true` 配 `activityStart / activityEnd`）官方都支持关闭；AWS Nova Sonic、Ultravox Realtime 等关不掉时，要按 [turn-detection](../03-mechanisms/turn-detection.md) 里"按键 + 服务端判停关不掉"的做法兜底，不作首选。
 
 ---
 
@@ -70,11 +70,11 @@ Qwen3-Omni、Step-Audio 2 这类模型有开源权重，但开源仓库里**没�
 
 下面这些是一份实践笔记在一个闭源全双工 S2S 上踩过的坑，配合开源框架里的对应注释。具体到某一家上游是否存在，要用探针实测，不要按厂商名推断。
 
-### 4.1 服务端 VAD 关不掉
+### 4.1 服务端 VAD 能否关闭与切段问题
 
-按键说话时，服务端 VAD 会把句中停顿切成两段、在松键前就调工具，偶尔只识别出一个字。在 qwen-audio-agent 的各家 provider 代码里都没有看到把 `turn_detection` 设为 null 的路径，DashScope 文档写明"不暴露手动 VAD 调参"。
+按键说话时，如果开着服务端 VAD，会把句中停顿切成两段、在松键前就调工具，偶尔只识别出一个字。各家上游的官方协议能力差异很大：OpenAI Realtime 和百炼 Qwen-Omni-Realtime 均支持 `"turn_detection": null` 手动 `commit`（注：qwen-audio-agent 文档写"不暴露手动 VAD 调参"指的是该网关的前端配置项，不是百炼服务端 API 的限制）；Gemini Live 支持 `realtimeInputConfig.automaticActivityDetection.disabled = true` 配合 `activityStart / activityEnd` 手动划窗；而 AWS Nova Sonic、Ultravox Realtime、豆包实时对话等默认仍由服务端判停。
 
-应对（一种实践）：
+遇到关不掉服务端 VAD 的上游时，应对做法（一种实践）：
 
 - 网关**只认按键为回合边界**，忽略上游的 `speech_started` 一类事件；被切出的多段归到同一回合，不产生新回合（见 [turn-model](turn-model.md)）。
 - 上游支持"只切段不自动回复"（OpenAI 类 `create_response=false`）就用它，提交时统一 `response.create`；不支持时取消上游自行开始的回复，按代际丢弃其输出。
@@ -101,13 +101,14 @@ Qwen3-Omni、Step-Audio 2 这类模型有开源权重，但开源仓库里**没�
 
 ### 4.4 配置更新导致缓存失效
 
-状态随系统提示更新（`session.update`）时，上游会重新预填整段对话，缓存作废：该项目实测未命中缓存的输入 ×3.2；只在粗粒度变化时更新，首音多 80–200 ms，每轮都更新多 150–270 ms。效果是值得的（多轮上下文用例 66/80 → 76/78），但要控制频率：只在两轮之间、只在"不更新就会选错动作"的字段变化时更新。工具表同理：Gemini、Ultravox、AWS 改工具都要重连，所以**工具表建会话时一次给全，按阶段限制在工具层拒绝**。
+状态随系统提示更新（`session.update`）时，修改 `instructions` 或 `tools` 会改变根前缀，导致后续已缓存的对话 token 作废（以 OpenAI Realtime GA 为例，音频输入原价 \$32/1M、缓存命中仅 \$0.40/1M，相差 80 倍；该项目在其闭源上游实测未命中缓存的输入 ×3.2，粗粒度更新首音多 80–200 ms，每轮都更新多 150–270 ms）。效果是值得的（多轮上下文用例 66/80 → 76/78），但要控制频率：只在两轮之间、只在"不更新就会选错动作"的字段变化时更新。工具表同理：Gemini、Ultravox、AWS 改工具都要重连，所以**工具表建会话时一次给全，按阶段限制在工具层拒绝**。
 
 ### 4.5 其他常见差异
 
 | 问题 | 说明 |
 |---|---|
-| 工具结果回注后是否自动续答 | 各家不同：Doubao、Google Live 自动续答，省一次往返，但失去"结果由我们直接念、模型不再生成"这条路 |
+| 工具结果回注后是否自动续答 | OpenAI Realtime GA 与百炼 Realtime 写入 `function_call_output` 后官方保证不自动续答，不发 `response.create` 即为静默收口（注：百炼 `qwen-omni-turbo-realtime` 不支持工具调用，需 `qwen3.x-omni` 或 `qwen-audio-3.0`）；Gemini Live 对同步工具默认续答，但声明 `behavior: "NON_BLOCKING"` 后回传支持 `scheduling: "SILENT" \| "WHEN_IDLE" \| "INTERRUPT"`，协议层原生解决静默收口与空闲插话；豆包 `seeduplex` 自动续答，而豆包 `volc.speech.dialog`（V3 二进制协议）提供 `ChatTTSText (500)` 用同一音色直念外部文本、`ChatRAGText (502)` 在识别结束后注入外部知识 |
+| 输出模态互斥与带外回复 | OpenAI Realtime GA 的 `output_modalities` 只接受单元素 `["audio"]`（默认，含字幕事件）或 `["text"]`，同时传两者会报错；另支持 `response.create(conversation="none", input=[...])` 发起不读写默认会话历史的带外回复 |
 | 有无按回复的临时指令 | 没有时只能插入一条持久对话项，会污染历史（StepFun 的做法） |
 | 悬着的函数调用 | 该项目试过"只选工具、直接念结果、不回传"：首音降到 1.0–1.1 s，但调用悬着会导致约 21% 重复调用。**每个调用都要收口** |
 | 文本条目翻转模态 | 往音频会话灌文本历史后，模型可能改用纯文本回复；trace 要记回复模态 |
@@ -162,10 +163,9 @@ S2S 的定位可以收窄为"负责在场和表现力"，智力放在别处。�
 
 ## 待确认
 
-- 各家上游的服务端 VAD 能否关闭（DashScope 试 `turn_detection: null`、Doubao 的 `input_audio_mute/unmute` 能否当"按键期间才听"），需要探针。
-- "上游只保留约 20 轮"是一个闭源上游上的观察，其他上游的上限未测。
-- 按回复覆盖指令是否同样导致缓存失效。
-- 上游 cancel 之后是否真的会推来迟到的音频 delta。
+- 豆包 `input_audio_mute/unmute` 或 `volc.speech.dialog` 流控能否稳定充当"按键期间才听"，以及百炼 Realtime 对未文档化的 `conversation.item.truncate` 是否生效，需要探针实测。
+- "上游只保留约 20 轮"是一个闭源上游上的观察，其他上游的有效记忆轮数上限未测（Gemini Live 另有 `SlidingWindow` 上下文压缩配置）。
+- 按回复覆盖指令（如 OpenAI GA `response.create` 的 `instructions`）是否影响后续轮次的前缀缓存命中。
 - 4.2 的接续对比每组只有 6 次、只测了"名字"一类问题。
 
 ---

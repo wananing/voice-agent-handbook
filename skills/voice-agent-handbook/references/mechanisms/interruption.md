@@ -68,7 +68,7 @@ agent 说话时用户开口（或按键、点击、打字），系统要依次�
 
 ## 各项目怎么做
 
-- livekit-agents：级联本地 VAD 触发、S2S 用 `input_speech_started`；门槛 + AEC 预热 + 暂停-恢复；`clear_buffer()`，`partial` 按播放位置 truncate、`skipped` 删除，本地标 `interrupted=True`。`voice/agent_activity.py:AgentActivity._interrupt_by_audio_activity`、`voice/turn.py:InterruptionOptions`、`llm/_realtime/openai.py:RealtimeSession.truncate`。服务端镜像未处理 `truncated` 事件（推断）。
+- livekit-agents：级联本地 VAD 触发、S2S 用 `input_speech_started`；门槛 + AEC 预热 + 暂停-恢复；`clear_buffer()`，`partial` 按播放位置 truncate、`skipped` 删除，本地标 `interrupted=True`。`voice/agent_activity.py:AgentActivity._interrupt_by_audio_activity`、`voice/turn.py:InterruptionOptions`、`llm/_realtime/openai.py:RealtimeSession.truncate`。OpenAI 插件服务端镜像未处理 `truncated` 事件。
 - pipecat：广播 `InterruptionFrame`，各 processor 重建 task；级联按 pts 词级截断；OpenAI Realtime 按墙钟 truncate，无代际过滤。`processors/frame_processor.py:FrameProcessor.broadcast_interruption`、`services/tts_service.py:TTSService._handle_interruption`、`transports/base_output.py:MediaSender.handle_interruptions`、`services/openai/realtime/llm.py:_truncate_current_audio_response`。
 - pipecat-flows：函数 `cancel_on_interruption` 默认 False，插话不取消函数。`types.py:FlowsFunctionSchema`。
 - ten-framework：部分转写 > 2 字符触发，`flush_llm` → `tts_flush` → 给 `agora_rtc` 发 `flush`，TTS 按 `request_id` 丢迟到文本；不截断。`ex/voice-assistant/.../main_python/extension.py:MainControlExtension._interrupt`。

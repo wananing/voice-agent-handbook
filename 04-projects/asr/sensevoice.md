@@ -1,10 +1,10 @@
 # SenseVoice
 
 > 仓库：https://github.com/FunAudioLLM/SenseVoice
-> 许可：代码 MIT；权重待确认（见仓库 LICENSE 文件）
+> 许可：代码 MIT；权重为 FunASR Model License v1.1（官方 `README.md:502-506` 与 Issue `#334` 明确允许免费商用，需署名，微调衍生权重可闭源）
 > 分析基于：commit ea15219
 > 状态：草稿
-> 最后更新：2026-10-01
+> 最后更新：2026-12-02
 
 ## 定位
 

@@ -1,7 +1,7 @@
 # 首音优化：填充语、投机生成、分句播放
 
 > 状态：草稿
-> 最后更新：2026-10-02
+> 最后更新：2026-12-02
 
 ## 问题是什么
 
@@ -12,7 +12,7 @@
 
 两者混在一起会自欺：填充语能把"有声音"提前到 1 s 以内，"有内容"却一点没变。本页的手段都要写明自己改善的是哪一个。
 
-不处理会怎样：用户 2 s 左右听不到声音，就会以为设备坏了、重复提问或者开始抢话。一份实践笔记把产品约束定为：有内容首句 ≤ 2.5 s、目标约 1 s；超过 2 s 无声即视为故障；首句到正文的空档 ≤ 1.5 s。
+不处理会怎样：用户 2 s 左右听不到声音，就会以为设备坏了、重复提问或者开始抢话。一份实践笔记把产品约束定为：有内容首句 ≤ 2.5 s、目标约 1 s；超过 2 s 无声即视为故障（因此网关看门狗在提交满 2.0 s 时触发本地填充语，加上 0.5 s 下行与设备起播缓冲余量，端侧扬声器的硬验收线为全程无 > 2.5 s 静默，见 [turn-model](../02-architectures/turn-model.md) §2.4）；首句到正文的空档 ≤ 1.5 s。
 
 三条链路的首音预算不同，本页手段能动的段也不同。下表只列本页相关的部分，完整分解见 [latency-budget](../01-foundations/latency-budget.md) 第 2 节：
 
@@ -46,7 +46,7 @@ LLM 流式出 token，大多数 TTS 按句合成，中间要有一个切分器�
 |---|---|---|---|
 | [CosyVoice](../04-projects/tts/cosyvoice.md) | 音频流式输出 + 文本流式输入（bistream）两条路径 | Triton + TRT-LLM 首块 P50 218 ms，开说话人缓存后 185 ms | bistream 不能配 vLLM、跳过 TN；官方 FastAPI / gRPC 示例没开流式 |
 | [FireRedTTS2](../04-projects/tts/fireredtts2.md) | 逐帧（80 ms）流式，首块只需 prefill 加两三帧 | README "as low as 140ms"（L20） | 每次调用都重编码参考和历史音频，要自己缓存参考 token |
-| [VoxCPM](../04-projects/tts/voxcpm.md) | 每步一个 patch 的细粒度流式 | 无 | 要启动时建 prompt cache、开 `optimize()` 并预热 |
+| [VoxCPM](../04-projects/tts/voxcpm.md) | 每步一个 patch 的细粒度流式 | 仓库无首包数字；外部 `nano-vllm-voxcpm` / `vLLM-Omni` 社区实测 4090 并发 ≤ 3 时约 100–200 ms（并发 ≥ 5 升至 600 ms+） | 要启动时建 prompt cache、开 `optimize()` 并预热 |
 | [Spark-TTS](../04-projects/tts/spark-tts.md) | 本地整段出；Triton 流式，首块 1.0 s 音频、之后块长指数放大 | Triton 并发 1 首块 P50 210 ms | 本地路径不能用于实时 |
 | [IndexTTS](../04-projects/tts/index-tts.md) | PyTorch 路径无句内流式；TRT 后端 100 code 分块流式，只支持 2.0 | 无 | PyTorch 路径只能靠上游把首句切短 |
 | [fish-speech](../04-projects/tts/fish-speech.md) | 本仓库按 batch 出，无 speaker 标签时首包等于整段合成时间 | 外部 SGLang-Omni 自述 TTFA ~100 ms（H200），待确认 | 名义流式、实际整段 |
@@ -194,9 +194,9 @@ S2S 上游的音频首块由上游决定。开源 S2S 模型里：[Moshi](../04-
 
 **仍待确认**：
 
-- 开源 S2S / 理解端（Step-Audio2、Qwen3-Omni、Ultravox）的 TTFT 和端到端首音，仓库都没有数字。
-- 自托管中文 TTS 在单并发下首块 P50 ≤ 0.4 s 是否可达；IndexTTS、VoxCPM 没有首包数字。
-- LiveKit、Pipecat 的抢先生成在中文和按键场景下的命中率与收益，两个仓库都没有实测数字。
+- Step-Audio2 mini 在目标卡型上的实测 TTFT（Ultravox 8B 在 A100 + vLLM 下外部基准 TTFT 约 150–200 ms；Qwen3-Omni 经 vLLM-Omni / SGLang-Omni 在 H100/H200 下骨干 TTFT 约 200–250 ms，单张 L20 / 4090 级卡仍需实测）。
+- 自托管中文 TTS 在目标并发下的实测首块（CosyVoice2 Triton + TRT-LLM 在 L20 单并发 P50 为 185–218 ms，VoxCPM2 经 nano-vllm 在 4090 低并发下约 100–200 ms，满足 ≤ 0.4 s；IndexTTS 仍无句内低延迟首包数字）。
+- LiveKit、Pipecat 的抢先生成在中文（尤其 2pass 离线纠错改动同音字 / 实体时）的命中率与浪费率，两个仓库都没有实测数字。
 - unmute "TTS 延迟" 450 / 750 ms 的口径。
 
 ## 相关

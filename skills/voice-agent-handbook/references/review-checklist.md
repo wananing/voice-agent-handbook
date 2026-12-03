@@ -121,7 +121,7 @@
 - 截断位置按服务端墙钟估算，不扣播放缓冲。
 - 打断标记送 LLM 前去掉（unmute），模型不知道自己被打断。
 - 用"不可打断"保护写操作。写操作靠执行前检查代际。
-- 维护服务端镜像却不处理 `conversation.item.truncated`，重连重放时被截断的回复以全文回到上游（LiveKit 推断风险）。
+- 维护服务端镜像却不处理 `conversation.item.truncated`，重连重放时被截断的回复以全文回到上游（LiveKit OpenAI 插件实锤存在此问题）。
 
 ---
 

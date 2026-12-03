@@ -25,7 +25,7 @@
 - LiveKit：`ToolResult(output, reply_required=False)`、`raise StopResponse()` 或 `cancel_tool_reply()`；结果总会回传，调用一定收口。
 - Pipecat：`FunctionCallResultProperties.run_llm=False`。
 - 小智服务端：工具返回 `RESPONSE`（直接念）/ `REQLLM`（递归 `chat(depth+1)`）/ `RECORD` / `NONE`。
-- S2S 上游约束：会自动续答的上游要靠静默选项。Gemini `FunctionResponseScheduling.SILENT` 可以；OpenAI Realtime GA 写 `function_call_output` 后不发 `response.create` 即静默收口；LiveKit 的 gpt-live-1 委派做不到，`reply_required=False` 只打 warning。
+- S2S 上游约束：OpenAI Realtime GA 与百炼 Qwen3.x-Omni / Qwen-Audio 3.0 写 `function_call_output` 后不发 `response.create` 即官方保证静默收口（百炼 `qwen-omni-turbo-realtime` 不支持工具）；会自动续答的上游里，Gemini Live 声明 `NON_BLOCKING` 后支持 `scheduling="SILENT" | "WHEN_IDLE" | "INTERRUPT"`，豆包 `volc.speech.dialog` 用 `ChatTTSText` 同音色覆盖播报；LiveKit 的 `gpt-live-1` 委派做不到，`reply_required=False` 只打 warning。
 - 收益：省掉约 1.2 s 再生成（实践笔记估算有内容约 1.1 s，需实测）。代价：模板话术机械；回传内容与实际播出不一致时模型指代出错。
 
 **3. 异步工具（先收口，结果晚到再补）。**

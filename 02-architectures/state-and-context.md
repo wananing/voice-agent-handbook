@@ -1,7 +1,7 @@
 # 状态与上下文：放在哪、谁是真相
 
 > 状态：草稿
-> 最后更新：2026-10-02
+> 最后更新：2026-12-02
 
 **要点**：语音 agent 至少有四处地方"存着状态"：业务后端、agent 自己的本地上下文、上游模型的会话、断线用的快照。一种被几个项目趋同验证过的分工是：**写操作以业务后端为唯一真相**，agent 里的业务状态只是投影，可以随时丢弃重建；**agent 的本地上下文是对话的唯一真相**，上游会话只是它的镜像，只写不读；模型要选动作，就给它一个**结构固定、带版本的状态块**；上下文**只记用户实际听到的**；会话靠**快照**跨连接存活。在级联里这些大多是自然而然的；在 S2S 里每一条都要和上游的会话语义较劲。
 
@@ -138,7 +138,7 @@ agent 内存里的行程、任务态都是后端状态的投影，任何时候�
 | [pipecat](../04-projects/frameworks/pipecat.md) | 级联按 TTS 时间戳写回助手消息；所有 S2S 服务会话中途只同步工具结果；`LLMContextSummarizer` 不切断未完成的工具调用；Nova 服务后台预建下一个会话、在空档交接 |
 | [livekit-agents](../04-projects/frameworks/livekit-agents.md) | 打断时 truncate；`RealtimeCapabilities` 声明能否改历史 / 指令 / 工具；不可变上游只在建会话时带入历史；`_summarize` 用文本模型做摘要 |
 | [unmute](../04-projects/full-duplex/unmute.md) | 上下文 = 已播放的词；每轮把完整历史发给 LLM，无截断、无摘要 |
-| [qwen-audio-agent](../04-projects/frameworks/qwen-audio-agent.md) | 建会话后插入：收到 `session.updated`（上游不回执 `session.update` 时则是 `session.created` 后）由 `RealtimeFrontend.restoreRecentConversation` 把近期对话打包成一条 `<restored_context>` user 条目写入，写完才标记 ready（`server/src/voice/realtime-provider.mjs:completeSessionSetup`），属于上文"建会话后插入"一类，这种做法的效果仓库里没有评测数据；能力位 `restoreConversationContext`、`mutableSession`；任务状态的唯一权威在 `TaskManager` |
+| [qwen-audio-agent](../04-projects/frameworks/qwen-audio-agent.md) | 会话中途不推历史，状态走 instructions（默认懒刷新防缓存失效）；建连完成收到 `session.updated`（上游不回执时则是 `session.created`）后、标记 ready 前，由 `RealtimeFrontend.restoreRecentConversation` 用一次 `conversation.item.create` 把近期对话打包成单条 `<restored_context>` user 消息写入（`server/src/voice/realtime-provider.mjs:completeSessionSetup`）。协议动作上仍属建会话后插入（非建会话初始化参数），召回效果无评测数据，评审时优于逐条重放镜像但弱于建会话初始化参数；能力位 `restoreConversationContext`、`mutableSession`；任务状态的唯一权威在 `TaskManager` |
 | [xiaozhi-esp32-server](../04-projects/devices/xiaozhi-esp32-server.md) | 一个连接一个会话，历史是无上限的 list；记忆（`mem_local_short`）在会话结束时用一次 LLM 压成档案，下次会话注入系统提示，会话内不更新 |
 
 ---

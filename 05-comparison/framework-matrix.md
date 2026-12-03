@@ -1,7 +1,7 @@
 # 框架对比矩阵
 
 > 状态：草稿
-> 最后更新：2026-10-02
+> 最后更新：2026-12-02
 
 对象：[04-projects](../04-projects/README.md) 中 frameworks 下 6 个、full-duplex 下 2 个，加 [xiaozhi-esp32-server](../04-projects/devices/xiaozhi-esp32-server.md)。表中每格都取自对应项目页，版本以项目页标注的 commit / tag 为准；项目页没有依据的写"待确认"。本页不下新结论，只汇总和标注差异性质。
 
@@ -54,7 +54,7 @@
 |---|---|---|---|---|
 | [pipecat](../04-projects/frameworks/pipecat.md) | 默认 Silero VAD（stop 0.2 s）+ 本地 smart-turn v3，判完再等定稿转写或 STT P99 超时；可换纯静音、LLM 标记、服务端判停 | 可以。OpenAI Realtime 可关服务端 VAD 手动 commit；Gemini Live 用 `activity_start/end` 手动划窗；Nova Sonic 只能调灵敏度 | 用户回合开始即广播 `InterruptionFrame`；`MinWords` 等 start 策略设门槛 | 级联词级（按 pts 播到的 `TTSTextFrame` 才进上下文）；OpenAI Realtime 按"收到首个 delta 起的墙钟"发 truncate，未扣播放缓冲；Gemini Live 不截断 |
 | [pipecat-flows](../04-projects/frameworks/pipecat-flows.md) | 沿用 pipecat | 沿用 pipecat | 沿用 pipecat | 沿用 pipecat |
-| [livekit-agents](../04-projects/frameworks/livekit-agents.md) | VAD + 可选 turn detector（新版只看音频，本地 `v1-mini` / 云端 `v1`）+ 端点等待（默认 0.5 / 3.0 s，可动态学习） | 取决于上游声明的 `can_disable_turn_detection`：OpenAI 可关，Gemini / AWS / Ultravox 不能；会话开始时定一次；`manual` 模式可做按键说话 | 本地 VAD / 自适应打断模型 / 服务端 `speech_started`；`min_duration` 0.5 s，可选 `min_words`，误打断 2 s 后恢复播放 | 按播放位置：记 `playback_position` 和估算的 `synchronized_transcript`（中文按单字）；实时模型需上游声明 `message_truncation`，Gemini / AWS 只改本地 |
+| [livekit-agents](../04-projects/frameworks/livekit-agents.md) | VAD + 可选 turn detector（新版只看音频，本地 `v1-mini` / 云端 `v1`）+ 端点等待（默认 0.5 / 3.0 s，可动态学习） | 取决于插件声明的 `can_disable_turn_detection`：OpenAI 可关，AWS / Ultravox 不能，Gemini 协议可关但插件暂硬编码为不可关；会话开始时定一次；`manual` 模式可做按键说话 | 本地 VAD / 自适应打断模型 / 服务端 `speech_started`；`min_duration` 0.5 s，可选 `min_words`，误打断 2 s 后恢复播放 | 按播放位置：记 `playback_position` 和估算的 `synchronized_transcript`（默认按单字匀速，显式开 `use_tts_aligned_transcript=True` 且插件支持才用词级时间戳）；实时模型需上游声明 `message_truncation`，Gemini / AWS 只改本地 |
 | [ten-framework](../04-projects/frameworks/ten-framework.md) | 默认直接用 ASR final；可接 TEN Turn Detection（每个 final 远程调一次 LLM）；ten-vad 示例里只用于打断；S2S 用上游服务端 VAD | S2S 示例未提供外置路径 | 部分转写超过 2 个字符；或 VAD `start_of_sentence`；或判停扩展发 `flush` | 无上下文截断；TTS 按 `request_id` 丢迟到文本；S2S 的 truncate 代码被注释掉 |
 | [openai-realtime-agents](../04-projects/frameworks/openai-realtime-agents.md) | 服务端 `server_vad`（threshold 0.9、静音 500 ms） | 只有按键说话：`turn_detection: null`，松开时 commit + `response.create` | 服务端 VAD；应用层按键或发文本时调 `interrupt()` | WebRTC 下只发 `response.cancel` + 清输出缓冲，不发 truncate；服务端是否自动截断待确认 |
 | [qwen-audio-agent](../04-projects/frameworks/qwen-audio-agent.md) | 全交给上游（`smart_turn` / `semantic_vad` / `server_vad`），本地无 VAD | 否，仓库没有本地判停 | 服务端 `speech_started`、手动文本、客户端 `interrupt`；回合代际 +1、清客户端播放、`response.cancel`，单槽位上游超时则重连 | 不按播放位置截断；本地只记"有没有开始播放"（以客户端 `playback.started` 为准） |
@@ -116,9 +116,9 @@
 
 | 项目 | 许可证 | 中文支持 | 版本与活跃度（仓库可见） |
 |---|---|---|---|
-| [pipecat](../04-projects/frameworks/pipecat.md) | BSD-2-Clause | 分句器含中文句末标点；默认判停 smart-turn 声称支持中文，效果待确认 | commit 422ad13，CHANGELOG 最新 1.12.0；大量 deprecated 参数，演进快 |
+| [pipecat](../04-projects/frameworks/pipecat.md) | BSD-2-Clause | 分句器含中文句末标点；默认判停 smart-turn v3.2 中文测试集准确率 85.79%（成人） | commit 422ad13，CHANGELOG 最新 1.12.0；大量 deprecated 参数，演进快 |
 | [pipecat-flows](../04-projects/frameworks/pipecat-flows.md) | BSD-2-Clause | 沿用 pipecat | 1.4.0（2026-07-05），独立包最后一版，已冻结；1.5.0 起并入 pipecat |
-| [livekit-agents](../04-projects/frameworks/livekit-agents.md) | Apache-2.0；Krisp 降噪插件为商业授权 | turn detector 有 `zh` 阈值 0.355；中文准确率待确认 | commit e7e7783，1.8.3；75 个插件包 |
+| [livekit-agents](../04-projects/frameworks/livekit-agents.md) | 代码 Apache-2.0；`turn-detector` / `v1-mini` 权重限框架内使用；Krisp 降噪插件为商业授权 | turn detector 有 `zh` 阈值 0.355，配套开源 14 语种 `eot-bench`（无儿童） | commit e7e7783，1.8.3；75 个插件包 |
 | [ten-framework](../04-projects/frameworks/ten-framework.md) | Apache-2.0 加附加条款（不得部署在终端用户设备、不得与 Agora 产品竞争） | 待确认 | commit ca00160c，0.11.73 |
 | [openai-realtime-agents](../04-projects/frameworks/openai-realtime-agents.md) | MIT | 待确认 | commit 94c9e91（2026-01-07）；SDK 锁 0.0.5，示例和 README 有漂移 |
 | [qwen-audio-agent](../04-projects/frameworks/qwen-audio-agent.md) | Apache-2.0 | 默认前台 Qwen Audio 3.0 Realtime；受理回执和结果注入指令为中文 | commit f6dd0e3，v2.0.x |

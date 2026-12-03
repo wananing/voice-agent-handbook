@@ -3,7 +3,7 @@
 > 仓库：https://github.com/FireRedTeam/FireRedTTS2
 > 分析基于：commit 404f3f6
 > 状态：草稿
-> 最后更新：2026-10-01
+> 最后更新：2026-12-02
 
 ## 定位
 
@@ -87,7 +87,7 @@ prompt_wav(16 kHz) + prompt_text ─► RedCodec.encode（每次调用都重新�
 - **质量存疑**：中文第三方评测结果分歧大，在 CV3-Eval 上明显落后于 CosyVoice3 / IndexTTS2.5（IndexTTS README 自报）。
 - **可控性弱**：没有情感、语速控制，只能靠参考音频和采样参数。
 - **对话模式的代价**：跨轮韵律连贯，但首包随轮数增长、总长有上限。voice agent 里更现实的用法是独白模式 + 固定参考 + 自己缓存参考 token。
-- **许可与免责**：代码 Apache-2.0（`LICENSE`），权重许可仓库里没写，待确认。README 免责声明写零样本克隆 "solely for academic research purposes"（`README.md:292`），和 Apache 条款的关系需要法务判断。
+- **许可与免责**：代码（`LICENSE`）与 Hugging Face 官方权重卡均标为 Apache-2.0；但 `README.md:292` 免责声明写明零样本克隆功能 "solely for academic research purposes"，与 Apache 条款的边界需法务确认。
 - **维护状态**：Roadmap 里 2025/10 的两项还没完成（`README.md:78-81`）。
 - **适合的链路**：级联链路里对首包敏感的 TTS 节点，或用来验证"细粒度流式能把首包压到多低"的对照组。
 - **接入建议**（推断，未实测）：

@@ -1,10 +1,10 @@
 # Ultravox
 
 > 仓库：https://github.com/fixie-ai/ultravox
-> 许可：代码 MIT；权重随底座，待确认（见仓库 LICENSE 文件）
+> 许可：代码与投影层权重为 MIT，整体受底座 LLM 许可约束（`v0.6-qwen3-32b` 为 Apache-2.0，`v0.7` GLM-4.6 为 MIT，Llama 3.x 底座受 7 亿月活条款限制）
 > 分析基于：commit 69ddc63
 > 状态：草稿
-> 最后更新：2026-10-01
+> 最后更新：2026-12-02
 
 ## 定位
 
