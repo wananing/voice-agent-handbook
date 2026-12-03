@@ -1,8 +1,23 @@
 # Voice Agent Handbook
 
-实时语音 agent 的架构手册。内容分两部分：一是链路形态（级联、半级联、端到端 S2S、全双工）的取舍，以及判停、打断、首音、工具回合、会话恢复等关键机制的设计空间；二是 28 个开源项目在这些机制上的具体实现，分析到文件和函数，并标注所依据的 commit。
+中文 · [English](README.en.md)
 
-面向需要搭建或改造语音 agent 的工程师。各层之间以交叉链接组织，可以按问题、按项目或按选型需求选择入口。
+[![License: CC BY 4.0](https://img.shields.io/badge/license-CC%20BY%204.0-blue.svg)](https://creativecommons.org/licenses/by/4.0/)
+![Projects Analyzed](https://img.shields.io/badge/repos%20analyzed-28-informational.svg)
+![Agent Skill](https://img.shields.io/badge/Coding%20Agent%20Skill-Claude%20Code%20%7C%20Cursor%20%7C%20Codex-2ea44f.svg)
+
+实时语音 agent 的工程架构手册与 Coding Agent Skill。内容分两部分：一是四种链路形态（级联、半级联、端到端 S2S、原生全双工）的取舍，以及判停、打断、首音、工具回合、会话恢复等七个核心机制的设计空间；二是 **28 个开源项目**在这些机制上的具体实现，定位到文件与函数，并标注所依据的 commit。
+
+面向需要搭建、评审或改造语音 agent 的工程师。可以直接阅读，也可以安装为 Coding Agent Skill 让 AI 按手册规则审代码、做选型、出协议骨架：
+
+- **查手册**：按具体机制进 [03-mechanisms](03-mechanisms/)，按开源项目进 [04-projects](04-projects/)，按场景选型进 [decision-guide](05-comparison/decision-guide.md)。
+- **装 Skill（推荐）**：内置 [`skills/voice-agent-handbook/`](skills/voice-agent-handbook/)，支持设计顾问、代码评审、搭建助手三种模式（首轮盲测断言通过率 **96% vs 55%**）：
+  ```text
+  # Claude Code 插件市场一键安装（或将 skills/voice-agent-handbook 软链至 ~/.claude/skills/ 或 ~/.agents/skills/）
+  /plugin marketplace add wananing/voice-agent-handbook
+  /plugin install voice-agent-handbook@voice-agent-handbook
+  ```
+- **跑运行时与测速**：配套 Python 实现 [voice-agent-kit](https://github.com/wananing/voice-agent-kit)（无需 API key 即可在浏览器观察毫秒级首音瀑布流与打断仲裁，亦可直接 `uvx --from voice-agent-kit vak bench` 实测各家云服务分段延迟）。
 
 ## 起因
 
