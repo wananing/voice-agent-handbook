@@ -4,9 +4,14 @@ Thumbs.db
 *.swp
 .idea/
 .vscode/
+__pycache__/
 
-# 本地渲染产物
+# 本地渲染产物与站点构建目录
 *.png
+node_modules/
+.vitepress/dist/
+.vitepress/cache/
+public/
 
 # skill 评测工作区
 skills/*-workspace/

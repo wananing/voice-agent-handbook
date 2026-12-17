@@ -2,22 +2,23 @@
 
 中文 · [English](README.en.md)
 
+[![Online Docs](https://img.shields.io/badge/docs-%E5%9C%A8%E7%BA%BF%E9%98%85%E8%AF%BB%20%2B%20%E9%A6%96%E9%9F%B3%E8%AE%A1%E7%AE%97%E5%99%A8-0969da.svg)](https://wananing.github.io/voice-agent-handbook/)
 [![License: CC BY 4.0](https://img.shields.io/badge/license-CC%20BY%204.0-blue.svg)](https://creativecommons.org/licenses/by/4.0/)
 ![Projects Analyzed](https://img.shields.io/badge/repos%20analyzed-28-informational.svg)
 ![Agent Skill](https://img.shields.io/badge/Coding%20Agent%20Skill-Claude%20Code%20%7C%20Cursor%20%7C%20Codex-2ea44f.svg)
 
 实时语音 agent 的工程架构手册与 Coding Agent Skill。内容分两部分：一是四种链路形态（级联、半级联、端到端 S2S、原生全双工）的取舍，以及判停、打断、首音、工具回合、会话恢复等七个核心机制的设计空间；二是 **28 个开源项目**在这些机制上的具体实现，定位到文件与函数，并标注所依据的 commit。
 
-面向需要搭建、评审或改造语音 agent 的工程师。可以直接阅读，也可以安装为 Coding Agent Skill 让 AI 按手册规则审代码、做选型、出协议骨架：
+面向需要搭建、评审或改造语音 agent 的工程师。可以直接在线检索阅读，也可以安装为 Coding Agent Skill 让 AI 按手册规则审代码、做选型、出协议骨架：
 
-- **查手册**：按具体机制进 [03-mechanisms](03-mechanisms/)，按开源项目进 [04-projects](04-projects/)，按场景选型进 [decision-guide](05-comparison/decision-guide.md)。
+- **在线阅读与预算器**：访问 [在线文档站](https://wananing.github.io/voice-agent-handbook/)（支持全文检索与深浅色主题）及 [交互式首音延迟计算器](https://wananing.github.io/voice-agent-handbook/01-foundations/calculator)；或直接按机制进 [03-mechanisms](03-mechanisms/)、按开源项目进 [04-projects](04-projects/)、按场景选型进 [decision-guide](05-comparison/decision-guide.md)。
 - **装 Skill（推荐）**：内置 [`skills/voice-agent-handbook/`](skills/voice-agent-handbook/)，支持设计顾问、代码评审、搭建助手三种模式（首轮盲测断言通过率 **96% vs 55%**）：
   ```text
   # Claude Code 插件市场一键安装（或将 skills/voice-agent-handbook 软链至 ~/.claude/skills/ 或 ~/.agents/skills/）
   /plugin marketplace add wananing/voice-agent-handbook
   /plugin install voice-agent-handbook@voice-agent-handbook
   ```
-- **跑运行时与测速**：配套 Python 实现 [voice-agent-kit](https://github.com/wananing/voice-agent-kit)（无需 API key 即可在浏览器观察毫秒级首音瀑布流与打断仲裁，亦可直接 `uvx --from voice-agent-kit vak bench` 实测各家云服务分段延迟）。
+- **跑运行时、免安装在线瀑布流与测速榜**：配套 Python 实现 [voice-agent-kit](https://github.com/wananing/voice-agent-kit)（点开 [浏览器交互式打断与瀑布流 Demo](https://wananing.github.io/voice-agent-kit/?demo=1) 免安装体验，或直接 `uvx --from git+https://github.com/wananing/voice-agent-kit vak bench --mock` / PyPI 发版后 `uvx --from voice-agent-kit vak bench` 实测各云服务分段延迟并提交至公开榜单）。
 
 ## 起因
 

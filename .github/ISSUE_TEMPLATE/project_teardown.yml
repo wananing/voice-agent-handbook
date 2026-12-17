@@ -1,0 +1,44 @@
+name: "新增 / 更新开源项目源码拆解 (Project Teardown)"
+description: "按手册统一模板提交一个新的语音 Agent 开源项目拆解，或将现有项目更新至最新 commit"
+title: "[Project] <项目名>: <一句话定位或更新原因>"
+labels: ["project-teardown", "help wanted"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢参与共建 **Voice Agent Handbook**！所有项目拆解均使用统一模板 [`_templates/project.md`](../_templates/project.md)，要求结论精确到 **文件路径 + 函数/类名 + commit hash**。
+  - type: input
+    id: repo_url
+    attributes:
+      label: "目标开源仓库地址"
+      placeholder: "https://github.com/org/repo"
+    validations:
+      required: true
+  - type: input
+    id: commit_sha
+    attributes:
+      label: "基于的 Commit Hash（或 Release Tag）"
+      placeholder: "例如 e7e7783 (2026-12-10)"
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: "所属分类（04-projects/）"
+      options:
+        - "编排框架 (frameworks)"
+        - "开源全双工 (full-duplex)"
+        - "端到端语音模型 (e2e-models)"
+        - "语音识别 ASR (asr)"
+        - "语音合成 TTS (tts)"
+        - "判停与 VAD (turn-vad)"
+        - "音频前处理与传输 (audio-processing)"
+        - "硬件与端侧实现 (devices)"
+    validations:
+      required: true
+  - type: textarea
+    id: findings
+    attributes:
+      label: "核心发现 / 反直觉源码事实（可选）"
+      description: "你在阅读源码时发现的关键机制行为、许可证限制或文档未说明的边界条件"
+      placeholder: "1. 判停实现位于 `path/to/file.py:ClassName.method`...\n2. 打断时上下文是否截断..."

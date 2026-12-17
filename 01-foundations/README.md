@@ -10,3 +10,4 @@
 | [vad](vad.md) | 能量、神经网络、端点检测 |
 | [transport](transport.md) | WebRTC、WebSocket、Opus |
 | [latency-budget](latency-budget.md) | 一轮对话的时间分解 |
+| [calculator](calculator.md) | 交互式首音延迟预算计算器（普通回合 vs 工具回合） |

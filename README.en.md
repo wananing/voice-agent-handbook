@@ -2,6 +2,7 @@
 
 [中文](README.md) · English
 
+[![Online Docs & Calculator](https://img.shields.io/badge/docs-Online%20Site%20%2B%20Latency%20Calculator-0969da.svg)](https://wananing.github.io/voice-agent-handbook/)
 [![License: CC BY 4.0](https://img.shields.io/badge/license-CC%20BY%204.0-blue.svg)](https://creativecommons.org/licenses/by/4.0/)
 ![Projects Analyzed](https://img.shields.io/badge/repos%20analyzed-28-informational.svg)
 ![Agent Skill](https://img.shields.io/badge/Coding%20Agent%20Skill-Claude%20Code%20%7C%20Cursor%20%7C%20Codex-2ea44f.svg)
@@ -15,14 +16,14 @@ An engineering handbook and Coding Agent Skill for real-time voice agents. It co
 
 ## Three Ways to Use This Repo
 
-- **Read the teardowns & decision matrices**: Enter by mechanism ([03-mechanisms](03-mechanisms/)), by upstream project ([04-projects](04-projects/)), or via the 8-question architecture decision tree ([decision-guide](05-comparison/decision-guide.md)).
+- **Read online & use the latency calculator**: Browse the [searchable online docs site](https://wananing.github.io/voice-agent-handbook/) and [interactive first-audio latency budget calculator](https://wananing.github.io/voice-agent-handbook/01-foundations/calculator), or navigate directly by mechanism ([03-mechanisms](03-mechanisms/)), by upstream project ([04-projects](04-projects/)), or via the 8-question architecture decision tree ([decision-guide](05-comparison/decision-guide.md)).
 - **Install as a Coding Agent Skill (Recommended)**: [`skills/voice-agent-handbook/`](skills/voice-agent-handbook/) packages the handbook's engineering rules into three executable workflows — **Architecture Consultant**, **Codebase Auditor**, and **Protocol Scaffolder** — plus a first-audio budget calculator and JSONL trace validator (96% vs. 55% assertion pass rate in blind evaluation):
   ```text
   # In Claude Code (or symlink skills/voice-agent-handbook into ~/.claude/skills/ or ~/.agents/skills/)
   /plugin marketplace add wananing/voice-agent-handbook
   /plugin install voice-agent-handbook@voice-agent-handbook
   ```
-- **Run & benchmark with the companion runtime**: [voice-agent-kit](https://github.com/wananing/voice-agent-kit) (`vak`) implements the handbook's contracts in Python (turn protocol `va/1`, generation-fenced output arbiter, 6-state tool closure, live browser latency waterfall, and `vak bench` / `vak probe`).
+- **Run & benchmark with the companion runtime**: [voice-agent-kit](https://github.com/wananing/voice-agent-kit) (`vak`) implements the handbook's contracts in Python (turn protocol `va/1`, generation-fenced output arbiter, 6-state tool closure, [zero-install browser waterfall & barge-in demo](https://wananing.github.io/voice-agent-kit/?demo=1), and `vak bench` / `vak probe`).
 
 ---
 

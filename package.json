@@ -1,0 +1,17 @@
+{
+  "name": "voice-agent-handbook-docs",
+  "private": true,
+  "type": "module",
+  "description": "VitePress online documentation site and interactive first-audio latency calculator for Voice Agent Handbook",
+  "scripts": {
+    "prebuild": "mkdir -p public && cp -r assets public/assets",
+    "docs:dev": "mkdir -p public && cp -r assets public/assets && vitepress dev",
+    "docs:build": "npm run prebuild && vitepress build",
+    "docs:preview": "vitepress preview",
+    "test": "node --test .vitepress/theme/*.test.mjs && python3 scripts/validate_handbook.py"
+  },
+  "devDependencies": {
+    "vitepress": "^1.6.3",
+    "vue": "^3.5.13"
+  }
+}

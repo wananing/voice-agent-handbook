@@ -1,0 +1,31 @@
+name: "认领 / 提交「待确认」实测数据 (Verify Empirical Claim)"
+description: "补齐手册中标注为「待确认」的延迟实测、云端 S2S 探针结果或开源模型行为核实"
+title: "[Verify] <机制或项目>: <核实项简述>"
+labels: ["empirical-data", "good first issue"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        手册坚持区分 **实测数字**、**仓库自述** 与 **代码推断/待确认**（优先待测清单见 [`05-comparison/decision-guide.md §5`](../05-comparison/decision-guide.md)）。欢迎认领或直接贴出你的可复现测试数据！
+  - type: input
+    id: location
+    attributes:
+      label: "对应手册页面与章节"
+      placeholder: "例如 05-comparison/decision-guide.md §5 或 04-projects/tts/cosyvoice.md"
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: "测试环境与复现命令"
+      description: "请写明硬件/GPU、网络区域（如 上海电信 / AWS us-west-2）、样本量 n 及使用的测试工具（如 vak probe / vak bench）"
+      placeholder: "- 地区/硬件：单卡 RTX 4090 / 北京联通\n- 样本量：n = 20, warmup = 2\n- 命令：`uv run vak probe ...`"
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: "实测结果（P50 / P90 或通过率）"
+      placeholder: "粘贴输出表格、trace 统计或源码证据..."
+    validations:
+      required: true
