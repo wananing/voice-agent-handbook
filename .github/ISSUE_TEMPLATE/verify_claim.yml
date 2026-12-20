@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        手册坚持区分 **实测数字**、**仓库自述** 与 **代码推断/待确认**（优先待测清单见 [`05-comparison/decision-guide.md §5`](../05-comparison/decision-guide.md)）。欢迎认领或直接贴出你的可复现测试数据！
+        手册将数字区分为实测值、仓库自述与推断/待确认三类（优先待测项见 [`05-comparison/decision-guide.md §5`](../05-comparison/decision-guide.md)）。提交实测结果时请附测试环境、样本量与复现命令。
   - type: input
     id: location
     attributes:

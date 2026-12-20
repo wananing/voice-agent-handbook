@@ -1,179 +1,134 @@
 # Voice Agent Handbook
 
-中文 · [English](README.en.md)
+中文 · [English](README.en.md) · [在线文档](https://wananing.github.io/voice-agent-handbook/)
 
-[![Online Docs](https://img.shields.io/badge/docs-%E5%9C%A8%E7%BA%BF%E9%98%85%E8%AF%BB%20%2B%20%E9%A6%96%E9%9F%B3%E8%AE%A1%E7%AE%97%E5%99%A8-0969da.svg)](https://wananing.github.io/voice-agent-handbook/)
-[![License: CC BY 4.0](https://img.shields.io/badge/license-CC%20BY%204.0-blue.svg)](https://creativecommons.org/licenses/by/4.0/)
-![Projects Analyzed](https://img.shields.io/badge/repos%20analyzed-28-informational.svg)
-![Agent Skill](https://img.shields.io/badge/Coding%20Agent%20Skill-Claude%20Code%20%7C%20Cursor%20%7C%20Codex-2ea44f.svg)
+本仓库是一份实时语音 Agent 的系统架构与开源实现分析文档，面向从事语音交互系统设计、开发与选型的工程师，包含以下两部分内容：
 
-实时语音 agent 的工程架构手册与 Coding Agent Skill。内容分两部分：一是四种链路形态（级联、半级联、端到端 S2S、原生全双工）的取舍，以及判停、打断、首音、工具回合、会话恢复等七个核心机制的设计空间；二是 **28 个开源项目**在这些机制上的具体实现，定位到文件与函数，并标注所依据的 commit。
+1. **链路架构与核心机制**：对比级联（STT → LLM → TTS）、半级联、端到端语音模型（S2S）与原生全双工四类架构的适用边界，并拆解端点判停、打断与上下文截断、首音延迟控制、工具调用收口、会话恢复、音频前处理与系统评测七项核心机制的技术方案。
+2. **开源项目源码对照**：针对 28 个开源语音项目（涵盖编排框架、全双工模型、端到端音频模型、ASR、TTS、判停/VAD、音频处理及硬件端固件），对照上述七项机制核查其具体实现。所有结论均定位至源文件路径、函数或类名，并注明所依据的 Git commit。
 
-面向需要搭建、评审或改造语音 agent 的工程师。可以直接在线检索阅读，也可以安装为 Coding Agent Skill 让 AI 按手册规则审代码、做选型、出协议骨架：
+除直接浏览仓库内的 Markdown 文件外，也可通过[在线文档站](https://wananing.github.io/voice-agent-handbook/)进行全文检索，或使用[首音延迟预算计算器](https://wananing.github.io/voice-agent-handbook/01-foundations/calculator)估算分段耗时。
 
-- **在线阅读与预算器**：访问 [在线文档站](https://wananing.github.io/voice-agent-handbook/)（支持全文检索与深浅色主题）及 [交互式首音延迟计算器](https://wananing.github.io/voice-agent-handbook/01-foundations/calculator)；或直接按机制进 [03-mechanisms](03-mechanisms/)、按开源项目进 [04-projects](04-projects/)、按场景选型进 [decision-guide](05-comparison/decision-guide.md)。
-- **装 Skill（推荐）**：内置 [`skills/voice-agent-handbook/`](skills/voice-agent-handbook/)，支持设计顾问、代码评审、搭建助手三种模式（首轮盲测断言通过率 **96% vs 55%**）：
-  ```text
-  # Claude Code 插件市场一键安装（或将 skills/voice-agent-handbook 软链至 ~/.claude/skills/ 或 ~/.agents/skills/）
-  /plugin marketplace add wananing/voice-agent-handbook
-  /plugin install voice-agent-handbook@voice-agent-handbook
-  ```
-- **跑运行时、免安装在线瀑布流与测速榜**：配套 Python 实现 [voice-agent-kit](https://github.com/wananing/voice-agent-kit)（点开 [浏览器交互式打断与瀑布流 Demo](https://wananing.github.io/voice-agent-kit/?demo=1) 免安装体验，或直接 `uvx --from git+https://github.com/wananing/voice-agent-kit vak bench --mock` / PyPI 发版后 `uvx --from voice-agent-kit vak bench` 实测各云服务分段延迟并提交至公开榜单）。
+## 背景与核心问题
 
-## 起因
+文本 Agent 可以在完成完整推理后再输出回复，而实时语音 Agent 通常需要在用户停止说话后约 1 秒内给出可感知的音频反馈，否则用户会认为设备无响应或连接中断。这一延迟约束决定了语音交互系统的整体分层与状态机形态，ASR 与 TTS 只是链路中的局部组件。
 
-2026 年我做了一个儿童硬件上的语音 agent，按键说话。上线之后有三个问题一直没有想清楚，各写成了[一篇长文](02-architectures/essays/)；为了验证文中的推断，又把能找到的开源实现读了一遍。手册由此整理而成。
+本手册围绕以下三个工程问题展开（对应的专题分析见 [`02-architectures/essays/`](02-architectures/essays/)）：
 
-第一个问题是级联的首音。判停、ASR、LLM、TTS、下行五段串行，直觉上首音取决于三个模型的速度。我把一个朴素实现逐段算了一遍：三个模型的首包合计约 1 s，实际首音却有 3.6 s。多出来的两秒多全部是等待，等静音超时，等整句转写，等 TTS 合成完整句，等建连，等设备攒满播放缓冲。优化手段只有三类：让后一段提前开始，压短某一段，把某一段移出关键路径。按这个账算，不换模型首音可以到 1.1 到 1.4 s。这是推算，我还没有跑过。原文见 [级联架构的首音优化](02-architectures/essays/cascade-first-audio-optimization.md)，手册里的展开在 [cascade](02-architectures/cascade.md) 和 [first-audio](03-mechanisms/first-audio.md)。
-
-第二个问题是半级联能否同时满足速度、智力和自然度。可以，但平衡发生在另一层。没有一个模型三项都占优：S2S 普通回合最快、最自然，但出声前没有文本可审，工具回合最慢；文本路径可审核、工具回合快，多一段 TTS 延迟。平衡点在"这一回合走哪条路"的决定上，寒暄走 S2S，事实、方案、工具走文本路径。这件事成立有四个前提：声音统一，上下文只有一份，路由由规则决定，上游能力位事先探明。缺一不可。原文见 [半级联与混合架构](02-architectures/essays/half-cascade-hybrid-architecture.md)，展开在 [half-cascade](02-architectures/half-cascade.md) 和 [state-and-context](02-architectures/state-and-context.md)。
-
-第三个问题是 S2S 的智力不足怎么办。它确实弱于同代文本模型，但要分开看弱在哪里。63 句冻结盲测里选工具，S2S 原生 function call 准确率 81%，小文本模型 84%，这类窄任务上差距很小。差距大的是多步推理、长上下文，以及不编造未提供的事实。我读到的四个成熟实现方向一致：S2S 负责在场和语气，智力放在规则、工具层、后台文本模型和自己的数据里。代价是每外置一项就多一次工具回合，而 S2S 的工具回合比普通回合慢约 1.2 s。所以外置必须和"收口不再生成、结果本地播报"一起做，否则每外置一项就多付 1.2 s。原文见 [S2S 架构下的智力外置](02-architectures/essays/s2s-intelligence-externalization.md)，展开在 [s2s](02-architectures/s2s.md) 和 [tool-calls](03-mechanisms/tool-calls.md)。
-
-三个问题的答案都落在时间上。文本 agent 可以先想清楚再回答，语音 agent 在用户停止说话后一秒多就必须出声，否则用户会认为设备失灵。这个约束决定了架构的大部分形状，ASR 和 TTS 只是其中的组件。
+1. **级联链路的首音延迟构成**：级联链路由端点判停、ASR、LLM、TTS 与下行播放五段串行组成。以一套按键式语音设备的基准链路为例，三个模型自身的首包耗时合计约 1.0 s，但端到端有内容首音达 3.6 s；额外耗时主要来自静音超时等待、整句转写定稿等待、整句 TTS 合成、连接建立及端侧播放缓冲。通过流式识别预建连、LLM/TTS 连接预热、首短语切分与句间预合成，将非必要等待移出关键路径后，在不更换模型的前提下，理论首音可降至 1.1–1.4 s（该区间为基于分段耗时的推算值，尚未完成端到端实测验证）。详见 [级联架构的首音优化](02-architectures/essays/cascade-first-audio-optimization.md)、[cascade](02-architectures/cascade.md) 与 [first-audio](03-mechanisms/first-audio.md)。
+2. **半级联与混合路由的工程前提**：单一模型难以同时兼顾首音延迟、复杂推理能力与语音自然度。端到端 S2S 在常规对话回合中延迟最低、副语言表现更自然，但缺乏出声前的文本审核层，且工具回合耗时最高；文本链路支持出声前内容控制且工具处理更快，但增加了一段 TTS 合成耗时。工程上的折中方式是在回合粒度进行动态路由（常规对话走 S2S，事实查询与工具调用走文本链路），其成立依赖四项前提：音色一致、本地维护权威上下文记录、确定性的路由规则，以及预先探明的上游协议能力位。详见 [半级联与混合架构](02-architectures/essays/half-cascade-hybrid-architecture.md)、[half-cascade](02-architectures/half-cascade.md) 与 [state-and-context](02-architectures/state-and-context.md)。
+3. **端到端 S2S 模型的推理能力外置**：同代 S2S 模型的综合推理与指令遵循能力弱于文本模型，但差距因任务类型而异。在 63 句冻结语料的单步工具选择盲测中，S2S 原生 Function Calling 准确率为 81%，与小型文本模型（84%）接近；真正拉开差距的是多步推理、长上下文保持以及对未提供事实的幻觉抑制。较为成熟的工程方案由 S2S 承担实时交互与语调表达，将状态管理、前置校验与复杂推理外置到确定性的工具层和后台文本模型。由于每次外置都会引入一次工具回合，而 S2S 工具回合的回传再生成比普通回合慢约 1.2 s，能力外置需要配合"静默收口 + 本地模板或本地 TTS 播报"，以避免二次模型生成带来的额外延迟。详见 [S2S 架构下的智力外置](02-architectures/essays/s2s-intelligence-externalization.md)、[s2s](02-architectures/s2s.md) 与 [tool-calls](03-mechanisms/tool-calls.md)。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/latency-timeline-dark.svg">
-  <img alt="一轮对话的时间都花在哪：级联、半级联、S2S 三种链路从用户停止说话到听到第一个有内容的字的时间分解" src="./assets/latency-timeline-light.svg" width="100%">
+  <img alt="级联、半级联、S2S 三种链路从用户停止说话到播出首个有内容音频的分段耗时分解" src="./assets/latency-timeline-light.svg" width="100%">
 </picture>
 
-图中实线框为实测，虚线框为推算或目标值。数字的口径见后文。
+图中实线框表示实测数据，虚线框表示理论推算值或设计目标值；数据口径说明见后文。
 
-## 怎么读
+## 阅读与检索路径
 
-手册分五层，通常从三个入口进入。
+文档按五层结构组织，可根据具体需求选择切入路径：
 
-带着具体问题来，比如判停有几种做法、被打断后上下文怎么截断、工具回合为什么慢，从 [03-mechanisms](03-mechanisms/) 进入。每个机制页末尾有一张表，列出 28 个项目各自的做法和代码路径。
-
-带着某个项目来，比如想知道 pipecat 的打断如何在管道里传播，或者 livekit 的 RealtimeModel 如何与本地上下文同步，从 [04-projects](04-projects/) 进入。项目页使用同一个模板，其中一节逐条回答七个机制。
-
-要选型，从 [decision-guide](05-comparison/decision-guide.md) 进入。先回答八个问题，然后是一棵决策树和六个场景的配方，每个配方附已知的坑。
+- **按技术机制查阅**：排查端点判停方案、打断后上下文截断策略或工具回合延迟成因等问题时，从 [03-mechanisms](03-mechanisms/) 进入。每篇机制文档末尾均附有 28 个开源项目的实现方式与代码路径对照表。
+- **按开源项目查阅**：了解特定框架或模型的内部实现（如 `pipecat` 的管道打断帧传播机制、`livekit-agents` 的 `RealtimeModel` 上下文同步方式）时，从 [04-projects](04-projects/) 进入。各项目文档采用统一结构，逐项说明七个核心机制的代码实现。
+- **按业务场景选型**：进行新项目架构评估时，从 [decision-guide](05-comparison/decision-guide.md) 进入。该页包含八项需求边界问题、选型决策树及六类典型场景的参考组合与已知限制。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/handbook-map-dark.svg">
-  <img alt="手册的五层结构，机制页和项目页互相链接，三个读者入口" src="./assets/handbook-map-light.svg" width="100%">
+  <img alt="手册五层结构、机制页与项目页的交叉引用关系" src="./assets/handbook-map-light.svg" width="100%">
 </picture>
 
-机制页和项目页互相链接。机制页列各项目的做法，项目页逐条回答机制，两边对照着读。
+## 配套运行时：voice-agent-kit
 
-## 配套实现：voice-agent-kit
+本仓库聚焦架构原理与源码对照，不包含运行时代码。配套仓库 [voice-agent-kit](https://github.com/wananing/voice-agent-kit)（Python 包名 `vak`）依据本手册归纳的协议与模块规范提供了可执行的参考实现，涵盖设备回合协议（`va/1`）、打断与代际冲刷、输出仲裁、工具调用收口、会话重建与分段延迟追踪（trace），支持在四种链路形态间切换配置：
 
-本手册侧重设计原理，不包含可运行的代码。需要实际运行这些机制、测量首音时，可以使用配套项目 [voice-agent-kit](https://github.com/wananing/voice-agent-kit)。它是依据本手册的结论实现的 Python 运行时，已实现回合协议、打断处理、输出仲裁、工具调用收口、会话重建与 trace，并支持在四种链路形态之间切换。
+- 默认内置离线模拟组件，无需配置外部 API 密钥即可在本地运行完整的回合、打断与工具调用流程；
+- 配置云厂商或自托管服务凭据后，可通过 `vak bench` 测量当前网络环境下的分段首包延迟，并通过 `vak trace summarize` 汇总回合耗时分布；
+- 附带首音对照实验指南，说明各项延迟优化的开启位置与定量验证方法。
 
-<a href="https://wananing.github.io/voice-agent-kit/?demo=1">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/live-demo-dark.svg">
-    <img alt="voice-agent-kit 实时回合演示：T0 分段延迟瀑布流、中途打断代际冲刷（gen #2 -> #3，0 旧帧泄漏）与按实际播放时长截断上下文" src="./assets/live-demo-light.svg" width="100%">
-  </picture>
-</a>
+初次接触实时语音系统的读者，建议先阅读 [01-foundations](01-foundations/) 了解基础术语与延迟预算，再通过 `voice-agent-kit` 观察单轮对话与打断的状态流转，随后按具体问题查阅 [03-mechanisms](03-mechanisms/)。
 
-- **无需 API key 即可运行。** 默认配置可在本地完整运行。
-- **接入真实厂商后可以测量。** `vak bench` 在实际网络环境下测量各厂商的环节耗时；`vak trace summarize` 统计首音及其分段耗时。
-- **配套实验指南。** 首音实验指南说明了各项优化的位置与对照实验方法。
+## 目录结构
 
-建议初次接触语音 agent 的读者按以下顺序阅读和实践：先阅读 [01-foundations](01-foundations/) 掌握基础概念；再用 voice-agent-kit 运行一个完整回合；遇到具体问题时，查阅 [03-mechanisms](03-mechanisms/) 中对应的机制页。
-
-## 五层分别讲什么
-
-01 是[基础知识](01-foundations/)，给后面的讨论一套共同词汇。采样率和帧长，流式 ASR 的首字延迟和定稿延迟，TTS 的三种"流式"，VAD 和判停的区别，WebSocket 和 WebRTC 各适合什么，一轮对话的延迟预算怎么算。讲到能看懂后面的讨论为止，算法本身不展开。
-
-02 是[架构策略](02-architectures/)，回答该选哪条路，起因里的三篇长文也放在这一层的 essays 目录下。前四页是四种链路形态，[级联](02-architectures/cascade.md)、[半级联](02-architectures/half-cascade.md)、[端到端 S2S](02-architectures/s2s.md)、[全双工](02-architectures/full-duplex.md)。后三页讲与链路无关的结构决策。[回合模型](02-architectures/turn-model.md)讲 turn_id 为什么要贯穿每一帧、回合为什么必须有终态。[话筒归属](02-architectures/floor-control.md)讲谁持有话筒、代际编号、打断时怎么冲刷。[状态与上下文](02-architectures/state-and-context.md)讲为什么后端是唯一真相、上游会话只能是镜像。
+- **[01-foundations](01-foundations/)（基础概念）**：界定后续章节共用的工程术语与度量口径，包括音频采样率与分帧编码、流式 ASR 的首字延迟与定稿延迟、流式 TTS 的三种形态、VAD 与语义判停的职责边界、WebSocket 与 WebRTC 的传输特性对比，以及单轮对话的延迟预算拆解。
+- **[02-architectures](02-architectures/)（架构模式）**：前四篇分别论述[级联](02-architectures/cascade.md)、[半级联](02-architectures/half-cascade.md)、[端到端 S2S](02-architectures/s2s.md) 和[原生全双工](02-architectures/full-duplex.md)四类链路的拓扑结构与优缺点；后三篇讨论独立于具体链路的公共架构约束，包括[回合模型](02-architectures/turn-model.md)（帧级 `turn_id` 绑定与明确终态）、[话筒归属与输出仲裁](02-architectures/floor-control.md)（发声授权、代际编号与队列冲刷）以及[状态与上下文管理](02-architectures/state-and-context.md)（本地权威状态记录与上游镜像重建）。`essays/` 目录收录三篇专题技术文章。
+- **[03-mechanisms](03-mechanisms/)（核心机制）**：分别探讨[判停](03-mechanisms/turn-detection.md)、[打断与截断](03-mechanisms/interruption.md)、[首音优化](03-mechanisms/first-audio.md)、[工具回合](03-mechanisms/tool-calls.md)、[会话恢复与上下文同步](03-mechanisms/session-recovery.md)、[音频前处理](03-mechanisms/audio-preprocessing.md)及[评测方法](03-mechanisms/evaluation.md)。每篇均按"问题定义 → 主流技术路线与代价 → 开源项目实现对照 → 场景选型建议"的结构编排。
+- **[04-projects](04-projects/)（开源项目实现分析）**：覆盖 28 个开源仓库，按职责分为八类：编排框架（6 个）、开源全双工（2 个）、端到端音频模型（3 个）、ASR（4 个）、TTS（6 个）、判停与 VAD（2 个）、音频前处理与传输（3 个）、硬件端与配套服务端（2 个）。每篇文档顶部均标注所分析的基准 commit。
+- **[05-comparison](05-comparison/)（横向对比与选型指南）**：包括[编排框架对比矩阵](05-comparison/framework-matrix.md)、[开源模型与权重许可矩阵](05-comparison/model-matrix.md)及[选型决策指南](05-comparison/decision-guide.md)，区分架构层面的本质差异与工程实现进度差异。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/four-pipelines-dark.svg">
-  <img alt="四种链路形态：级联、半级联、端到端 S2S、全双工，看文本出现的位置和判停由谁做" src="./assets/four-pipelines-light.svg" width="100%">
+  <img alt="级联、半级联、端到端 S2S、原生全双工四种链路的模块连接关系与判停职责分布" src="./assets/four-pipelines-light.svg" width="100%">
 </picture>
 
-03 是七个[机制](03-mechanisms/)：[判停](03-mechanisms/turn-detection.md)、[打断与截断](03-mechanisms/interruption.md)、[首音](03-mechanisms/first-audio.md)、[工具回合](03-mechanisms/tool-calls.md)、[会话恢复与上下文同步](03-mechanisms/session-recovery.md)、[音频前处理](03-mechanisms/audio-preprocessing.md)、[评测](03-mechanisms/evaluation.md)。选这七个的依据是，读完 28 个仓库，每个框架都绕不开它们，而且各家做法确实不同。每页按同一个顺序写：问题是什么，解法分几类，各自的代价，各项目怎么做，最后是我的判断。判断一节给出明确的推荐，哪种场景用哪种方案。
+## 代表性源码分析结论
 
-04 是 [28 个项目](04-projects/)，分八组。编排框架六个，开源全双工两个，端到端模型三个，ASR 四个，TTS 六个，判停和 VAD 两个，音频前处理和传输三个，端侧两个。每页顶部标注分析所基于的 commit，代码路径写到文件和函数。
+以下结论均基于对应项目的源码核查或受控测试记录，括号内标注具体模块与基准 commit：
+
+1. **`pipecat-flows` 独立包已于 1.4.0 停止演进并合入主库**：该仓库的 README、导入时的 `DeprecationWarning` 以及 `pyproject.toml` 中 `pipecat-ai>=1.4.0,<1.5.0` 的版本约束均表明，自 `pipecat-ai 1.5.0` 起流程编排模块已迁入主库 `pipecat.flows`，并新增了 YAML / JSON 声明式流程支持。新项目应直接使用 `pipecat` 主库。（[pipecat-flows](04-projects/frameworks/pipecat-flows.md)，commit `96223f4`）
+2. **`livekit-agents` 已将纯文本判停插件标记为废弃，替换为音频原生 EOT 模型**：新版 `inference/eot/detector.py:TurnDetector` 截取末尾 1.2 s 的 16 kHz 音频进行端点预测（常量定义于 `transports.py:_CLIENT_BUFFER_SECONDS`，`languages.py:LOCAL_LANGUAGES` 中对应的中文阈值为 `0.355`，本地推理常驻内存约 108 MB），但其模型权重受 LiveKit Model License 约束，禁止脱离 LiveKit Agents 框架使用。若需宽松开源许可且支持中文微调的开放麦判停方案，可采用 BSD-2-Clause 许可的 `smart-turn` v3.2（官方公布的中文测试集 `n=929` 准确率为 85.79%）。（[turn-detection](03-mechanisms/turn-detection.md)，commit `e7e7783`）
+3. **六个开源 TTS 项目中仅 CosyVoice 2/3 支持增量文本流式输入（`bistream`），但该模式不兼容 vLLM**：`Qwen2LM.inference_bistream` 按训练阶段 5:15 的比例交错消费文本与语音 token，其余五个 TTS 模型均要求一次性传入完整文本片段。但 `cosyvoice/cli/model.py` 中明确通过 `assert` 限制 `bistream` 模式无法启用 vLLM 加速，Triton 部署运行时亦未包含该路径。高并发部署场景需放弃 token 级文本流式输入，改为按短语切分请求并流式返回音频块。（[cosyvoice](04-projects/tts/cosyvoice.md)，commit `074ca6d`）
+4. **`Qwen3-Omni` 与 `Step-Audio2 mini` 开源仓库仅支持整段音频输入，双向实时流式交互仅见于商业云接口**：`Qwen3-Omni` 本地 Web 示例需在录音结束后手动提交，`vllm serve` 仅加载 Thinker 模块并输出纯文本；`Step-Audio2` 支持 SSE 流式输出，但输入侧按 25 s 整块切分。`Ultravox` 仅输出文本流（`ultravox/inference/infer.py:LocalInference.infer_stream`），需外接 TTS 才能输出语音。（[model-matrix](05-comparison/model-matrix.md)）
+5. **TEN Framework 在 Apache-2.0 之上附加了商业与终端部署限制**：其根目录 `LICENSE` 第 1 条禁止将软件部署至终端用户设备（含移动终端），并禁止以与 Agora 竞争的方式提供服务（注：独立的 `ten-vad` 仓库移除了终端设备部署限制，仍保留非竞争条款）。涉及端侧部署的选型需提前核查许可条款。（[ten-framework](04-projects/frameworks/ten-framework.md)，commit `ca00160c`）
+6. **S2S 会话中的工具调用在被打断时同样必须显式收口**：实测记录显示，当工具结果已回传且模型正在播报时触发用户打断，若补发一条最小收口回执 `{"interrupted": true}`，后续回合在 20 次测试中全部正常恢复出声（20/20）；未补发时为 15/20（总计 40 次打断测试中发生死锁 0 次、重复调用 0 次）。即便工具结果改由本地 TTS 直接播报，上游的工具调用状态也必须先行闭合。（[tool-calls](03-mechanisms/tool-calls.md)）
+7. **将短耗时工具委派给后台文本模型会显著增加端到端延迟**：`qwen-audio-agent` 的智能座舱基准测试统计了"用户语音结束至工具开始执行"的耗时（92 个工具回合，其中前台有效样本 90 个、后台委派有效样本 68 个），前台直连均值为 1.317 s，后台委派均值为 3.363 s（`examples/smart-cockpit/bench/results/voice-surface-short-20260911.json.md`）。因此延迟预算在 2 s 以内的单步工具调用适宜保留在前台处理。（[tool-calls](03-mechanisms/tool-calls.md)，commit `f6dd0e3`）
+8. **`unmute` 的打断事件虽命名为 `unmute.interrupted_by_vad`，但内部并未运行 VAD 模型**：其两条打断触发路径均直接来自流式 STT 输出——机器播报期间 STT 产出新词（`_stt_loop`），或会话持续 3 s 后 STT 输出的停顿概率低于 0.4（`unmute_handler.py:UnmuteHandler.receive`）。阅读源码时不能仅凭事件命名推断架构实现。（[unmute](04-projects/full-duplex/unmute.md)，commit `e348e56`）
+9. **不同框架关于"GPT-Live 是否支持工具静默收口"的结论差异源于所连接的后端接口不同**：`livekit-agents` 中的 `GPTLiveModel` 连接 `gpt-live-1` 的 `/live/sessions` 端点，该端点不支持在不触发回复的前提下闭合工具调用，传入 `reply_required=False` 仅会打印告警日志 `"GPT Live will answer it anyway"`（`gpt_live_model.py:_append_items`）；而 `qwen-audio-agent` 的同名适配器实际连接标准 OpenAI Realtime 接口（`wss://api.openai.com/v1/realtime`），发送 `function_call_output` 后不发送 `response.create` 即可实现静默收口。（[tool-calls](03-mechanisms/tool-calls.md)）
+10. **S2S WebSocket 会话建立后再动态插入历史消息难以被模型稳定召回，历史上下文应在建连初始化阶段注入**：在断线重连后的上下文召回测试中（询问重连前告知的姓名，每组 6 次），建会话时一次性注入成对历史问答为 6/6 正确，基于会话 ID 续接为 1/6，建会话后逐条插入历史消息为 0/6。主流编排框架同样未走通中途注入路径，例如 `pipecat` 的 OpenAI Realtime 服务中 `_handle_messages_append` 仅留有一行 `NEED TO IMPLEMENT` 错误日志（`services/openai/realtime/llm.py`）。（[session-recovery](03-mechanisms/session-recovery.md)，commit `422ad13`）
+11. **`Moshi` 目前仅适合作为原生全双工机制的研究参照**：其官方 `FAQ.md` 注明仅支持英语对话，不支持系统提示词注入与工具调用，且 PyTorch 服务端实现中的 `handle_chat` 使用全局 `asyncio.Lock` 互斥，单实例同一时刻只能处理一路连接。（[moshi](04-projects/full-duplex/moshi.md)，commit `e6a55d2`）
+12. **`xiaozhi-esp32` 的设备通信协议不包含回合标识（`turn_id`），且参考服务端在打断时未按实际播放位置截断历史**：固件端仅依赖连接级 `session_id` 与本地 `Speaking` 状态门控过滤非播报期的下行音频包（`application.cc:OnIncomingAudio`）。当发生打断时，开源服务端 `xiaozhi-esp32-server` 会将 LLM 已生成的完整文本写入对话历史（`core/connection.py`），而设备端亦不回传实际播放进度，导致模型后续上下文与用户实际听到的内容不一致。（[interruption](03-mechanisms/interruption.md)，commit `8ce50d2` 与 `87c6df77`）
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/project-landscape-dark.svg">
-  <img alt="手册覆盖的 28 个开源项目，按它们在语音链路里的位置摆放" src="./assets/project-landscape-light.svg" width="100%">
+  <img alt="手册所分析的 28 个开源项目在实时语音链路中的职责分布" src="./assets/project-landscape-light.svg" width="100%">
 </picture>
 
-05 是[对比和选型](05-comparison/)。[框架矩阵](05-comparison/framework-matrix.md)和[模型矩阵](05-comparison/model-matrix.md)把项目页里的结论拉平成表，表下面注明哪些差异是本质的，哪些只是实现进度。[决策页](05-comparison/decision-guide.md)把前面三层的判断串成决策路径。这一层只汇总，没有新结论。
+## 数据来源与口径
 
-## 先看几条结论
+文档中引用的定量数据严格区分以下三类口径：
 
-以下每条都附源码位置或样本量。
+- **实测数据**：采集自实际按键式语音设备的运行记录（以按键松开时刻为计时起点）。凡有明确样本量的测试均已注明样本数 `n`；少数早期从线上 trace 提取的 P50 观察值未留存样本量，仅作数量级参考。所有实测值均受限于特定的测试网络与上游配置。
+- **仓库自述数据**：引自对应开源项目的 README、论文或基准测试文档，均标注原始出处。由于不同项目的测量起算点并不统一（例如六个 TTS 项目对"首包延迟"采用了四种不同定义），对比矩阵中专门列明了口径差异，不做脱离前提的横向折算。
+- **代码推断与待确认项**：由静态源码阅读得出但尚未经运行实测验证的结论，或上游文档未明确披露的行为，统一标注为"待确认"。目前全库共有 218 处待确认标记；[选型决策指南 §5](05-comparison/decision-guide.md#5-本手册还没有数据支撑的决策点) 从中筛选出了 10 项直接影响架构决策的待实测课题（主流云端 S2S 的服务端判停关闭与静默收口能力、18 个开源模型权重的商用许可条款已根据官方文档与模型卡核实回填）。
 
-1. pipecat-flows 独立包停在 1.4.0。README、导入时的 `DeprecationWarning`、`pyproject.toml` 里 `pipecat-ai>=1.4.0,<1.5.0` 的版本锁，三处指向同一件事：Flows 从 pipecat-ai 1.5.0 起并入本体的 `pipecat.flows`，本体版本还多了 YAML / JSON 声明式流程。新项目应直接使用本体。（[pipecat-flows](04-projects/frameworks/pipecat-flows.md)，commit 96223f4）
+## 版本基准与时效说明
 
-2. livekit-agents 旧的文本判停插件 `livekit-plugins-turn-detector` 已标为 deprecated。接替它的 `inference/eot/detector.py:TurnDetector` 只看最后 1.2 s 的 16 kHz 音频，常量在 `transports.py:_CLIENT_BUFFER_SECONDS`，阈值表 `languages.py:LOCAL_LANGUAGES` 里中文为 0.355，本地运行常驻约 108 MB（配套独立发布了 14 语种 `eot-bench`，但模型权重受 LiveKit Model License 约束，禁止脱离 LiveKit Agents 框架使用）。开放麦中文可微调基线首选 BSD-2-Clause 的 smart-turn v3.2（HF 公布中文测试集 n=929 准确率 85.79%）。（[turn-detection](03-mechanisms/turn-detection.md)，commit e7e7783）
+`04-projects/` 下各项目分析页均基于 2026 年 9 月底至 10 月初的代码快照编写，基准 commit hash 标注于每篇文档首部。实时语音开源生态演进较快（例如编写期间即发生了 `pipecat-flows` 并入主库与 `livekit-agents` 替换判停插件两项架构变更），查阅项目页时请以所标注的 commit 为准；`02-architectures/` 与 `03-mechanisms/` 中的架构分类与机制边界具有相对长期的参考价值。
 
-3. 六个 TTS 里只有 CosyVoice 2/3 支持文本流式输入，它的 `Qwen2LM.inference_bistream` 按训练时 5:15 的比例交错文本和语音 token，另外五个都需要一次性给出整段文本。代价是 `cosyvoice/cli/model.py` 里有一条 assert 写明 bistream 不能走 vLLM，Triton runtime 里也没有它。要吞吐就要放弃文本流式，手册的建议是改成短语级调用加音频流式输出。（[cosyvoice](04-projects/tts/cosyvoice.md)，commit 074ca6d）
+## 文档规范与贡献方式
 
-4. Qwen3-Omni 和 Step-Audio2 mini 的开源仓库都是整段音频输入，实时交互只在 DashScope Realtime 和 StepFun realtime console 这类云服务上提供。Qwen3-Omni 的本地 Web demo 要录完再点 Submit，`vllm serve` 只跑 Thinker、只出文本；Step-Audio2 输出可走 SSE 流式，输入按 25 s 切块整段送。Ultravox 只出文本（`ultravox/inference/infer.py:LocalInference.infer_stream`），语音输出需外接 TTS。（[model-matrix](05-comparison/model-matrix.md)）
+- 机制分析页与项目分析页分别遵循 [`_templates/`](_templates/) 下的标准结构模板；
+- 所有涉及源码行为的描述均须精确到文件路径与函数或类名，无法在源码或官方文档中核实的细节须如实标注为"待确认"；
+- 文件名采用英文 `kebab-case`，正文使用中文，代码标识符与专有技术术语保留英文原名；
+- 配图统一采用纯手写 SVG，同时提供浅色与深色两套主题文件，绘图规范见 [`assets/STYLE.md`](assets/STYLE.md)。
 
-5. TEN Framework 的许可证在 Apache-2.0 上加了条款。`LICENSE` 第 1 条禁止部署到终端用户设备（含移动终端），并禁止以与 Agora 竞争的方式部署（注：独立的 `ten-vad` 仓库去掉了终端设备禁令，仅保留禁止与 Agora 竞争条款）。计划把编排框架跑在设备上的，选型前先读这份许可。（[ten-framework](04-projects/frameworks/ten-framework.md)，commit ca00160c）
+如需修正已有结论或补充新的开源项目分析，请按上述模板编写页面，同步更新对应机制页末尾的对照表，并通过 Pull Request 提交。
 
-6. S2S 上每个工具调用都要收口，被打断时也一样。一份实践笔记实测：结果已回传、正在播报时被打断，补一个极短的 `{"interrupted": true}` 结果，20 次中 20 次重新出声；不补，20 次中 15 次。这 40 次打断里卡死 0 次，重复调用 0 次。即使结果由本地直接播报，调用也要先收口。（[tool-calls](03-mechanisms/tool-calls.md)）
+## Claude Code Skill
 
-7. 把工具交给后台模型，"回传后再生成"这一段不会消失，短工具更慢。qwen-audio-agent 的智能座舱 benchmark 测"语音结束到工具开始执行"，92 个需要工具的回合中有效样本前台 90 个、后台 68 个，前台直连均值 1.317 s，后台委派 3.363 s（`examples/smart-cockpit/bench/results/voice-surface-short-20260911.json.md`）。它的路线图因此规定，延迟预算 2 s 以内的单步工具留在前台。（[tool-calls](03-mechanisms/tool-calls.md)，commit f6dd0e3）
+[`skills/voice-agent-handbook/`](skills/voice-agent-handbook/) 将本手册的选型逻辑与架构规范封装为 Claude Code Skill，包含三类工作流：**架构咨询**（基于 8 项边界问题与决策树输出架构方案）、**代码评审**（对照七项核心机制逐项排查现有代码库隐患）以及**协议与模块脚手架**（依据设备协议、输出仲裁、工具收口、上游适配、上下文管理与 trace 六份规范模板生成设计文档与代码骨架），并附带首音预算计算器（`latency_budget.py`）与 trace 校验脚本（`trace_check.py`）。
 
-8. unmute 的打断事件叫 `unmute.interrupted_by_vad`，但它没有 VAD 模型。两条触发路径都来自 STT：机器人说话时 STT 吐出新词（`_stt_loop`），或 STT 的停顿概率降到 0.4 以下且会话已过 3 s（`unmute_handler.py:UnmuteHandler.receive`）。按事件名推断架构会出错。（[unmute](04-projects/full-duplex/unmute.md)，commit e348e56）
+本仓库已配置为 Claude Code 插件源，可在 Claude Code 中直接添加安装：
 
-9. 手册里两个项目对"GPT-Live 能否静默收口"说法相反，原因是连接的上游不同。livekit-agents 的 `GPTLiveModel` 连 `gpt-live-1` 的 `/live/sessions`，这个上游没有不续答就关闭调用的办法，`reply_required=False` 只换来一条 "GPT Live will answer it anyway" 的 warning（`gpt_live_model.py:_append_items`）。qwen-audio-agent 的 GPT-Live provider 实际连接 OpenAI Realtime，默认 `wss://api.openai.com/v1/realtime`，写入 `function_call_output` 后不发 `response.create` 即为静默收口。（[tool-calls](03-mechanisms/tool-calls.md)）
-
-10. S2S 会话中途插入的历史基本无效，历史只能在建会话时带入。一份实践笔记实测断线重连后问"我刚才说我叫什么"，每种做法 6 次：建会话时带入成对问答，6 次全对；用会话 id 接续，对 1 次；建会话后逐条插入，0 次。框架层也没有实现这一点，pipecat 的 OpenAI Realtime 服务里 `_handle_messages_append` 只有一行 `NEED TO IMPLEMENT` 错误日志（`services/openai/realtime/llm.py`）。（[session-recovery](03-mechanisms/session-recovery.md)，commit 422ad13）
-
-11. Moshi 只能当全双工的参照。`FAQ.md` 写明 "Moshi only speaks English"，没有系统提示，不能调工具，PyTorch 服务端的 `handle_chat` 用一把全局 `asyncio.Lock`，同一时刻只服务一个连接。（[moshi](04-projects/full-duplex/moshi.md)，commit e6a55d2）
-
-12. xiaozhi 的设备协议没有回合 id，只有连接级的 `session_id`。设备靠状态门控防串音，下行音频只在 Speaking 态入队（`application.cc` 的 `OnIncomingAudio` 回调）。服务端被打断时把 LLM 已生成的全文写进历史，不按播放位置截断，设备也不回传播放位置（`core/connection.py`），模型记住的和用户听到的会对不上。（[interruption](03-mechanisms/interruption.md)，commit 8ce50d2 和 87c6df77）
-
-## 数字的口径
-
-手册里的数字分三类。
-
-实测数字来自上面那个项目，从松键起算。有样本量的标了样本量；起因里的几个首音 P50 是当时从 trace 读出的观察值，笔记里没有记录样本量，只能当量级看。这些数字是一个具体产品在一个具体上游上测得的，只代表那套环境。
-
-仓库自述是 README 或 benchmark 文档里的数字，都注明出处。各家口径经常对不上，六个 TTS 的"首包延迟"就有四种起算点，矩阵页末尾列出了这些差异，没有强行对齐。
-
-其余是推断或待确认：从代码读出但没有跑过的，或者仓库里没有给出的。全库目前有 218 处"待确认"。[决策页第 5 节](05-comparison/decision-guide.md#5-本手册还没有数据支撑的决策点)从里面挑了 10 个真正影响选型的待实测项（主流云 S2S 的服务端判停关闭与静默收口能力、18 个开源模型权重的商用许可已对照官方文档和模型卡核实回填）。排在最前面的包括：开源理解端在单张 24–48 GB 推理卡上的首 token 延迟（决定自托管半级联能否达到首音要求）、跳过再生成后 S2S"本地直念"的端到端有内容首音、以及理解端和语义判停在儿童语音上的真实表现。半级联整条链路现在仍没有任何端到端实测，只有实验目标。
-
-## 时效
-
-项目页基于 2026 年 9 月底到 10 月初的 commit，hash 在每页顶部。这些仓库变化很快，写作的几天里就遇到 pipecat-flows 并入本体、livekit 更换整个判停插件两件事。半年后看项目页，请当作"当时是这样"。机制页和架构页的分类有效期会长一些。
-
-## 写作约定
-
-- 机制页和项目页各有一份模板，在 [_templates](_templates/)，结构照模板来。
-- 每页顶部有状态行，待写、草稿、完成。目前全部是草稿。
-- 代码路径写到文件和函数，必须是实际在代码里看到的。找不到就写"待确认"。
-- 文件名英文 kebab-case，正文中文，技术名词保留英文。
-- 被分析的源码不随手册提交，只记录仓库地址和 commit。
-- 图是手写 SVG，浅色深色各一份，画法在 [assets/STYLE.md](assets/STYLE.md)。
-
-发现错误或想补一个项目：按模板写一页，在对应机制页的表里加一行，提 PR。
-
-## 配套的 Claude Code skill
-
-`skills/voice-agent-handbook/` 是一个 Claude Code skill，把手册的判断变成三种可执行的流程：设计顾问（按 8 个问题问诊、走决策树、给方案）、代码评审（按七个机制逐项核对现成代码）、搭建助手（按设备协议、输出仲裁、工具收口、上游适配、上下文、trace 六份规范模板产出设计和代码骨架）。附两个脚本：首音预算计算器和 trace 校验器。
-
-安装有两种方式。仓库本身是一个 Claude Code plugin marketplace，在 Claude Code 里执行：
-
-```
+```text
 /plugin marketplace add wananing/voice-agent-handbook
 /plugin install voice-agent-handbook@voice-agent-handbook
 ```
 
-或者把 `skills/voice-agent-handbook/` 复制或软链到 `~/.claude/skills/`。之后在 Claude Code 里做语音 agent 相关的事会自动触发。
+也可将 `skills/voice-agent-handbook/` 目录直接复制或软链接至 `~/.claude/skills/`。
 
-第一轮评测（三个用例，各跑一次，带 skill 对不带 skill）：断言通过率 96% 对 55%，差距最大的是搭建模式；代价是 token 和时间大约翻倍。用例和断言在 `skills/voice-agent-handbook/evals/`。
+在首轮基准对照测试中（覆盖三种工作流各 1 个测试用例，对比启用与未启用该 Skill 的输出），结构化断言通过率为 96% 对 55%（脚手架模式差异最显著），对应的上下文 token 消耗与响应耗时约为未启用时的两倍。评测用例与断言定义位于 `skills/voice-agent-handbook/evals/`。
 
-## 许可
+## 许可证
 
-手册文本和图采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。各开源项目的代码和权重许可以它们自己的仓库与官方模型卡为准，详见各项目页头部与 [model-matrix](05-comparison/model-matrix.md)（其中 `Spark-TTS-0.5B` 与 `fish-speech` 权重仅限非商用，`livekit/turn-detector` 仅限框架内使用）。
+本仓库的文档正文与 SVG 配图采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可协议发布。所分析各开源项目的源码与模型权重分别适用其原仓库及官方模型卡声明的许可证，核查汇总见各项目页头部与 [model-matrix](05-comparison/model-matrix.md)（其中 `Spark-TTS-0.5B` 与 `fish-speech` 模型权重仅限非商业用途，`livekit/turn-detector` 模型权重仅限在 LiveKit Agents 框架内使用）。
 
-## 涉及的开源项目
-
-按手册里的分类列出，commit 是分析所基于的版本。
+## 分析覆盖的开源项目（28 个）
 
 **编排框架**
 
-| 项目 | 仓库 | 分析基于 | 手册页 |
+| 项目 | 仓库 | 分析基准 | 文档链接 |
 |---|---|---|---|
 | pipecat | <https://github.com/pipecat-ai/pipecat> | `422ad13` | [pipecat](04-projects/frameworks/pipecat.md) |
 | pipecat-flows | <https://github.com/pipecat-ai/pipecat-flows> | `96223f4` | [pipecat-flows](04-projects/frameworks/pipecat-flows.md) |
@@ -184,31 +139,31 @@
 
 **开源全双工**
 
-| 项目 | 仓库 | 分析基于 | 手册页 |
+| 项目 | 仓库 | 分析基准 | 文档链接 |
 |---|---|---|---|
 | Unmute | <https://github.com/kyutai-labs/unmute> | `e348e56` | [unmute](04-projects/full-duplex/unmute.md) |
 | Moshi | <https://github.com/kyutai-labs/moshi> | `e6a55d2` | [moshi](04-projects/full-duplex/moshi.md) |
 
-**端到端模型**
+**端到端音频模型**
 
-| 项目 | 仓库 | 分析基于 | 手册页 |
+| 项目 | 仓库 | 分析基准 | 文档链接 |
 |---|---|---|---|
 | Qwen3-Omni | <https://github.com/QwenLM/Qwen3-Omni> | `e423585` | [qwen3-omni](04-projects/e2e-models/qwen3-omni.md) |
 | Step-Audio2 | <https://github.com/stepfun-ai/Step-Audio2> | `76e272b` | [step-audio2](04-projects/e2e-models/step-audio2.md) |
 | Ultravox | <https://github.com/fixie-ai/ultravox> | `69ddc63` | [ultravox](04-projects/e2e-models/ultravox.md) |
 
-**ASR**
+**语音识别（ASR）**
 
-| 项目 | 仓库 | 分析基于 | 手册页 |
+| 项目 | 仓库 | 分析基准 | 文档链接 |
 |---|---|---|---|
 | FunASR | <https://github.com/modelscope/FunASR> | `12e417f` | [funasr](04-projects/asr/funasr.md) |
 | SenseVoice | <https://github.com/FunAudioLLM/SenseVoice> | `ea15219` | [sensevoice](04-projects/asr/sensevoice.md) |
 | FireRedASR | <https://github.com/FireRedTeam/FireRedASR> | `834635e` | [fireredasr](04-projects/asr/fireredasr.md) |
 | sherpa-onnx | <https://github.com/k2-fsa/sherpa-onnx> | `040afe3` | [sherpa-onnx](04-projects/asr/sherpa-onnx.md) |
 
-**TTS**
+**语音合成（TTS）**
 
-| 项目 | 仓库 | 分析基于 | 手册页 |
+| 项目 | 仓库 | 分析基准 | 文档链接 |
 |---|---|---|---|
 | CosyVoice | <https://github.com/FunAudioLLM/CosyVoice> | `074ca6d` | [cosyvoice](04-projects/tts/cosyvoice.md) |
 | fish-speech | <https://github.com/fishaudio/fish-speech> | `214da3c` | [fish-speech](04-projects/tts/fish-speech.md) |
@@ -219,22 +174,22 @@
 
 **判停与 VAD**
 
-| 项目 | 仓库 | 分析基于 | 手册页 |
+| 项目 | 仓库 | 分析基准 | 文档链接 |
 |---|---|---|---|
 | smart-turn | <https://github.com/pipecat-ai/smart-turn> | `4786657` | [smart-turn](04-projects/turn-vad/smart-turn.md) |
 | TEN VAD | <https://github.com/TEN-framework/ten-vad> | `22a3bcd` | [ten-vad](04-projects/turn-vad/ten-vad.md) |
 
 **音频前处理与传输**
 
-| 项目 | 仓库 | 分析基于 | 手册页 |
+| 项目 | 仓库 | 分析基准 | 文档链接 |
 |---|---|---|---|
 | RNNoise | <https://github.com/xiph/rnnoise> | `70f1d25` | [rnnoise](04-projects/audio-processing/rnnoise.md) |
 | webrtc-audio-processing | <https://gitlab.freedesktop.org/pulseaudio/webrtc-audio-processing> | `d0569cf` | [webrtc-audio-processing](04-projects/audio-processing/webrtc-audio-processing.md) |
 | aiortc | <https://github.com/aiortc/aiortc> | `8a28646` | [aiortc](04-projects/audio-processing/aiortc.md) |
 
-**端侧**
+**端侧固件与配套服务端**
 
-| 项目 | 仓库 | 分析基于 | 手册页 |
+| 项目 | 仓库 | 分析基准 | 文档链接 |
 |---|---|---|---|
 | xiaozhi-esp32 | <https://github.com/78/xiaozhi-esp32> | `8ce50d2` | [xiaozhi-esp32](04-projects/devices/xiaozhi-esp32.md) |
 | xiaozhi-esp32-server | <https://github.com/xinnan-tech/xiaozhi-esp32-server> | `87c6df77` | [xiaozhi-esp32-server](04-projects/devices/xiaozhi-esp32-server.md) |

@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        感谢参与共建 **Voice Agent Handbook**！所有项目拆解均使用统一模板 [`_templates/project.md`](../_templates/project.md)，要求结论精确到 **文件路径 + 函数/类名 + commit hash**。
+        项目分析页统一采用模板 [`_templates/project.md`](../_templates/project.md)，要求代码结论定位至文件路径、函数或类名，并注明所依据的 commit hash。
   - type: input
     id: repo_url
     attributes:

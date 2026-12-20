@@ -20,24 +20,24 @@ export default defineConfig({
     },
     nav: [
       { text: "首页", link: "/" },
-      { text: "交互式首音计算器", link: "/01-foundations/calculator" },
-      { text: "选型决策树", link: "/05-comparison/decision-guide" },
-      { text: "28 个项目拆解", link: "/04-projects/" },
+      { text: "首音预算计算器", link: "/01-foundations/calculator" },
+      { text: "选型决策", link: "/05-comparison/decision-guide" },
+      { text: "28 个项目", link: "/04-projects/" },
       { text: "English", link: "/README.en" },
       {
-        text: "配套运行时 (voice-agent-kit)",
+        text: "voice-agent-kit",
         link: "https://github.com/wananing/voice-agent-kit",
       },
     ],
 
     sidebar: [
       {
-        text: "导读与工具",
+        text: "导读",
         items: [
           { text: "手册总览", link: "/" },
           { text: "English Overview", link: "/README.en" },
-          { text: "⚡ 交互式首音延迟计算器", link: "/01-foundations/calculator" },
-          { text: "🧭 场景选型决策树", link: "/05-comparison/decision-guide" },
+          { text: "首音预算计算器", link: "/01-foundations/calculator" },
+          { text: "选型决策指南", link: "/05-comparison/decision-guide" },
         ],
       },
       {
