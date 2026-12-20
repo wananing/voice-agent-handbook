@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 616" width="100%" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
+<rect x="0" y="0" width="1280" height="616" rx="10" fill="#060913"/>
+<rect x="1" y="1" width="1278" height="614" rx="10" fill="none" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="32.0" y="22.0" width="219.0" height="22.0" rx="11" fill="#0b2239" stroke="#0284c7" stroke-width="1.2"/>
+<text x="141.5" y="37.0" font-size="11" fill="#38bdf8" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">REPOSITORY NAVIGATION MATRIX</text>
+<text x="32.0" y="70.0" font-size="21" fill="#f1f5f9" text-anchor="start" font-weight="600">手册五层结构与机制-项目双向交叉索引</text>
+<text x="32.0" y="94.0" font-size="13" fill="#7c8ba1" text-anchor="start">核心机制层（03）与 28 个开源项目层（04）构成双向源码对照矩阵；左侧为三类典型工程读者的检索切入路径</text>
+<rect x="214.0" y="118.0" width="1034.0" height="58.0" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+<text x="232.0" y="143.0" font-size="14" fill="#f1f5f9" text-anchor="start" font-weight="600">01 基础概念</text>
+<text x="232.0" y="162.0" font-size="12" fill="#7c8ba1" text-anchor="start">术语口径与计算器</text>
+<rect x="396.0" y="133.0" width="71.0" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="431.5" y="151.5" font-size="13" fill="#cbd5e1" text-anchor="middle">音频基础</text>
+<rect x="475.0" y="133.0" width="73.6" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="511.9" y="151.5" font-size="13" fill="#cbd5e1" text-anchor="middle">流式 ASR</text>
+<rect x="556.7" y="133.0" width="73.6" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="593.5" y="151.5" font-size="13" fill="#cbd5e1" text-anchor="middle">流式 TTS</text>
+<rect x="638.3" y="133.0" width="52.0" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="664.3" y="151.5" font-size="13" fill="#cbd5e1" text-anchor="middle">VAD</text>
+<rect x="698.3" y="133.0" width="71.0" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="733.8" y="151.5" font-size="13" fill="#cbd5e1" text-anchor="middle">传输协议</text>
+<rect x="777.4" y="133.0" width="71.0" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="812.9" y="151.5" font-size="13" fill="#cbd5e1" text-anchor="middle">延迟预算</text>
+<rect x="856.4" y="133.0" width="84.3" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="898.5" y="151.5" font-size="13" fill="#cbd5e1" text-anchor="middle">首音计算器</text>
+<rect x="214.0" y="194.0" width="1034.0" height="58.0" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+<text x="232.0" y="219.0" font-size="14" fill="#f1f5f9" text-anchor="start" font-weight="600">02 架构模式与专题</text>
+<text x="232.0" y="238.0" font-size="12" fill="#7c8ba1" text-anchor="start">四类拓扑与四篇深度专题</text>
+<rect x="396.0" y="209.0" width="52.0" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="422.0" y="227.5" font-size="13" fill="#cbd5e1" text-anchor="middle">级联</text>
+<rect x="456.0" y="209.0" width="57.8" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="484.9" y="227.5" font-size="13" fill="#cbd5e1" text-anchor="middle">半级联</text>
+<rect x="521.8" y="209.0" width="86.9" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="565.2" y="227.5" font-size="13" fill="#cbd5e1" text-anchor="middle">端到端 S2S</text>
+<rect x="616.7" y="209.0" width="57.8" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="645.6" y="227.5" font-size="13" fill="#cbd5e1" text-anchor="middle">全双工</text>
+<rect x="682.5" y="209.0" width="71.0" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="718.0" y="227.5" font-size="13" fill="#cbd5e1" text-anchor="middle">回合模型</text>
+<rect x="761.5" y="209.0" width="71.0" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="797.0" y="227.5" font-size="13" fill="#cbd5e1" text-anchor="middle">输出仲裁</text>
+<rect x="840.5" y="209.0" width="71.0" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="876.1" y="227.5" font-size="13" fill="#cbd5e1" text-anchor="middle">状态管理</text>
+<rect x="919.6" y="209.0" width="102.8" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="971.0" y="227.5" font-size="13" fill="#cbd5e1" text-anchor="middle">Skydive 专题</text>
+<rect x="214.0" y="272.0" width="1034.0" height="62.0" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="215.0" y="273.0" width="1032.0" height="3.2" rx="2" fill="#0284c7"/>
+<text x="232.0" y="298.0" font-size="14" fill="#38bdf8" text-anchor="start" font-weight="600">03 七项核心机制</text>
+<text x="232.0" y="318.0" font-size="12" fill="#7c8ba1" text-anchor="start">按工程问题主索引</text>
+<rect x="396.0" y="289.0" width="71.0" height="28.0" rx="14" fill="#0b2239" stroke="#0284c7" stroke-width="1.2"/>
+<text x="431.5" y="307.7" font-size="13" fill="#38bdf8" text-anchor="middle" font-weight="600">端点判停</text>
+<rect x="475.0" y="289.0" width="84.3" height="28.0" rx="14" fill="#0b2239" stroke="#0284c7" stroke-width="1.2"/>
+<text x="517.2" y="307.7" font-size="13" fill="#38bdf8" text-anchor="middle" font-weight="600">打断与截断</text>
+<rect x="567.3" y="289.0" width="71.0" height="28.0" rx="14" fill="#0b2239" stroke="#0284c7" stroke-width="1.2"/>
+<text x="602.9" y="307.7" font-size="13" fill="#38bdf8" text-anchor="middle" font-weight="600">首音优化</text>
+<rect x="646.4" y="289.0" width="71.0" height="28.0" rx="14" fill="#0b2239" stroke="#0284c7" stroke-width="1.2"/>
+<text x="681.9" y="307.7" font-size="13" fill="#38bdf8" text-anchor="middle" font-weight="600">工具回合</text>
+<rect x="725.4" y="289.0" width="71.0" height="28.0" rx="14" fill="#0b2239" stroke="#0284c7" stroke-width="1.2"/>
+<text x="760.9" y="307.7" font-size="13" fill="#38bdf8" text-anchor="middle" font-weight="600">会话恢复</text>
+<rect x="804.5" y="289.0" width="84.3" height="28.0" rx="14" fill="#0b2239" stroke="#0284c7" stroke-width="1.2"/>
+<text x="846.6" y="307.7" font-size="13" fill="#38bdf8" text-anchor="middle" font-weight="600">音频前处理</text>
+<rect x="896.8" y="289.0" width="71.0" height="28.0" rx="14" fill="#0b2239" stroke="#0284c7" stroke-width="1.2"/>
+<text x="932.3" y="307.7" font-size="13" fill="#38bdf8" text-anchor="middle" font-weight="600">系统评测</text>
+<rect x="214.0" y="442.0" width="1034.0" height="62.0" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="215.0" y="443.0" width="1032.0" height="3.2" rx="2" fill="#6366f1"/>
+<text x="232.0" y="468.0" font-size="14" fill="#818cf8" text-anchor="start" font-weight="600">04 开源项目 (28)</text>
+<text x="232.0" y="488.0" font-size="12" fill="#7c8ba1" text-anchor="start">锁定 commit 源码级拆解</text>
+<rect x="396.0" y="459.0" width="98.9" height="28.0" rx="14" fill="#151b3d" stroke="#6366f1" stroke-width="1.2"/>
+<text x="445.4" y="477.7" font-size="13" fill="#818cf8" text-anchor="middle" font-weight="600">编排框架 ×6</text>
+<rect x="502.9" y="459.0" width="85.6" height="28.0" rx="14" fill="#151b3d" stroke="#6366f1" stroke-width="1.2"/>
+<text x="545.7" y="477.7" font-size="13" fill="#818cf8" text-anchor="middle" font-weight="600">全双工 ×2</text>
+<rect x="596.5" y="459.0" width="85.6" height="28.0" rx="14" fill="#151b3d" stroke="#6366f1" stroke-width="1.2"/>
+<text x="639.3" y="477.7" font-size="13" fill="#818cf8" text-anchor="middle" font-weight="600">端到端 ×3</text>
+<rect x="690.1" y="459.0" width="67.7" height="28.0" rx="14" fill="#151b3d" stroke="#6366f1" stroke-width="1.2"/>
+<text x="723.9" y="477.7" font-size="13" fill="#818cf8" text-anchor="middle" font-weight="600">ASR ×4</text>
+<rect x="765.7" y="459.0" width="67.7" height="28.0" rx="14" fill="#151b3d" stroke="#6366f1" stroke-width="1.2"/>
+<text x="799.6" y="477.7" font-size="13" fill="#818cf8" text-anchor="middle" font-weight="600">TTS ×6</text>
+<rect x="841.4" y="459.0" width="101.5" height="28.0" rx="14" fill="#151b3d" stroke="#6366f1" stroke-width="1.2"/>
+<text x="892.1" y="477.7" font-size="13" fill="#818cf8" text-anchor="middle" font-weight="600">判停/VAD ×2</text>
+<rect x="950.8" y="459.0" width="98.9" height="28.0" rx="14" fill="#151b3d" stroke="#6366f1" stroke-width="1.2"/>
+<text x="1000.3" y="477.7" font-size="13" fill="#818cf8" text-anchor="middle" font-weight="600">音频处理 ×3</text>
+<rect x="1057.7" y="459.0" width="85.6" height="28.0" rx="14" fill="#151b3d" stroke="#6366f1" stroke-width="1.2"/>
+<text x="1100.5" y="477.7" font-size="13" fill="#818cf8" text-anchor="middle" font-weight="600">硬件端 ×2</text>
+<rect x="214.0" y="522.0" width="1034.0" height="58.0" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+<text x="232.0" y="547.0" font-size="14" fill="#f1f5f9" text-anchor="start" font-weight="600">05 横向对比与选型</text>
+<text x="232.0" y="566.0" font-size="12" fill="#7c8ba1" text-anchor="start">差异矩阵与决策树</text>
+<rect x="396.0" y="537.0" width="124.1" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="458.0" y="555.5" font-size="13" fill="#cbd5e1" text-anchor="middle">编排框架对比矩阵</text>
+<rect x="528.1" y="537.0" width="163.9" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="610.0" y="555.5" font-size="13" fill="#cbd5e1" text-anchor="middle">开源模型与商用许可矩阵</text>
+<rect x="699.9" y="537.0" width="150.6" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="775.2" y="555.5" font-size="13" fill="#cbd5e1" text-anchor="middle">八问架构选型决策指南</text>
+<line x1="431.5" y1="334.0" x2="445.4" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="431.5" y1="334.0" x2="892.1" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="517.2" y1="334.0" x2="445.4" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="517.2" y1="334.0" x2="639.3" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="517.2" y1="334.0" x2="1100.5" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="602.9" y1="334.0" x2="723.9" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="602.9" y1="334.0" x2="799.6" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="681.9" y1="334.0" x2="445.4" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="681.9" y1="334.0" x2="639.3" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="760.9" y1="334.0" x2="445.4" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="760.9" y1="334.0" x2="545.7" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="846.6" y1="334.0" x2="1000.3" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="846.6" y1="334.0" x2="1100.5" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="932.3" y1="334.0" x2="445.4" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="932.3" y1="334.0" x2="723.9" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<circle cx="431.5" cy="334.0" r="3.0" fill="#38bdf8"/>
+<circle cx="517.2" cy="334.0" r="3.0" fill="#38bdf8"/>
+<circle cx="602.9" cy="334.0" r="3.0" fill="#38bdf8"/>
+<circle cx="681.9" cy="334.0" r="3.0" fill="#38bdf8"/>
+<circle cx="760.9" cy="334.0" r="3.0" fill="#38bdf8"/>
+<circle cx="846.6" cy="334.0" r="3.0" fill="#38bdf8"/>
+<circle cx="932.3" cy="334.0" r="3.0" fill="#38bdf8"/>
+<circle cx="445.4" cy="442.0" r="3.0" fill="#818cf8"/>
+<circle cx="545.7" cy="442.0" r="3.0" fill="#818cf8"/>
+<circle cx="639.3" cy="442.0" r="3.0" fill="#818cf8"/>
+<circle cx="723.9" cy="442.0" r="3.0" fill="#818cf8"/>
+<circle cx="799.6" cy="442.0" r="3.0" fill="#818cf8"/>
+<circle cx="892.1" cy="442.0" r="3.0" fill="#818cf8"/>
+<circle cx="1000.3" cy="442.0" r="3.0" fill="#818cf8"/>
+<circle cx="1100.5" cy="442.0" r="3.0" fill="#818cf8"/>
+<text x="232.0" y="378.0" font-size="12" fill="#38bdf8" text-anchor="start" font-weight="600">正向：机制页附 28 项目对照表</text>
+<text x="232.0" y="400.0" font-size="12" fill="#818cf8" text-anchor="start" font-weight="600">反向：项目页逐项核查 7 大机制</text>
+<text x="32.0" y="260.0" font-size="12" fill="#7c8ba1" text-anchor="start" font-weight="600">读者切入路径</text>
+<rect x="32.0" y="277.0" width="152.0" height="52.0" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="33.0" y="278.0" width="150.0" height="3.2" rx="2" fill="#0284c7"/>
+<text x="44.0" y="300.0" font-size="13" fill="#f1f5f9" text-anchor="start" font-weight="600">排查特定技术问题</text>
+<text x="44.0" y="318.0" font-size="12" fill="#38bdf8" text-anchor="start" font-weight="600">→ 03 核心机制</text>
+<line x1="184.0" y1="303.0" x2="207.0" y2="303.0" stroke="#38bdf8" stroke-width="1.5"/>
+<polygon points="212.0,303.0 205.2,306.3 205.2,299.7" fill="#38bdf8"/>
+<rect x="32.0" y="447.0" width="152.0" height="52.0" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="33.0" y="448.0" width="150.0" height="3.2" rx="2" fill="#6366f1"/>
+<text x="44.0" y="470.0" font-size="13" fill="#f1f5f9" text-anchor="start" font-weight="600">调研特定开源仓库</text>
+<text x="44.0" y="488.0" font-size="12" fill="#818cf8" text-anchor="start" font-weight="600">→ 04 项目源码</text>
+<line x1="184.0" y1="473.0" x2="207.0" y2="473.0" stroke="#818cf8" stroke-width="1.5"/>
+<polygon points="212.0,473.0 205.2,476.3 205.2,469.7" fill="#818cf8"/>
+<rect x="32.0" y="525.0" width="152.0" height="52.0" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="33.0" y="526.0" width="150.0" height="3.2" rx="2" fill="#059669"/>
+<text x="44.0" y="548.0" font-size="13" fill="#f1f5f9" text-anchor="start" font-weight="600">新项目架构评估</text>
+<text x="44.0" y="566.0" font-size="12" fill="#34d399" text-anchor="start" font-weight="600">→ 05 选型指南</text>
+<line x1="184.0" y1="551.0" x2="207.0" y2="551.0" stroke="#34d399" stroke-width="1.5"/>
+<polygon points="212.0,551.0 205.2,554.3 205.2,547.7" fill="#34d399"/>
+</svg>

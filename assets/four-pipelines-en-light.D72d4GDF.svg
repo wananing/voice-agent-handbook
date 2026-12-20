@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 696" width="100%" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
+<rect x="0" y="0" width="1280" height="696" rx="10" fill="#ffffff"/>
+<rect x="1" y="1" width="1278" height="694" rx="10" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="32.0" y="22.0" width="232.6" height="22.0" rx="11" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.2"/>
+<text x="148.3" y="37.0" font-size="11" fill="#4f46e5" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">PIPELINE ARCHITECTURE TAXONOMY</text>
+<text x="32.0" y="70.0" font-size="21" fill="#0f172a" text-anchor="start" font-weight="600">Four Real-Time Voice Pipeline Topologies, Signal Flows &amp; Control Boundaries</text>
+<text x="32.0" y="94.0" font-size="13" fill="#64748b" text-anchor="start">Architectural invariants across explicit pre-speech text layers and endpointing ownership, paired with seven cross-cutting mechanisms</text>
+<line x1="836.0" y1="33.0" x2="857.0" y2="33.0" stroke="#0284c7" stroke-width="1.8"/>
+<polygon points="862.0,33.0 855.2,36.3 855.2,29.7" fill="#0284c7"/>
+<text x="868.0" y="37.0" font-size="12" fill="#0284c7" text-anchor="start" font-weight="600">Explicit Text</text>
+<line x1="962.0" y1="33.0" x2="983.0" y2="33.0" stroke="#64748b" stroke-width="1.8"/>
+<polygon points="988.0,33.0 981.2,36.3 981.2,29.7" fill="#64748b"/>
+<text x="994.0" y="37.0" font-size="12" fill="#334155" text-anchor="start">Audio Stream</text>
+<line x1="1108.0" y1="33.0" x2="1129.0" y2="33.0" stroke="#9333ea" stroke-width="1.8" stroke-dasharray="5 4"/>
+<polygon points="1134.0,33.0 1127.2,36.3 1127.2,29.7" fill="#9333ea"/>
+<text x="1140.0" y="37.0" font-size="12" fill="#9333ea" text-anchor="start">Tool / Control</text>
+<rect x="32.0" y="114.0" width="298.0" height="492.0" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="33.0" y="115.0" width="296.0" height="3.2" rx="2" fill="#0284c7"/>
+<rect x="46.0" y="128.0" width="34.0" height="20.0" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+<text x="63.0" y="142.0" font-size="11" fill="#0284c7" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">01</text>
+<text x="88.0" y="143.0" font-size="15" fill="#0f172a" text-anchor="start" font-weight="600">Cascade</text>
+<rect x="188.9" y="128.0" width="129.1" height="20.0" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+<text x="253.5" y="142.0" font-size="11" fill="#0284c7" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">P50 ≈ 1.1–1.4 s</text>
+<text x="46.0" y="163.0" font-size="11" fill="#64748b" text-anchor="start" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">Streaming STT → LLM → TTS</text>
+<rect x="44.0" y="174.0" width="274.0" height="218.0" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="181.0" y="192.0" font-size="11" fill="#64748b" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">16 kHz PCM / Opus Uplink</text>
+<line x1="181.0" y1="197.0" x2="181.0" y2="208.0" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="181.0,213.0 177.7,206.2 184.3,206.2" fill="#64748b"/>
+<rect x="66.0" y="214.0" width="230.0" height="36.0" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="181.0" y="229.0" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="600">Streaming STT</text>
+<text x="181.0" y="245.5" font-size="11" fill="#64748b" text-anchor="middle">Pre-opened bi-stream</text>
+<line x1="181.0" y1="250.0" x2="181.0" y2="263.0" stroke="#0284c7" stroke-width="1.5"/>
+<polygon points="181.0,268.0 177.7,261.2 184.3,261.2" fill="#0284c7"/>
+<text x="189.0" y="263.0" font-size="11" fill="#0284c7" text-anchor="start" font-weight="600">text + gates</text>
+<rect x="66.0" y="269.0" width="230.0" height="36.0" rx="6" fill="#f8fafc" stroke="#0284c7" stroke-width="1.2"/>
+<text x="181.0" y="284.0" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="600">Non-Thinking Text LLM</text>
+<text x="181.0" y="300.5" font-size="11" fill="#64748b" text-anchor="middle">thinking=False · TTFT ~300 ms</text>
+<line x1="181.0" y1="305.0" x2="181.0" y2="318.0" stroke="#0284c7" stroke-width="1.5"/>
+<polygon points="181.0,323.0 177.7,316.2 184.3,316.2" fill="#0284c7"/>
+<text x="189.0" y="318.0" font-size="11" fill="#0284c7" text-anchor="start" font-weight="600">phrase / token</text>
+<rect x="66.0" y="324.0" width="230.0" height="36.0" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="181.0" y="339.0" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="600">Bi-Stream TTS</text>
+<text x="181.0" y="355.5" font-size="11" fill="#64748b" text-anchor="middle">Lookahead + word pts</text>
+<line x1="181.0" y1="360.0" x2="181.0" y2="371.0" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="181.0,376.0 177.7,369.2 184.3,369.2" fill="#64748b"/>
+<text x="181.0" y="387.0" font-size="11" fill="#64748b" text-anchor="middle">Paced Playout + Receipt</text>
+<text x="46.0" y="414.0" font-size="11" fill="#64748b" text-anchor="start">Text Layer</text>
+<text x="316.0" y="414.0" font-size="12" fill="#0f172a" text-anchor="end" font-weight="600">Explicit text between stages</text>
+<text x="316.0" y="431.0" font-size="11" fill="#64748b" text-anchor="end">Pre-speech guardrails &amp; templates</text>
+<line x1="46.0" y1="442.0" x2="316.0" y2="442.0" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="46.0" y="458.0" font-size="11" fill="#64748b" text-anchor="start">Endpointing</text>
+<text x="316.0" y="458.0" font-size="12" fill="#059669" text-anchor="end" font-weight="600">Local Runtime Owned</text>
+<text x="316.0" y="475.0" font-size="11" fill="#64748b" text-anchor="end">VAD + acoustic EOT / PTT</text>
+<line x1="46.0" y1="486.0" x2="316.0" y2="486.0" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="46.0" y="502.0" font-size="11" fill="#64748b" text-anchor="start">Truncation</text>
+<text x="316.0" y="502.0" font-size="12" fill="#334155" text-anchor="end">Word/ms receipt truncation</text>
+<line x1="46.0" y1="518.0" x2="316.0" y2="518.0" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="46.0" y="534.0" font-size="11" fill="#64748b" text-anchor="start">Ecosystem</text>
+<text x="316.0" y="534.0" font-size="12" fill="#0284c7" text-anchor="end">pipecat · livekit-agents · vak</text>
+<rect x="338.0" y="114.0" width="298.0" height="492.0" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="339.0" y="115.0" width="296.0" height="3.2" rx="2" fill="#4f46e5"/>
+<rect x="352.0" y="128.0" width="34.0" height="20.0" rx="10" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.2"/>
+<text x="369.0" y="142.0" font-size="11" fill="#4f46e5" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">02</text>
+<text x="394.0" y="143.0" font-size="15" fill="#0f172a" text-anchor="start" font-weight="600">Half-Cascade</text>
+<rect x="506.1" y="128.0" width="117.9" height="20.0" rx="10" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.2"/>
+<text x="565.1" y="142.0" font-size="11" fill="#4f46e5" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">Target ≤ 1.1 s</text>
+<text x="352.0" y="163.0" font-size="11" fill="#64748b" text-anchor="start" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">Audio LLM → Dedicated TTS</text>
+<rect x="350.0" y="174.0" width="274.0" height="218.0" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="487.0" y="192.0" font-size="11" fill="#64748b" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">16 kHz Raw Audio + Prosody</text>
+<line x1="487.0" y1="197.0" x2="487.0" y2="213.0" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="487.0,218.0 483.7,211.2 490.3,211.2" fill="#64748b"/>
+<rect x="366.0" y="219.0" width="242.0" height="56.0" rx="6" fill="#f8fafc" stroke="#4f46e5" stroke-width="1.2"/>
+<text x="487.0" y="244.0" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="600">Audio-Understanding LLM</text>
+<text x="487.0" y="260.5" font-size="11" fill="#64748b" text-anchor="middle">Consumes audio → emits text only</text>
+<line x1="487.0" y1="275.0" x2="487.0" y2="310.0" stroke="#0284c7" stroke-width="1.5"/>
+<polygon points="487.0,315.0 483.7,308.2 490.3,308.2" fill="#0284c7"/>
+<rect x="421.0" y="284.0" width="132.0" height="20.0" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+<text x="487.0" y="298.0" font-size="11" fill="#0284c7" text-anchor="middle" font-weight="600">Pre-Speech Text Gate</text>
+<rect x="366.0" y="316.0" width="242.0" height="42.0" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="487.0" y="334.0" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="600">Dedicated Streaming TTS</text>
+<text x="487.0" y="350.5" font-size="11" fill="#64748b" text-anchor="middle">Unified voice across model &amp; cues</text>
+<line x1="487.0" y1="358.0" x2="487.0" y2="371.0" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="487.0,376.0 483.7,369.2 490.3,369.2" fill="#64748b"/>
+<text x="487.0" y="387.0" font-size="11" fill="#64748b" text-anchor="middle">Paced Playout + Receipt</text>
+<text x="352.0" y="414.0" font-size="11" fill="#64748b" text-anchor="start">Text Layer</text>
+<text x="622.0" y="414.0" font-size="12" fill="#0f172a" text-anchor="end" font-weight="600">Audio LLM emits text stream</text>
+<text x="622.0" y="431.0" font-size="11" fill="#64748b" text-anchor="end">Pre-speech text + unified TTS voice</text>
+<line x1="352.0" y1="442.0" x2="622.0" y2="442.0" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="352.0" y="458.0" font-size="11" fill="#64748b" text-anchor="start">Endpointing</text>
+<text x="622.0" y="458.0" font-size="12" fill="#059669" text-anchor="end" font-weight="600">Local Runtime Owned</text>
+<text x="622.0" y="475.0" font-size="11" fill="#64748b" text-anchor="end">No ASR wait; retains paralinguistics</text>
+<line x1="352.0" y1="486.0" x2="622.0" y2="486.0" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="352.0" y="502.0" font-size="11" fill="#64748b" text-anchor="start">Truncation</text>
+<text x="622.0" y="502.0" font-size="12" fill="#334155" text-anchor="end">Aligned TTS word timestamps</text>
+<line x1="352.0" y1="518.0" x2="622.0" y2="518.0" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="352.0" y="534.0" font-size="11" fill="#64748b" text-anchor="start">Ecosystem</text>
+<text x="622.0" y="534.0" font-size="12" fill="#0284c7" text-anchor="end">Ultravox · Step-Audio2 · vak</text>
+<rect x="644.0" y="114.0" width="298.0" height="492.0" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="645.0" y="115.0" width="296.0" height="3.2" rx="2" fill="#9333ea"/>
+<rect x="658.0" y="128.0" width="34.0" height="20.0" rx="10" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.2"/>
+<text x="675.0" y="142.0" font-size="11" fill="#9333ea" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">03</text>
+<text x="700.0" y="143.0" font-size="15" fill="#0f172a" text-anchor="start" font-weight="600">Native S2S</text>
+<rect x="796.1" y="128.0" width="133.9" height="20.0" rx="10" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.2"/>
+<text x="863.0" y="142.0" font-size="11" fill="#9333ea" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">0.87s / Tool 2.1s</text>
+<text x="658.0" y="163.0" font-size="11" fill="#64748b" text-anchor="start" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">Audio Tokens In → Audio Out</text>
+<rect x="656.0" y="174.0" width="274.0" height="218.0" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="752.0" y="192.0" font-size="11" fill="#64748b" text-anchor="middle">16/24 kHz Audio Stream</text>
+<line x1="752.0" y1="197.0" x2="752.0" y2="214.0" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="752.0,219.0 748.7,212.2 755.3,212.2" fill="#64748b"/>
+<rect x="668.0" y="220.0" width="168.0" height="128.0" rx="6" fill="#f8fafc" stroke="#9333ea" stroke-width="1.2"/>
+<text x="752.0" y="244.0" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="600">Realtime S2S Model</text>
+<text x="752.0" y="263.0" font-size="11" fill="#64748b" text-anchor="middle">Audio-in · Audio-out</text>
+<line x1="682.0" y1="276.0" x2="822.0" y2="276.0" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="752.0" y="296.0" font-size="11" fill="#9333ea" text-anchor="middle">Rich prosody &amp; low TTFA</text>
+<text x="752.0" y="316.0" font-size="11" fill="#0284c7" text-anchor="middle">Async output transcript</text>
+<text x="752.0" y="335.0" font-size="11" fill="#059669" text-anchor="middle">Silent closure skips pass #2</text>
+<line x1="841.0" y1="284.0" x2="855.0" y2="284.0" stroke="#9333ea" stroke-width="1.5" stroke-dasharray="5 4"/>
+<polygon points="860.0,284.0 853.2,287.3 853.2,280.7" fill="#9333ea"/>
+<polygon points="836.0,284.0 842.8,280.7 842.8,287.3" fill="#9333ea"/>
+<rect x="862.0" y="254.0" width="60.0" height="60.0" rx="6" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.2"/>
+<text x="892.0" y="281.0" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="600">Tools</text>
+<text x="892.0" y="297.5" font-size="11" fill="#64748b" text-anchor="middle">Gates</text>
+<line x1="752.0" y1="348.0" x2="752.0" y2="371.0" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="752.0,376.0 748.7,369.2 755.3,369.2" fill="#64748b"/>
+<text x="752.0" y="387.0" font-size="11" fill="#64748b" text-anchor="middle">Native Model Audio</text>
+<text x="658.0" y="414.0" font-size="11" fill="#64748b" text-anchor="start">Text Layer</text>
+<text x="928.0" y="414.0" font-size="12" fill="#0f172a" text-anchor="end" font-weight="600">Co-emitted transcript only</text>
+<text x="928.0" y="431.0" font-size="11" fill="#64748b" text-anchor="end">Post-hoc transcript moderation only</text>
+<line x1="658.0" y1="442.0" x2="928.0" y2="442.0" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="658.0" y="458.0" font-size="11" fill="#64748b" text-anchor="start">Endpointing</text>
+<text x="928.0" y="458.0" font-size="12" fill="#d97706" text-anchor="end" font-weight="600">Upstream Server VAD</text>
+<text x="928.0" y="475.0" font-size="11" fill="#64748b" text-anchor="end">Server VAD (optional manual commit)</text>
+<line x1="658.0" y1="486.0" x2="928.0" y2="486.0" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="658.0" y="502.0" font-size="11" fill="#64748b" text-anchor="start">Truncation</text>
+<text x="928.0" y="502.0" font-size="12" fill="#334155" text-anchor="end">Requires upstream item.truncate</text>
+<line x1="658.0" y1="518.0" x2="928.0" y2="518.0" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="658.0" y="534.0" font-size="11" fill="#64748b" text-anchor="start">Ecosystem</text>
+<text x="928.0" y="534.0" font-size="12" fill="#0284c7" text-anchor="end">OpenAI / Gemini / Qwen Realtime</text>
+<rect x="950.0" y="114.0" width="298.0" height="492.0" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="951.0" y="115.0" width="296.0" height="3.2" rx="2" fill="#059669"/>
+<rect x="964.0" y="128.0" width="34.0" height="20.0" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+<text x="981.0" y="142.0" font-size="11" fill="#059669" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">04</text>
+<text x="1006.0" y="143.0" font-size="15" fill="#0f172a" text-anchor="start" font-weight="600">Full-Duplex</text>
+<rect x="1108.9" y="128.0" width="127.1" height="20.0" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+<text x="1172.4" y="142.0" font-size="11" fill="#059669" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">80 ms Frame Step</text>
+<text x="964.0" y="163.0" font-size="11" fill="#64748b" text-anchor="start" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">80 ms Frame-Synchronous I/O</text>
+<rect x="962.0" y="174.0" width="274.0" height="218.0" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="1099.0" y="192.0" font-size="11" fill="#64748b" text-anchor="middle">80 ms Frame-Sync Duplex Audio</text>
+<line x1="1067.0" y1="198.0" x2="1067.0" y2="217.0" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="1067.0,222.0 1063.7,215.2 1070.3,215.2" fill="#64748b"/>
+<line x1="1131.0" y1="222.0" x2="1131.0" y2="203.0" stroke="#059669" stroke-width="1.5"/>
+<polygon points="1131.0,198.0 1134.3,204.8 1127.7,204.8" fill="#059669"/>
+<text x="1059.0" y="214.0" font-size="11" fill="#64748b" text-anchor="end">Listen</text>
+<text x="1139.0" y="214.0" font-size="11" fill="#059669" text-anchor="start">Speak</text>
+<rect x="974.0" y="224.0" width="250.0" height="64.0" rx="6" fill="#f8fafc" stroke="#059669" stroke-width="1.2"/>
+<text x="1099.0" y="253.0" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="600">Native Full-Duplex (Moshi)</text>
+<text x="1099.0" y="269.5" font-size="11" fill="#64748b" text-anchor="middle">Dual Mimi streams + inner monologue</text>
+<rect x="974.0" y="300.0" width="250.0" height="82.0" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="986.0" y="320.0" font-size="12" fill="#0f172a" text-anchor="start" font-weight="600">Assembled Duplex (Unmute)</text>
+<text x="986.0" y="339.0" font-size="11" fill="#334155" text-anchor="start">Streaming STT → LLM → TTS core</text>
+<text x="986.0" y="356.0" font-size="11" fill="#64748b" text-anchor="start">Uses Kyutai STT pause prediction head</text>
+<text x="986.0" y="373.0" font-size="11" fill="#64748b" text-anchor="start">Instant barge-in; turn-alternating</text>
+<text x="964.0" y="414.0" font-size="11" fill="#64748b" text-anchor="start">Text Layer</text>
+<text x="1234.0" y="414.0" font-size="12" fill="#0f172a" text-anchor="end" font-weight="600">Inner monologue +80 ms lead</text>
+<text x="1234.0" y="431.0" font-size="11" fill="#64748b" text-anchor="end">Assembled (Unmute) keeps cascade text</text>
+<line x1="964.0" y1="442.0" x2="1234.0" y2="442.0" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="964.0" y="458.0" font-size="11" fill="#64748b" text-anchor="start">Endpointing</text>
+<text x="1234.0" y="458.0" font-size="12" fill="#9333ea" text-anchor="end" font-weight="600">Implicit Inside Model</text>
+<text x="1234.0" y="475.0" font-size="11" fill="#64748b" text-anchor="end">Samples speak vs pad token @ 80 ms</text>
+<line x1="964.0" y1="486.0" x2="1234.0" y2="486.0" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="964.0" y="502.0" font-size="11" fill="#64748b" text-anchor="start">Truncation</text>
+<text x="1234.0" y="502.0" font-size="12" fill="#334155" text-anchor="end">Continuous internal KV state</text>
+<line x1="964.0" y1="518.0" x2="1234.0" y2="518.0" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="964.0" y="534.0" font-size="11" fill="#64748b" text-anchor="start">Ecosystem</text>
+<text x="1234.0" y="534.0" font-size="12" fill="#0284c7" text-anchor="end">Moshi (Native) · Unmute</text>
+<rect x="32.0" y="620.0" width="1216.0" height="56.0" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="48.0" y="653.0" font-size="13" fill="#0f172a" text-anchor="start" font-weight="600">7 Core Mechanisms →</text>
+<rect x="206.0" y="634.0" width="116.1" height="28.0" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+<text x="264.0" y="652.3" font-size="12" fill="#0284c7" text-anchor="middle" font-weight="600">01 Endpointing</text>
+<rect x="331.1" y="634.0" width="156.4" height="28.0" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="409.3" y="652.3" font-size="12" fill="#d97706" text-anchor="middle" font-weight="600">02 Barge-In Truncate</text>
+<rect x="496.5" y="634.0" width="149.7" height="28.0" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+<text x="571.3" y="652.3" font-size="12" fill="#059669" text-anchor="middle" font-weight="600">03 First-Audio TTFA</text>
+<rect x="655.2" y="634.0" width="136.2" height="28.0" rx="14" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.2"/>
+<text x="723.3" y="652.3" font-size="12" fill="#9333ea" text-anchor="middle" font-weight="600">04 Silent Closure</text>
+<rect x="800.4" y="634.0" width="149.7" height="28.0" rx="14" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.2"/>
+<text x="875.2" y="652.3" font-size="12" fill="#4f46e5" text-anchor="middle" font-weight="600">05 Session Recovery</text>
+<rect x="959.1" y="634.0" width="129.5" height="28.0" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+<text x="1023.8" y="652.3" font-size="12" fill="#0284c7" text-anchor="middle" font-weight="600">06 Client AEC/NS</text>
+<rect x="1097.6" y="634.0" width="122.8" height="28.0" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+<text x="1159.0" y="652.3" font-size="12" fill="#059669" text-anchor="middle" font-weight="600">07 Trace &amp; Eval</text>
+</svg>

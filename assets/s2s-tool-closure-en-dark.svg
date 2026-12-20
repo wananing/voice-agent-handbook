@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 540" width="100%" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
+<rect x="0" y="0" width="1280" height="540" rx="10" fill="#060913"/>
+<rect x="1" y="1" width="1278" height="538" rx="10" fill="none" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="32.0" y="22.0" width="239.4" height="22.0" rx="11" fill="#22143a" stroke="#9333ea" stroke-width="1.2"/>
+<text x="151.7" y="37.0" font-size="11" fill="#c084fc" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">S2S TOOL-CALL CLOSURE &amp; LATENCY</text>
+<text x="32.0" y="70.0" font-size="21" fill="#f1f5f9" text-anchor="start" font-weight="600">S2S Tool-Turn Closure: Upstream Regeneration vs. Silent Closure &amp; Local Playout</text>
+<text x="32.0" y="94.0" font-size="13" fill="#7c8ba1" text-anchor="start">Silent closure + local template/TTS eliminates the ~1.2 s second S2S pass; interrupted calls still require explicit closure</text>
+<rect x="32.0" y="118.0" width="1216.0" height="120.0" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="33.0" y="119.0" width="1214.0" height="3.2" rx="2" fill="#9333ea"/>
+<text x="50.0" y="145.0" font-size="14" fill="#c084fc" text-anchor="start" font-weight="600">Route A: Standard Upstream Regeneration (Measured Content First-Audio ≈ 2.10 s)</text>
+<rect x="50.0" y="162.0" width="212.0" height="58.0" rx="6" fill="#070b16" stroke="#334155" stroke-width="1.2"/>
+<text x="156.0" y="188.0" font-size="13" fill="#f1f5f9" text-anchor="middle" font-weight="600">1. S2S Pass #1</text>
+<text x="156.0" y="204.5" font-size="11" fill="#7c8ba1" text-anchor="middle">function_call (≈ 0.80 s)</text>
+<line x1="262.0" y1="191.0" x2="293.0" y2="191.0" stroke="#7c8ba1" stroke-width="1.5"/>
+<polygon points="298.0,191.0 291.2,194.3 291.2,187.7" fill="#7c8ba1"/>
+<rect x="300.0" y="162.0" width="204.0" height="58.0" rx="6" fill="#070b16" stroke="#334155" stroke-width="1.2"/>
+<text x="402.0" y="188.0" font-size="13" fill="#f1f5f9" text-anchor="middle">2. Execute Tool</text>
+<text x="402.0" y="204.5" font-size="11" fill="#7c8ba1" text-anchor="middle">Gates &amp; handler (1–50 ms)</text>
+<line x1="504.0" y1="191.0" x2="535.0" y2="191.0" stroke="#c084fc" stroke-width="1.5"/>
+<polygon points="540.0,191.0 533.2,194.3 533.2,187.7" fill="#c084fc"/>
+<rect x="542.0" y="162.0" width="276.0" height="58.0" rx="6" fill="#22143a" stroke="#9333ea" stroke-width="1.2"/>
+<text x="680.0" y="188.0" font-size="13" fill="#f1f5f9" text-anchor="middle" font-weight="600">3. Output + response.create</text>
+<text x="680.0" y="204.5" font-size="11" fill="#7c8ba1" text-anchor="middle">Triggers second S2S pass</text>
+<line x1="818.0" y1="191.0" x2="849.0" y2="191.0" stroke="#c084fc" stroke-width="1.5"/>
+<polygon points="854.0,191.0 847.2,194.3 847.2,187.7" fill="#c084fc"/>
+<rect x="856.0" y="162.0" width="372.0" height="58.0" rx="6" fill="#22143a" stroke="#9333ea" stroke-width="1.2"/>
+<text x="1042.0" y="188.0" font-size="13" fill="#f1f5f9" text-anchor="middle" font-weight="600">4. S2S Pass #2 Synthesis (+1.20 s)</text>
+<text x="1042.0" y="204.5" font-size="11" fill="#7c8ba1" text-anchor="middle">57% of turn latency; risk of paraphrasing facts</text>
+<rect x="32.0" y="256.0" width="1216.0" height="120.0" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="33.0" y="257.0" width="1214.0" height="3.2" rx="2" fill="#059669"/>
+<text x="50.0" y="283.0" font-size="14" fill="#34d399" text-anchor="start" font-weight="600">Route B: Silent Closure + Local Verbatim / TTS Playout (Content First-Audio ≈ 1.15–1.30 s, Saves ≈ 0.85 s)</text>
+<rect x="50.0" y="300.0" width="212.0" height="58.0" rx="6" fill="#070b16" stroke="#334155" stroke-width="1.2"/>
+<text x="156.0" y="326.0" font-size="13" fill="#f1f5f9" text-anchor="middle" font-weight="600">1. S2S Pass #1</text>
+<text x="156.0" y="342.5" font-size="11" fill="#7c8ba1" text-anchor="middle">function_call (≈ 0.80 s)</text>
+<line x1="262.0" y1="329.0" x2="293.0" y2="329.0" stroke="#7c8ba1" stroke-width="1.5"/>
+<polygon points="298.0,329.0 291.2,332.3 291.2,325.7" fill="#7c8ba1"/>
+<rect x="300.0" y="300.0" width="204.0" height="58.0" rx="6" fill="#070b16" stroke="#334155" stroke-width="1.2"/>
+<text x="402.0" y="326.0" font-size="13" fill="#f1f5f9" text-anchor="middle">2. Gates &amp; Execution</text>
+<text x="402.0" y="342.5" font-size="11" fill="#7c8ba1" text-anchor="middle">Idempotent run (1–50 ms)</text>
+<line x1="504.0" y1="329.0" x2="535.0" y2="329.0" stroke="#34d399" stroke-width="1.5"/>
+<polygon points="540.0,329.0 533.2,332.3 533.2,325.7" fill="#34d399"/>
+<rect x="542.0" y="300.0" width="292.0" height="58.0" rx="6" fill="#092620" stroke="#059669" stroke-width="1.2"/>
+<text x="688.0" y="326.0" font-size="13" fill="#f1f5f9" text-anchor="middle" font-weight="600">3. Silent Closure (Omit Create)</text>
+<text x="688.0" y="342.5" font-size="11" fill="#7c8ba1" text-anchor="middle">Sends function_call_output only</text>
+<line x1="834.0" y1="329.0" x2="865.0" y2="329.0" stroke="#34d399" stroke-width="1.5"/>
+<polygon points="870.0,329.0 863.2,332.3 863.2,325.7" fill="#34d399"/>
+<rect x="872.0" y="300.0" width="356.0" height="58.0" rx="6" fill="#092620" stroke="#059669" stroke-width="1.2"/>
+<text x="1050.0" y="326.0" font-size="13" fill="#f1f5f9" text-anchor="middle" font-weight="600">4. Arbiter Plays Template / TTS</text>
+<text x="1050.0" y="342.5" font-size="11" fill="#7c8ba1" text-anchor="middle">Deterministic wording; tracked by play receipt</text>
+<rect x="32.0" y="394.0" width="1216.0" height="118.0" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="33.0" y="395.0" width="1214.0" height="3.2" rx="2" fill="#d97706"/>
+<text x="50.0" y="421.0" font-size="14" fill="#fbbf24" text-anchor="start" font-weight="600">Mid-Playback Barge-In Closure Invariant (Controlled 40-Trial Interruption Benchmark)</text>
+<rect x="50.0" y="436.0" width="560.0" height="58.0" rx="6" fill="#070b16" stroke="#334155" stroke-width="1.2"/>
+<text x="330.0" y="462.0" font-size="13" fill="#f1f5f9" text-anchor="middle">Anti-Pattern: Cancel Playout Without Closing Tool State</text>
+<text x="330.0" y="478.5" font-size="11" fill="#7c8ba1" text-anchor="middle">Next-turn speech recovery: 15 / 20 turns (risk of silent stalls)</text>
+<line x1="610.0" y1="465.0" x2="653.0" y2="465.0" stroke="#fbbf24" stroke-width="1.5"/>
+<polygon points="658.0,465.0 651.2,468.3 651.2,461.7" fill="#fbbf24"/>
+<rect x="660.0" y="436.0" width="568.0" height="58.0" rx="6" fill="#291d09" stroke="#d97706" stroke-width="1.2"/>
+<text x="944.0" y="462.0" font-size="13" fill="#f1f5f9" text-anchor="middle" font-weight="600">Invariant: Emit Minimal Closure {"interrupted": true}</text>
+<text x="944.0" y="478.5" font-size="11" fill="#7c8ba1" text-anchor="middle">Next-turn recovery: 20 / 20 turns (0 deadlocks, 0 duplicates)</text>
+</svg>

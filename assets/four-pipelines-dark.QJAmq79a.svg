@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 696" width="100%" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
+<rect x="0" y="0" width="1280" height="696" rx="10" fill="#060913"/>
+<rect x="1" y="1" width="1278" height="694" rx="10" fill="none" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="32.0" y="22.0" width="232.6" height="22.0" rx="11" fill="#151b3d" stroke="#6366f1" stroke-width="1.2"/>
+<text x="148.3" y="37.0" font-size="11" fill="#818cf8" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">PIPELINE ARCHITECTURE TAXONOMY</text>
+<text x="32.0" y="70.0" font-size="21" fill="#f1f5f9" text-anchor="start" font-weight="600">四类实时语音链路的拓扑结构、信号形态与控制权边界</text>
+<text x="32.0" y="94.0" font-size="13" fill="#7c8ba1" text-anchor="start">围绕“出声前显式文本控制层”与“端点判停控制权归属”界定工程适用边界；下方列出跨链路通用的七项核心运行时机制</text>
+<line x1="836.0" y1="33.0" x2="857.0" y2="33.0" stroke="#38bdf8" stroke-width="1.8"/>
+<polygon points="862.0,33.0 855.2,36.3 855.2,29.7" fill="#38bdf8"/>
+<text x="868.0" y="37.0" font-size="12" fill="#38bdf8" text-anchor="start" font-weight="600">显式文本流</text>
+<line x1="962.0" y1="33.0" x2="983.0" y2="33.0" stroke="#7c8ba1" stroke-width="1.8"/>
+<polygon points="988.0,33.0 981.2,36.3 981.2,29.7" fill="#7c8ba1"/>
+<text x="994.0" y="37.0" font-size="12" fill="#cbd5e1" text-anchor="start">PCM/Opus 音频</text>
+<line x1="1108.0" y1="33.0" x2="1129.0" y2="33.0" stroke="#c084fc" stroke-width="1.8" stroke-dasharray="5 4"/>
+<polygon points="1134.0,33.0 1127.2,36.3 1127.2,29.7" fill="#c084fc"/>
+<text x="1140.0" y="37.0" font-size="12" fill="#c084fc" text-anchor="start">工具/控制信令</text>
+<rect x="32.0" y="114.0" width="298.0" height="492.0" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="33.0" y="115.0" width="296.0" height="3.2" rx="2" fill="#0284c7"/>
+<rect x="46.0" y="128.0" width="34.0" height="20.0" rx="10" fill="#0b2239" stroke="#0284c7" stroke-width="1.2"/>
+<text x="63.0" y="142.0" font-size="11" fill="#38bdf8" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">01</text>
+<text x="88.0" y="143.0" font-size="15" fill="#f1f5f9" text-anchor="start" font-weight="600">级联架构</text>
+<rect x="188.9" y="128.0" width="129.1" height="20.0" rx="10" fill="#0b2239" stroke="#0284c7" stroke-width="1.2"/>
+<text x="253.5" y="142.0" font-size="11" fill="#38bdf8" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">P50 ≈ 1.1–1.4 s</text>
+<text x="46.0" y="163.0" font-size="11" fill="#7c8ba1" text-anchor="start" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">Streaming STT → LLM → TTS</text>
+<rect x="44.0" y="174.0" width="274.0" height="218.0" rx="6" fill="#070b16" stroke="#1e293b" stroke-width="1.2"/>
+<text x="181.0" y="192.0" font-size="11" fill="#7c8ba1" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">16 kHz PCM / Opus 上行流</text>
+<line x1="181.0" y1="197.0" x2="181.0" y2="208.0" stroke="#7c8ba1" stroke-width="1.5"/>
+<polygon points="181.0,213.0 177.7,206.2 184.3,206.2" fill="#7c8ba1"/>
+<rect x="66.0" y="214.0" width="230.0" height="36.0" rx="6" fill="#0b1120" stroke="#334155" stroke-width="1.2"/>
+<text x="181.0" y="229.0" font-size="13" fill="#f1f5f9" text-anchor="middle" font-weight="600">流式 STT (Partial / Final)</text>
+<text x="181.0" y="245.5" font-size="11" fill="#7c8ba1" text-anchor="middle">双向流预建连 · 融合判停</text>
+<line x1="181.0" y1="250.0" x2="181.0" y2="263.0" stroke="#38bdf8" stroke-width="1.5"/>
+<polygon points="181.0,268.0 177.7,261.2 184.3,261.2" fill="#38bdf8"/>
+<text x="189.0" y="263.0" font-size="11" fill="#38bdf8" text-anchor="start" font-weight="600">显式文本 + 门控</text>
+<rect x="66.0" y="269.0" width="230.0" height="36.0" rx="6" fill="#0b1120" stroke="#0284c7" stroke-width="1.2"/>
+<text x="181.0" y="284.0" font-size="13" fill="#f1f5f9" text-anchor="middle" font-weight="600">非思考文本 LLM</text>
+<text x="181.0" y="300.5" font-size="11" fill="#7c8ba1" text-anchor="middle">thinking=False · TTFT ~300 ms</text>
+<line x1="181.0" y1="305.0" x2="181.0" y2="318.0" stroke="#38bdf8" stroke-width="1.5"/>
+<polygon points="181.0,323.0 177.7,316.2 184.3,316.2" fill="#38bdf8"/>
+<text x="189.0" y="318.0" font-size="11" fill="#38bdf8" text-anchor="start" font-weight="600">首短语 / token 流</text>
+<rect x="66.0" y="324.0" width="230.0" height="36.0" rx="6" fill="#0b1120" stroke="#334155" stroke-width="1.2"/>
+<text x="181.0" y="339.0" font-size="13" fill="#f1f5f9" text-anchor="middle" font-weight="600">双向流式 TTS</text>
+<text x="181.0" y="355.5" font-size="11" fill="#7c8ba1" text-anchor="middle">句间预合成 · 词级时间戳</text>
+<line x1="181.0" y1="360.0" x2="181.0" y2="371.0" stroke="#7c8ba1" stroke-width="1.5"/>
+<polygon points="181.0,376.0 177.7,369.2 184.3,369.2" fill="#7c8ba1"/>
+<text x="181.0" y="387.0" font-size="11" fill="#7c8ba1" text-anchor="middle">24/48 kHz 下行播放 + 回执</text>
+<text x="46.0" y="414.0" font-size="11" fill="#7c8ba1" text-anchor="start">文本控制层</text>
+<text x="316.0" y="414.0" font-size="12" fill="#f1f5f9" text-anchor="end" font-weight="600">ASR 后全程显式文本流</text>
+<text x="316.0" y="431.0" font-size="11" fill="#7c8ba1" text-anchor="end">支持出声前审核、改写与模板直报</text>
+<line x1="46.0" y1="442.0" x2="316.0" y2="442.0" stroke="#1e293b" stroke-width="1.5"/>
+<text x="46.0" y="458.0" font-size="11" fill="#7c8ba1" text-anchor="start">判停控制权</text>
+<text x="316.0" y="458.0" font-size="12" fill="#34d399" text-anchor="end" font-weight="600">本地运行时完全自控</text>
+<text x="316.0" y="475.0" font-size="11" fill="#7c8ba1" text-anchor="end">VAD + 声学判停 (smart-turn) / PTT</text>
+<line x1="46.0" y1="486.0" x2="316.0" y2="486.0" stroke="#1e293b" stroke-width="1.5"/>
+<text x="46.0" y="502.0" font-size="11" fill="#7c8ba1" text-anchor="start">打断与截断</text>
+<text x="316.0" y="502.0" font-size="12" fill="#cbd5e1" text-anchor="end">客户端播放回执词/毫秒级截断</text>
+<line x1="46.0" y1="518.0" x2="316.0" y2="518.0" stroke="#1e293b" stroke-width="1.5"/>
+<text x="46.0" y="534.0" font-size="11" fill="#7c8ba1" text-anchor="start">代表实现</text>
+<text x="316.0" y="534.0" font-size="12" fill="#38bdf8" text-anchor="end">pipecat · livekit-agents · vak</text>
+<rect x="338.0" y="114.0" width="298.0" height="492.0" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="339.0" y="115.0" width="296.0" height="3.2" rx="2" fill="#6366f1"/>
+<rect x="352.0" y="128.0" width="34.0" height="20.0" rx="10" fill="#151b3d" stroke="#6366f1" stroke-width="1.2"/>
+<text x="369.0" y="142.0" font-size="11" fill="#818cf8" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">02</text>
+<text x="394.0" y="143.0" font-size="15" fill="#f1f5f9" text-anchor="start" font-weight="600">半级联架构</text>
+<rect x="506.1" y="128.0" width="117.9" height="20.0" rx="10" fill="#151b3d" stroke="#6366f1" stroke-width="1.2"/>
+<text x="565.1" y="142.0" font-size="11" fill="#818cf8" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">Target ≤ 1.1 s</text>
+<text x="352.0" y="163.0" font-size="11" fill="#7c8ba1" text-anchor="start" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">Audio LLM → Dedicated TTS</text>
+<rect x="350.0" y="174.0" width="274.0" height="218.0" rx="6" fill="#070b16" stroke="#1e293b" stroke-width="1.2"/>
+<text x="487.0" y="192.0" font-size="11" fill="#7c8ba1" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">16 kHz 原生音频帧 + 语调</text>
+<line x1="487.0" y1="197.0" x2="487.0" y2="213.0" stroke="#7c8ba1" stroke-width="1.5"/>
+<polygon points="487.0,218.0 483.7,211.2 490.3,211.2" fill="#7c8ba1"/>
+<rect x="366.0" y="219.0" width="242.0" height="56.0" rx="6" fill="#0b1120" stroke="#6366f1" stroke-width="1.2"/>
+<text x="487.0" y="244.0" font-size="13" fill="#f1f5f9" text-anchor="middle" font-weight="600">多模态音频理解 LLM</text>
+<text x="487.0" y="260.5" font-size="11" fill="#7c8ba1" text-anchor="middle">原生消费音频编码 → 仅输出文本流</text>
+<line x1="487.0" y1="275.0" x2="487.0" y2="310.0" stroke="#38bdf8" stroke-width="1.5"/>
+<polygon points="487.0,315.0 483.7,308.2 490.3,308.2" fill="#38bdf8"/>
+<rect x="421.0" y="284.0" width="132.0" height="20.0" rx="10" fill="#0b2239" stroke="#0284c7" stroke-width="1.2"/>
+<text x="487.0" y="298.0" font-size="11" fill="#38bdf8" text-anchor="middle" font-weight="600">出声前文本审核锚点</text>
+<rect x="366.0" y="316.0" width="242.0" height="42.0" rx="6" fill="#0b1120" stroke="#334155" stroke-width="1.2"/>
+<text x="487.0" y="334.0" font-size="13" fill="#f1f5f9" text-anchor="middle" font-weight="600">自有可控流式 TTS</text>
+<text x="487.0" y="350.5" font-size="11" fill="#7c8ba1" text-anchor="middle">克隆音色与工具直报 100% 统一</text>
+<line x1="487.0" y1="358.0" x2="487.0" y2="371.0" stroke="#7c8ba1" stroke-width="1.5"/>
+<polygon points="487.0,376.0 483.7,369.2 490.3,369.2" fill="#7c8ba1"/>
+<text x="487.0" y="387.0" font-size="11" fill="#7c8ba1" text-anchor="middle">24/48 kHz 下行播放 + 回执</text>
+<text x="352.0" y="414.0" font-size="11" fill="#7c8ba1" text-anchor="start">文本控制层</text>
+<text x="622.0" y="414.0" font-size="12" fill="#f1f5f9" text-anchor="end" font-weight="600">理解模型直接输出文本流</text>
+<text x="622.0" y="431.0" font-size="11" fill="#7c8ba1" text-anchor="end">文本先于语音产出，音色统一可控</text>
+<line x1="352.0" y1="442.0" x2="622.0" y2="442.0" stroke="#1e293b" stroke-width="1.5"/>
+<text x="352.0" y="458.0" font-size="11" fill="#7c8ba1" text-anchor="start">判停控制权</text>
+<text x="622.0" y="458.0" font-size="12" fill="#34d399" text-anchor="end" font-weight="600">本地运行时完全自控</text>
+<text x="622.0" y="475.0" font-size="11" fill="#7c8ba1" text-anchor="end">省去独立 ASR 定稿，保留副语言感知</text>
+<line x1="352.0" y1="486.0" x2="622.0" y2="486.0" stroke="#1e293b" stroke-width="1.5"/>
+<text x="352.0" y="502.0" font-size="11" fill="#7c8ba1" text-anchor="start">打断与截断</text>
+<text x="622.0" y="502.0" font-size="12" fill="#cbd5e1" text-anchor="end">同级联（自有 TTS 时间戳对齐）</text>
+<line x1="352.0" y1="518.0" x2="622.0" y2="518.0" stroke="#1e293b" stroke-width="1.5"/>
+<text x="352.0" y="534.0" font-size="11" fill="#7c8ba1" text-anchor="start">代表实现</text>
+<text x="622.0" y="534.0" font-size="12" fill="#38bdf8" text-anchor="end">Ultravox · Step-Audio2 · vak</text>
+<rect x="644.0" y="114.0" width="298.0" height="492.0" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="645.0" y="115.0" width="296.0" height="3.2" rx="2" fill="#9333ea"/>
+<rect x="658.0" y="128.0" width="34.0" height="20.0" rx="10" fill="#22143a" stroke="#9333ea" stroke-width="1.2"/>
+<text x="675.0" y="142.0" font-size="11" fill="#c084fc" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">03</text>
+<text x="700.0" y="143.0" font-size="15" fill="#f1f5f9" text-anchor="start" font-weight="600">端到端 S2S</text>
+<rect x="807.7" y="128.0" width="122.3" height="20.0" rx="10" fill="#22143a" stroke="#9333ea" stroke-width="1.2"/>
+<text x="868.9" y="142.0" font-size="11" fill="#c084fc" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">0.87s / 工具2.1s</text>
+<text x="658.0" y="163.0" font-size="11" fill="#7c8ba1" text-anchor="start" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">Audio Tokens In → Audio Out</text>
+<rect x="656.0" y="174.0" width="274.0" height="218.0" rx="6" fill="#070b16" stroke="#1e293b" stroke-width="1.2"/>
+<text x="752.0" y="192.0" font-size="11" fill="#7c8ba1" text-anchor="middle">16/24 kHz 连续音频流</text>
+<line x1="752.0" y1="197.0" x2="752.0" y2="214.0" stroke="#7c8ba1" stroke-width="1.5"/>
+<polygon points="752.0,219.0 748.7,212.2 755.3,212.2" fill="#7c8ba1"/>
+<rect x="668.0" y="220.0" width="168.0" height="128.0" rx="6" fill="#0b1120" stroke="#9333ea" stroke-width="1.2"/>
+<text x="752.0" y="244.0" font-size="13" fill="#f1f5f9" text-anchor="middle" font-weight="600">端到端 S2S 模型</text>
+<text x="752.0" y="263.0" font-size="11" fill="#7c8ba1" text-anchor="middle">原生音频进 · 原生音频出</text>
+<line x1="682.0" y1="276.0" x2="822.0" y2="276.0" stroke="#1e293b" stroke-width="1.5"/>
+<text x="752.0" y="296.0" font-size="11" fill="#c084fc" text-anchor="middle">副语言情感与超低延迟</text>
+<text x="752.0" y="316.0" font-size="11" fill="#38bdf8" text-anchor="middle">异步输出伴随转写流</text>
+<text x="752.0" y="335.0" font-size="11" fill="#34d399" text-anchor="middle">静默收口免二次生成</text>
+<line x1="841.0" y1="284.0" x2="855.0" y2="284.0" stroke="#c084fc" stroke-width="1.5" stroke-dasharray="5 4"/>
+<polygon points="860.0,284.0 853.2,287.3 853.2,280.7" fill="#c084fc"/>
+<polygon points="836.0,284.0 842.8,280.7 842.8,287.3" fill="#c084fc"/>
+<rect x="862.0" y="254.0" width="60.0" height="60.0" rx="6" fill="#22143a" stroke="#9333ea" stroke-width="1.2"/>
+<text x="892.0" y="281.0" font-size="13" fill="#f1f5f9" text-anchor="middle" font-weight="600">工具层</text>
+<text x="892.0" y="297.5" font-size="11" fill="#7c8ba1" text-anchor="middle">Gates</text>
+<line x1="752.0" y1="348.0" x2="752.0" y2="371.0" stroke="#7c8ba1" stroke-width="1.5"/>
+<polygon points="752.0,376.0 748.7,369.2 755.3,369.2" fill="#7c8ba1"/>
+<text x="752.0" y="387.0" font-size="11" fill="#7c8ba1" text-anchor="middle">模型原生合成音轨</text>
+<text x="658.0" y="414.0" font-size="11" fill="#7c8ba1" text-anchor="start">文本控制层</text>
+<text x="928.0" y="414.0" font-size="12" fill="#f1f5f9" text-anchor="end" font-weight="600">仅伴随输出转写（无前置门控）</text>
+<text x="928.0" y="431.0" font-size="11" fill="#7c8ba1" text-anchor="end">无出声前完整文本，护栏属事后截断</text>
+<line x1="658.0" y1="442.0" x2="928.0" y2="442.0" stroke="#1e293b" stroke-width="1.5"/>
+<text x="658.0" y="458.0" font-size="11" fill="#7c8ba1" text-anchor="start">判停控制权</text>
+<text x="928.0" y="458.0" font-size="12" fill="#fbbf24" text-anchor="end" font-weight="600">多由上游服务端托管</text>
+<text x="928.0" y="475.0" font-size="11" fill="#7c8ba1" text-anchor="end">Server VAD（部分支持手动 commit）</text>
+<line x1="658.0" y1="486.0" x2="928.0" y2="486.0" stroke="#1e293b" stroke-width="1.5"/>
+<text x="658.0" y="502.0" font-size="11" fill="#7c8ba1" text-anchor="start">打断与截断</text>
+<text x="928.0" y="502.0" font-size="12" fill="#cbd5e1" text-anchor="end">依赖上游 truncate(audio_end_ms)</text>
+<line x1="658.0" y1="518.0" x2="928.0" y2="518.0" stroke="#1e293b" stroke-width="1.5"/>
+<text x="658.0" y="534.0" font-size="11" fill="#7c8ba1" text-anchor="start">代表实现</text>
+<text x="928.0" y="534.0" font-size="12" fill="#38bdf8" text-anchor="end">OpenAI / Gemini / Qwen Realtime</text>
+<rect x="950.0" y="114.0" width="298.0" height="492.0" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="951.0" y="115.0" width="296.0" height="3.2" rx="2" fill="#059669"/>
+<rect x="964.0" y="128.0" width="34.0" height="20.0" rx="10" fill="#092620" stroke="#059669" stroke-width="1.2"/>
+<text x="981.0" y="142.0" font-size="11" fill="#34d399" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">04</text>
+<text x="1006.0" y="143.0" font-size="15" fill="#f1f5f9" text-anchor="start" font-weight="600">全双工架构</text>
+<rect x="1108.9" y="128.0" width="127.1" height="20.0" rx="10" fill="#092620" stroke="#059669" stroke-width="1.2"/>
+<text x="1172.4" y="142.0" font-size="11" fill="#34d399" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">80 ms Frame Step</text>
+<text x="964.0" y="163.0" font-size="11" fill="#7c8ba1" text-anchor="start" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">80 ms Frame-Synchronous I/O</text>
+<rect x="962.0" y="174.0" width="274.0" height="218.0" rx="6" fill="#070b16" stroke="#1e293b" stroke-width="1.2"/>
+<text x="1099.0" y="192.0" font-size="11" fill="#7c8ba1" text-anchor="middle">双向 80 ms 帧级同步音频流</text>
+<line x1="1067.0" y1="198.0" x2="1067.0" y2="217.0" stroke="#7c8ba1" stroke-width="1.5"/>
+<polygon points="1067.0,222.0 1063.7,215.2 1070.3,215.2" fill="#7c8ba1"/>
+<line x1="1131.0" y1="222.0" x2="1131.0" y2="203.0" stroke="#34d399" stroke-width="1.5"/>
+<polygon points="1131.0,198.0 1134.3,204.8 1127.7,204.8" fill="#34d399"/>
+<text x="1059.0" y="214.0" font-size="11" fill="#7c8ba1" text-anchor="end">持续听</text>
+<text x="1139.0" y="214.0" font-size="11" fill="#34d399" text-anchor="start">同步说</text>
+<rect x="974.0" y="224.0" width="250.0" height="64.0" rx="6" fill="#0b1120" stroke="#059669" stroke-width="1.2"/>
+<text x="1099.0" y="253.0" font-size="13" fill="#f1f5f9" text-anchor="middle" font-weight="600">原生全双工模型 (Moshi)</text>
+<text x="1099.0" y="269.5" font-size="11" fill="#7c8ba1" text-anchor="middle">双音频流 + 内心独白 · 无回合状态机</text>
+<rect x="974.0" y="300.0" width="250.0" height="82.0" rx="6" fill="#0b1120" stroke="#334155" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="986.0" y="320.0" font-size="12" fill="#f1f5f9" text-anchor="start" font-weight="600">组装式近全双工 (Unmute)</text>
+<text x="986.0" y="339.0" font-size="11" fill="#cbd5e1" text-anchor="start">底层为流式 STT → LLM → 流式 TTS</text>
+<text x="986.0" y="356.0" font-size="11" fill="#7c8ba1" text-anchor="start">利用 STT 停顿预测头持续监听插话</text>
+<text x="986.0" y="373.0" font-size="11" fill="#7c8ba1" text-anchor="start">支持即时打断，仍属轮次交替发言</text>
+<text x="964.0" y="414.0" font-size="11" fill="#7c8ba1" text-anchor="start">文本控制层</text>
+<text x="1234.0" y="414.0" font-size="12" fill="#f1f5f9" text-anchor="end" font-weight="600">原生独白仅早于音频 80 ms</text>
+<text x="1234.0" y="431.0" font-size="11" fill="#7c8ba1" text-anchor="end">组装式 (Unmute) 仍继承级联文本层</text>
+<line x1="964.0" y1="442.0" x2="1234.0" y2="442.0" stroke="#1e293b" stroke-width="1.5"/>
+<text x="964.0" y="458.0" font-size="11" fill="#7c8ba1" text-anchor="start">判停控制权</text>
+<text x="1234.0" y="458.0" font-size="12" fill="#c084fc" text-anchor="end" font-weight="600">模型内隐式逐帧采样</text>
+<text x="1234.0" y="475.0" font-size="11" fill="#7c8ba1" text-anchor="end">每 80 ms 自主采样发声或静默 token</text>
+<line x1="964.0" y1="486.0" x2="1234.0" y2="486.0" stroke="#1e293b" stroke-width="1.5"/>
+<text x="964.0" y="502.0" font-size="11" fill="#7c8ba1" text-anchor="start">打断与截断</text>
+<text x="1234.0" y="502.0" font-size="12" fill="#cbd5e1" text-anchor="end">无显式回合截断（连续内部 KV 态）</text>
+<line x1="964.0" y1="518.0" x2="1234.0" y2="518.0" stroke="#1e293b" stroke-width="1.5"/>
+<text x="964.0" y="534.0" font-size="11" fill="#7c8ba1" text-anchor="start">代表实现</text>
+<text x="1234.0" y="534.0" font-size="12" fill="#38bdf8" text-anchor="end">Moshi (Native) · Unmute</text>
+<rect x="32.0" y="620.0" width="1216.0" height="56.0" rx="8" fill="#0b1120" stroke="#334155" stroke-width="1.2"/>
+<text x="48.0" y="653.0" font-size="13" fill="#f1f5f9" text-anchor="start" font-weight="600">跨链路七大核心机制 →</text>
+<rect x="212.0" y="634.0" width="91.1" height="28.0" rx="14" fill="#0b2239" stroke="#0284c7" stroke-width="1.2"/>
+<text x="257.6" y="652.3" font-size="12" fill="#38bdf8" text-anchor="middle" font-weight="600">01 端点判停</text>
+<rect x="312.1" y="634.0" width="127.8" height="28.0" rx="14" fill="#291d09" stroke="#d97706" stroke-width="1.2"/>
+<text x="376.0" y="652.3" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="600">02 打断与实听截断</text>
+<rect x="449.0" y="634.0" width="115.6" height="28.0" rx="14" fill="#092620" stroke="#059669" stroke-width="1.2"/>
+<text x="506.8" y="652.3" font-size="12" fill="#34d399" text-anchor="middle" font-weight="600">03 首音重叠优化</text>
+<rect x="573.6" y="634.0" width="115.6" height="28.0" rx="14" fill="#22143a" stroke="#9333ea" stroke-width="1.2"/>
+<text x="631.4" y="652.3" font-size="12" fill="#c084fc" text-anchor="middle" font-weight="600">04 工具静默收口</text>
+<rect x="698.2" y="634.0" width="115.6" height="28.0" rx="14" fill="#151b3d" stroke="#6366f1" stroke-width="1.2"/>
+<text x="756.0" y="652.3" font-size="12" fill="#818cf8" text-anchor="middle" font-weight="600">05 权威会话重建</text>
+<rect x="822.8" y="634.0" width="113.7" height="28.0" rx="14" fill="#0b2239" stroke="#0284c7" stroke-width="1.2"/>
+<text x="879.6" y="652.3" font-size="12" fill="#38bdf8" text-anchor="middle" font-weight="600">06 端侧 AEC/NS</text>
+<rect x="945.4" y="634.0" width="138.2" height="28.0" rx="14" fill="#092620" stroke="#059669" stroke-width="1.2"/>
+<text x="1014.5" y="652.3" font-size="12" fill="#34d399" text-anchor="middle" font-weight="600">07 分段 Trace 评测</text>
+</svg>
