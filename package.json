@@ -11,7 +11,10 @@
     "test": "node --test .vitepress/theme/*.test.mjs && python3 scripts/validate_handbook.py"
   },
   "devDependencies": {
-    "vitepress": "^1.6.3",
-    "vue": "^3.5.13"
+    "vitepress": "1.6.3",
+    "vue": "3.5.13"
+  },
+  "overrides": {
+    "vue": "3.5.13"
   }
 }

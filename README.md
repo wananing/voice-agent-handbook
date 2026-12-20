@@ -33,8 +33,8 @@
 三个问题的答案都落在时间上。文本 agent 可以先想清楚再回答，语音 agent 在用户停止说话后一秒多就必须出声，否则用户会认为设备失灵。这个约束决定了架构的大部分形状，ASR 和 TTS 只是其中的组件。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/latency-timeline-dark.svg">
-  <img alt="一轮对话的时间都花在哪：级联、半级联、S2S 三种链路从用户停止说话到听到第一个有内容的字的时间分解" src="assets/latency-timeline-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/latency-timeline-dark.svg">
+  <img alt="一轮对话的时间都花在哪：级联、半级联、S2S 三种链路从用户停止说话到听到第一个有内容的字的时间分解" src="./assets/latency-timeline-light.svg" width="100%">
 </picture>
 
 图中实线框为实测，虚线框为推算或目标值。数字的口径见后文。
@@ -50,8 +50,8 @@
 要选型，从 [decision-guide](05-comparison/decision-guide.md) 进入。先回答八个问题，然后是一棵决策树和六个场景的配方，每个配方附已知的坑。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/handbook-map-dark.svg">
-  <img alt="手册的五层结构，机制页和项目页互相链接，三个读者入口" src="assets/handbook-map-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/handbook-map-dark.svg">
+  <img alt="手册的五层结构，机制页和项目页互相链接，三个读者入口" src="./assets/handbook-map-light.svg" width="100%">
 </picture>
 
 机制页和项目页互相链接。机制页列各项目的做法，项目页逐条回答机制，两边对照着读。
@@ -59,6 +59,13 @@
 ## 配套实现：voice-agent-kit
 
 本手册侧重设计原理，不包含可运行的代码。需要实际运行这些机制、测量首音时，可以使用配套项目 [voice-agent-kit](https://github.com/wananing/voice-agent-kit)。它是依据本手册的结论实现的 Python 运行时，已实现回合协议、打断处理、输出仲裁、工具调用收口、会话重建与 trace，并支持在四种链路形态之间切换。
+
+<a href="https://wananing.github.io/voice-agent-kit/?demo=1">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/live-demo-dark.svg">
+    <img alt="voice-agent-kit 实时回合演示：T0 分段延迟瀑布流、中途打断代际冲刷（gen #2 -> #3，0 旧帧泄漏）与按实际播放时长截断上下文" src="./assets/live-demo-light.svg" width="100%">
+  </picture>
+</a>
 
 - **无需 API key 即可运行。** 默认配置可在本地完整运行。
 - **接入真实厂商后可以测量。** `vak bench` 在实际网络环境下测量各厂商的环节耗时；`vak trace summarize` 统计首音及其分段耗时。
@@ -73,8 +80,8 @@
 02 是[架构策略](02-architectures/)，回答该选哪条路，起因里的三篇长文也放在这一层的 essays 目录下。前四页是四种链路形态，[级联](02-architectures/cascade.md)、[半级联](02-architectures/half-cascade.md)、[端到端 S2S](02-architectures/s2s.md)、[全双工](02-architectures/full-duplex.md)。后三页讲与链路无关的结构决策。[回合模型](02-architectures/turn-model.md)讲 turn_id 为什么要贯穿每一帧、回合为什么必须有终态。[话筒归属](02-architectures/floor-control.md)讲谁持有话筒、代际编号、打断时怎么冲刷。[状态与上下文](02-architectures/state-and-context.md)讲为什么后端是唯一真相、上游会话只能是镜像。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/four-pipelines-dark.svg">
-  <img alt="四种链路形态：级联、半级联、端到端 S2S、全双工，看文本出现的位置和判停由谁做" src="assets/four-pipelines-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/four-pipelines-dark.svg">
+  <img alt="四种链路形态：级联、半级联、端到端 S2S、全双工，看文本出现的位置和判停由谁做" src="./assets/four-pipelines-light.svg" width="100%">
 </picture>
 
 03 是七个[机制](03-mechanisms/)：[判停](03-mechanisms/turn-detection.md)、[打断与截断](03-mechanisms/interruption.md)、[首音](03-mechanisms/first-audio.md)、[工具回合](03-mechanisms/tool-calls.md)、[会话恢复与上下文同步](03-mechanisms/session-recovery.md)、[音频前处理](03-mechanisms/audio-preprocessing.md)、[评测](03-mechanisms/evaluation.md)。选这七个的依据是，读完 28 个仓库，每个框架都绕不开它们，而且各家做法确实不同。每页按同一个顺序写：问题是什么，解法分几类，各自的代价，各项目怎么做，最后是我的判断。判断一节给出明确的推荐，哪种场景用哪种方案。
@@ -82,8 +89,8 @@
 04 是 [28 个项目](04-projects/)，分八组。编排框架六个，开源全双工两个，端到端模型三个，ASR 四个，TTS 六个，判停和 VAD 两个，音频前处理和传输三个，端侧两个。每页顶部标注分析所基于的 commit，代码路径写到文件和函数。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/project-landscape-dark.svg">
-  <img alt="手册覆盖的 28 个开源项目，按它们在语音链路里的位置摆放" src="assets/project-landscape-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/project-landscape-dark.svg">
+  <img alt="手册覆盖的 28 个开源项目，按它们在语音链路里的位置摆放" src="./assets/project-landscape-light.svg" width="100%">
 </picture>
 
 05 是[对比和选型](05-comparison/)。[框架矩阵](05-comparison/framework-matrix.md)和[模型矩阵](05-comparison/model-matrix.md)把项目页里的结论拉平成表，表下面注明哪些差异是本质的，哪些只是实现进度。[决策页](05-comparison/decision-guide.md)把前面三层的判断串成决策路径。这一层只汇总，没有新结论。

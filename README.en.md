@@ -38,8 +38,8 @@ In 2026 I shipped a push-to-talk voice agent on a children's hardware device. Th
 All three answers reduce to one constraint: **a text agent can think before speaking; a voice agent must produce audible feedback within ~1 second of user silence or the user assumes the device is broken.**
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/latency-timeline-dark.svg">
-  <img alt="Where time goes in a single turn across cascade, half-cascade, and S2S pipelines" src="assets/latency-timeline-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/latency-timeline-dark.svg">
+  <img alt="Where time goes in a single turn across cascade, half-cascade, and S2S pipelines" src="./assets/latency-timeline-light.svg" width="100%">
 </picture>
 
 Solid boxes denote measured values; dashed boxes denote calculated targets.
@@ -49,8 +49,8 @@ Solid boxes denote measured values; dashed boxes denote calculated targets.
 ## Five-Layer Structure
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/handbook-map-dark.svg">
-  <img alt="Five-layer structure of the handbook with cross-linked mechanism and project pages" src="assets/handbook-map-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/handbook-map-dark.svg">
+  <img alt="Five-layer structure of the handbook with cross-linked mechanism and project pages" src="./assets/handbook-map-light.svg" width="100%">
 </picture>
 
 - **[01-foundations](01-foundations/)**: Shared engineering vocabulary — sample rates & framing, streaming ASR first-word vs. finalization latency, the three meanings of "streaming TTS", VAD vs. semantic endpointing, WebSocket vs. WebRTC, and turn latency budgets.
@@ -60,8 +60,8 @@ Solid boxes denote measured values; dashed boxes denote calculated targets.
 - **[05-comparison](05-comparison/)**: Flattened [framework-matrix](05-comparison/framework-matrix.md), [model-matrix](05-comparison/model-matrix.md) (including verified commercial weight licenses), and the [decision-guide](05-comparison/decision-guide.md).
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/four-pipelines-dark.svg">
-  <img alt="Four voice agent pipeline architectures: cascade, half-cascade, S2S, and full-duplex" src="assets/four-pipelines-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/four-pipelines-dark.svg">
+  <img alt="Four voice agent pipeline architectures: cascade, half-cascade, S2S, and full-duplex" src="./assets/four-pipelines-light.svg" width="100%">
 </picture>
 
 ---
@@ -81,8 +81,8 @@ Solid boxes denote measured values; dashed boxes denote calculated targets.
 11. **`xiaozhi-esp32` has no `turn_id` on the wire and does not truncate interrupted history.** Downlink audio is gated solely by client `Speaking` state (`application.cc:OnIncomingAudio`), and on barge-in `xiaozhi-esp32-server` commits the full unplayed LLM text to history (`core/connection.py`), causing model memory to diverge from what the user actually heard. ([interruption](03-mechanisms/interruption.md), commits `8ce50d2` & `87c6df77`)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/project-landscape-dark.svg">
-  <img alt="28 open-source voice projects mapped across the voice pipeline" src="assets/project-landscape-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/project-landscape-dark.svg">
+  <img alt="28 open-source voice projects mapped across the voice pipeline" src="./assets/project-landscape-light.svg" width="100%">
 </picture>
 
 ---
@@ -90,6 +90,13 @@ Solid boxes denote measured values; dashed boxes denote calculated targets.
 ## Companion Runtime: `voice-agent-kit`
 
 [voice-agent-kit](https://github.com/wananing/voice-agent-kit) turns the handbook's specifications into a runnable Python runtime (`vak`):
+
+<a href="https://wananing.github.io/voice-agent-kit/?demo=1">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/live-demo-dark.svg">
+    <img alt="voice-agent-kit live turn replay: T0 per-stage latency waterfall, generation-fenced barge-in (#2 -> #3, 0 leaks), and playback-receipt history truncation" src="./assets/live-demo-light.svg" width="100%">
+  </picture>
+</a>
 
 - **Zero API keys needed to explore**: Run `uv run vak run examples/playground/agent.yaml` and open `http://localhost:8765/` to inspect live millisecond stage waterfalls (`VAD → LLM → Split → TTS → Tool`), generation-fenced barge-in flushing, and `text_generated` vs. `text_presented` context truncation.
 - **Standalone latency benchmarking (`vak bench`)**: Measure real-network STT, LLM (first speakable segment with tool definitions), and streaming TTS P50/P90 across OpenAI, DashScope, Volcengine, Deepgram, FunASR, and CosyVoice.
