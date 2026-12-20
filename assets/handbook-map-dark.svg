@@ -1,130 +1,142 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 604" width="100%" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
-<defs><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker></defs>
-<rect x="0" y="0" width="1200" height="604" fill="#0d1117"/>
-<text x="32.0" y="52.0" font-size="20" fill="#e6edf3" text-anchor="start" font-weight="600">手册五层结构与双向交叉索引</text>
-<text x="32.0" y="78.0" font-size="14" fill="#8b949e" text-anchor="start">核心机制层（03）与开源项目层（04）构成双向对照矩阵，其余三层提供术语基准、架构约束与选型决策</text>
-<rect x="208.0" y="108.0" width="960.0" height="58.0" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
-<text x="224.0" y="133.0" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="600">01 基础概念</text>
-<text x="224.0" y="152.0" font-size="12" fill="#8b949e" text-anchor="start">术语与度量基准</text>
-<rect x="376.0" y="122.0" width="73.1" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="412.6" y="142.0" font-size="14" fill="#e6edf3" text-anchor="middle">音频基础</text>
-<rect x="456.1" y="122.0" width="75.9" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="494.1" y="142.0" font-size="14" fill="#e6edf3" text-anchor="middle">流式 ASR</text>
-<rect x="539.0" y="122.0" width="75.9" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="577.0" y="142.0" font-size="14" fill="#e6edf3" text-anchor="middle">流式 TTS</text>
-<rect x="622.0" y="122.0" width="48.0" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="646.0" y="142.0" font-size="14" fill="#e6edf3" text-anchor="middle">VAD</text>
-<rect x="677.0" y="122.0" width="73.1" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="713.5" y="142.0" font-size="14" fill="#e6edf3" text-anchor="middle">传输协议</text>
-<rect x="757.1" y="122.0" width="73.1" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="793.6" y="142.0" font-size="14" fill="#e6edf3" text-anchor="middle">延迟预算</text>
-<rect x="837.2" y="122.0" width="87.4" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="880.9" y="142.0" font-size="14" fill="#e6edf3" text-anchor="middle">预算计算器</text>
-<rect x="208.0" y="186.0" width="960.0" height="58.0" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
-<text x="224.0" y="211.0" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="600">02 架构模式</text>
-<text x="224.0" y="230.0" font-size="12" fill="#8b949e" text-anchor="start">链路拓扑与不变量</text>
-<rect x="376.0" y="200.0" width="48.0" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="400.0" y="220.0" font-size="14" fill="#e6edf3" text-anchor="middle">级联</text>
-<rect x="431.0" y="200.0" width="58.8" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="460.4" y="220.0" font-size="14" fill="#e6edf3" text-anchor="middle">半级联</text>
-<rect x="496.8" y="200.0" width="90.2" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="541.9" y="220.0" font-size="14" fill="#e6edf3" text-anchor="middle">端到端 S2S</text>
-<rect x="594.0" y="200.0" width="58.8" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="623.5" y="220.0" font-size="14" fill="#e6edf3" text-anchor="middle">全双工</text>
-<rect x="659.9" y="200.0" width="73.1" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="696.4" y="220.0" font-size="14" fill="#e6edf3" text-anchor="middle">回合模型</text>
-<rect x="740.0" y="200.0" width="73.1" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="776.6" y="220.0" font-size="14" fill="#e6edf3" text-anchor="middle">输出仲裁</text>
-<rect x="820.1" y="200.0" width="101.7" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="871.0" y="220.0" font-size="14" fill="#e6edf3" text-anchor="middle">状态与上下文</text>
-<rect x="208.0" y="266.0" width="960.0" height="60.0" rx="6" fill="#122d4d" stroke="#58a6ff" stroke-width="1.5"/>
-<text x="224.0" y="291.0" font-size="14" fill="#58a6ff" text-anchor="start" font-weight="600">03 核心机制</text>
-<text x="224.0" y="311.0" font-size="12" fill="#8b949e" text-anchor="start">按技术问题主索引</text>
-<rect x="376.0" y="281.0" width="48.0" height="30.0" rx="6" fill="#0d1117" stroke="#58a6ff" stroke-width="1.5"/>
-<text x="400.0" y="301.0" font-size="14" fill="#e6edf3" text-anchor="middle">判停</text>
-<rect x="431.0" y="281.0" width="87.4" height="30.0" rx="6" fill="#0d1117" stroke="#58a6ff" stroke-width="1.5"/>
-<text x="474.7" y="301.0" font-size="14" fill="#e6edf3" text-anchor="middle">打断与截断</text>
-<rect x="525.4" y="281.0" width="73.1" height="30.0" rx="6" fill="#0d1117" stroke="#58a6ff" stroke-width="1.5"/>
-<text x="562.0" y="301.0" font-size="14" fill="#e6edf3" text-anchor="middle">首音优化</text>
-<rect x="605.5" y="281.0" width="73.1" height="30.0" rx="6" fill="#0d1117" stroke="#58a6ff" stroke-width="1.5"/>
-<text x="642.1" y="301.0" font-size="14" fill="#e6edf3" text-anchor="middle">工具回合</text>
-<rect x="685.6" y="281.0" width="73.1" height="30.0" rx="6" fill="#0d1117" stroke="#58a6ff" stroke-width="1.5"/>
-<text x="722.2" y="301.0" font-size="14" fill="#e6edf3" text-anchor="middle">会话恢复</text>
-<rect x="765.8" y="281.0" width="87.4" height="30.0" rx="6" fill="#0d1117" stroke="#58a6ff" stroke-width="1.5"/>
-<text x="809.5" y="301.0" font-size="14" fill="#e6edf3" text-anchor="middle">音频前处理</text>
-<rect x="860.2" y="281.0" width="73.1" height="30.0" rx="6" fill="#0d1117" stroke="#58a6ff" stroke-width="1.5"/>
-<text x="896.7" y="301.0" font-size="14" fill="#e6edf3" text-anchor="middle">评测方法</text>
-<rect x="208.0" y="434.0" width="960.0" height="60.0" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
-<text x="224.0" y="459.0" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="600">04 开源项目 (28)</text>
-<text x="224.0" y="479.0" font-size="12" fill="#8b949e" text-anchor="start">精确至文件与函数</text>
-<rect x="376.0" y="449.0" width="74.5" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="413.3" y="469.0" font-size="14" fill="#e6edf3" text-anchor="middle">框架 ×6</text>
-<rect x="457.5" y="449.0" width="88.8" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="501.9" y="469.0" font-size="14" fill="#e6edf3" text-anchor="middle">全双工 ×2</text>
-<rect x="553.3" y="449.0" width="88.8" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="597.7" y="469.0" font-size="14" fill="#e6edf3" text-anchor="middle">端到端 ×3</text>
-<rect x="649.1" y="449.0" width="69.5" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="683.9" y="469.0" font-size="14" fill="#e6edf3" text-anchor="middle">ASR ×4</text>
-<rect x="725.6" y="449.0" width="69.5" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="760.3" y="469.0" font-size="14" fill="#e6edf3" text-anchor="middle">TTS ×6</text>
-<rect x="802.1" y="449.0" width="105.9" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="855.0" y="469.0" font-size="14" fill="#e6edf3" text-anchor="middle">判停/VAD ×2</text>
-<rect x="915.0" y="449.0" width="103.1" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="966.5" y="469.0" font-size="14" fill="#e6edf3" text-anchor="middle">音频处理 ×3</text>
-<rect x="1025.0" y="449.0" width="88.8" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="1069.4" y="469.0" font-size="14" fill="#e6edf3" text-anchor="middle">硬件端 ×2</text>
-<rect x="208.0" y="514.0" width="960.0" height="58.0" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
-<text x="224.0" y="539.0" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="600">05 对比与选型</text>
-<text x="224.0" y="558.0" font-size="12" fill="#8b949e" text-anchor="start">差异矩阵与决策树</text>
-<rect x="376.0" y="528.0" width="101.7" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="426.8" y="548.0" font-size="14" fill="#e6edf3" text-anchor="middle">编排框架矩阵</text>
-<rect x="484.7" y="528.0" width="144.5" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="556.9" y="548.0" font-size="14" fill="#e6edf3" text-anchor="middle">模型与商业许可矩阵</text>
-<rect x="636.2" y="528.0" width="130.2" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-<text x="701.3" y="548.0" font-size="14" fill="#e6edf3" text-anchor="middle">架构选型决策指南</text>
-<line x1="400.0" y1="326.0" x2="413.3" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
-<line x1="400.0" y1="326.0" x2="855.0" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
-<line x1="474.7" y1="326.0" x2="413.3" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
-<line x1="474.7" y1="326.0" x2="597.7" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
-<line x1="474.7" y1="326.0" x2="1069.4" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
-<line x1="562.0" y1="326.0" x2="683.9" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
-<line x1="562.0" y1="326.0" x2="760.3" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
-<line x1="642.1" y1="326.0" x2="413.3" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
-<line x1="642.1" y1="326.0" x2="597.7" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
-<line x1="722.2" y1="326.0" x2="413.3" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
-<line x1="722.2" y1="326.0" x2="501.9" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
-<line x1="809.5" y1="326.0" x2="966.5" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
-<line x1="809.5" y1="326.0" x2="1069.4" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
-<line x1="896.7" y1="326.0" x2="413.3" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
-<line x1="896.7" y1="326.0" x2="683.9" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
-<circle cx="400.0" cy="326.0" r="2.8" fill="#58a6ff"/>
-<circle cx="474.7" cy="326.0" r="2.8" fill="#58a6ff"/>
-<circle cx="562.0" cy="326.0" r="2.8" fill="#58a6ff"/>
-<circle cx="642.1" cy="326.0" r="2.8" fill="#58a6ff"/>
-<circle cx="722.2" cy="326.0" r="2.8" fill="#58a6ff"/>
-<circle cx="809.5" cy="326.0" r="2.8" fill="#58a6ff"/>
-<circle cx="896.7" cy="326.0" r="2.8" fill="#58a6ff"/>
-<circle cx="413.3" cy="434.0" r="2.8" fill="#58a6ff"/>
-<circle cx="501.9" cy="434.0" r="2.8" fill="#58a6ff"/>
-<circle cx="597.7" cy="434.0" r="2.8" fill="#58a6ff"/>
-<circle cx="683.9" cy="434.0" r="2.8" fill="#58a6ff"/>
-<circle cx="760.3" cy="434.0" r="2.8" fill="#58a6ff"/>
-<circle cx="855.0" cy="434.0" r="2.8" fill="#58a6ff"/>
-<circle cx="966.5" cy="434.0" r="2.8" fill="#58a6ff"/>
-<circle cx="1069.4" cy="434.0" r="2.8" fill="#58a6ff"/>
-<text x="214.0" y="373.0" font-size="12" fill="#58a6ff" text-anchor="start">正向：机制页附 28 项目对照表</text>
-<text x="214.0" y="395.0" font-size="12" fill="#58a6ff" text-anchor="start">反向：项目页核查 7 项核心机制</text>
-<text x="32.0" y="254.0" font-size="12" fill="#8b949e" text-anchor="start" font-weight="600">检索切入路径</text>
-<rect x="32.0" y="271.0" width="144.0" height="50.0" rx="6" fill="#12361f" stroke="#3fb950" stroke-width="1.5"/>
-<text x="44.0" y="292.0" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="600">排查具体机制</text>
-<text x="44.0" y="310.0" font-size="12" fill="#3fb950" text-anchor="start">→ 03 核心机制</text>
-<line x1="176.0" y1="296.0" x2="204.0" y2="296.0" stroke="#3fb950" stroke-width="1.5" marker-end="url(#a-green)"/>
-<rect x="32.0" y="439.0" width="144.0" height="50.0" rx="6" fill="#12361f" stroke="#3fb950" stroke-width="1.5"/>
-<text x="44.0" y="460.0" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="600">调研特定仓库</text>
-<text x="44.0" y="478.0" font-size="12" fill="#3fb950" text-anchor="start">→ 04 开源项目</text>
-<line x1="176.0" y1="464.0" x2="204.0" y2="464.0" stroke="#3fb950" stroke-width="1.5" marker-end="url(#a-green)"/>
-<rect x="32.0" y="519.0" width="144.0" height="50.0" rx="6" fill="#12361f" stroke="#3fb950" stroke-width="1.5"/>
-<text x="44.0" y="540.0" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="600">新项目架构选型</text>
-<text x="44.0" y="558.0" font-size="12" fill="#3fb950" text-anchor="start">→ 05 选型指南</text>
-<line x1="176.0" y1="544.0" x2="204.0" y2="544.0" stroke="#3fb950" stroke-width="1.5" marker-end="url(#a-green)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 616" width="100%" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
+<rect x="0" y="0" width="1280" height="616" rx="10" fill="#060913"/>
+<rect x="1" y="1" width="1278" height="614" rx="10" fill="none" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="32.0" y="22.0" width="219.0" height="22.0" rx="11" fill="#0b2239" stroke="#0284c7" stroke-width="1.2"/>
+<text x="141.5" y="37.0" font-size="11" fill="#38bdf8" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">REPOSITORY NAVIGATION MATRIX</text>
+<text x="32.0" y="70.0" font-size="21" fill="#f1f5f9" text-anchor="start" font-weight="600">手册五层结构与机制-项目双向交叉索引</text>
+<text x="32.0" y="94.0" font-size="13" fill="#7c8ba1" text-anchor="start">核心机制层（03）与 28 个开源项目层（04）构成双向源码对照矩阵；左侧为三类典型工程读者的检索切入路径</text>
+<rect x="214.0" y="118.0" width="1034.0" height="58.0" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+<text x="232.0" y="143.0" font-size="14" fill="#f1f5f9" text-anchor="start" font-weight="600">01 基础概念</text>
+<text x="232.0" y="162.0" font-size="12" fill="#7c8ba1" text-anchor="start">术语口径与计算器</text>
+<rect x="396.0" y="133.0" width="71.0" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="431.5" y="151.5" font-size="13" fill="#cbd5e1" text-anchor="middle">音频基础</text>
+<rect x="475.0" y="133.0" width="73.6" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="511.9" y="151.5" font-size="13" fill="#cbd5e1" text-anchor="middle">流式 ASR</text>
+<rect x="556.7" y="133.0" width="73.6" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="593.5" y="151.5" font-size="13" fill="#cbd5e1" text-anchor="middle">流式 TTS</text>
+<rect x="638.3" y="133.0" width="52.0" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="664.3" y="151.5" font-size="13" fill="#cbd5e1" text-anchor="middle">VAD</text>
+<rect x="698.3" y="133.0" width="71.0" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="733.8" y="151.5" font-size="13" fill="#cbd5e1" text-anchor="middle">传输协议</text>
+<rect x="777.4" y="133.0" width="71.0" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="812.9" y="151.5" font-size="13" fill="#cbd5e1" text-anchor="middle">延迟预算</text>
+<rect x="856.4" y="133.0" width="84.3" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="898.5" y="151.5" font-size="13" fill="#cbd5e1" text-anchor="middle">首音计算器</text>
+<rect x="214.0" y="194.0" width="1034.0" height="58.0" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+<text x="232.0" y="219.0" font-size="14" fill="#f1f5f9" text-anchor="start" font-weight="600">02 架构模式与专题</text>
+<text x="232.0" y="238.0" font-size="12" fill="#7c8ba1" text-anchor="start">四类拓扑与四篇深度专题</text>
+<rect x="396.0" y="209.0" width="52.0" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="422.0" y="227.5" font-size="13" fill="#cbd5e1" text-anchor="middle">级联</text>
+<rect x="456.0" y="209.0" width="57.8" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="484.9" y="227.5" font-size="13" fill="#cbd5e1" text-anchor="middle">半级联</text>
+<rect x="521.8" y="209.0" width="86.9" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="565.2" y="227.5" font-size="13" fill="#cbd5e1" text-anchor="middle">端到端 S2S</text>
+<rect x="616.7" y="209.0" width="57.8" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="645.6" y="227.5" font-size="13" fill="#cbd5e1" text-anchor="middle">全双工</text>
+<rect x="682.5" y="209.0" width="71.0" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="718.0" y="227.5" font-size="13" fill="#cbd5e1" text-anchor="middle">回合模型</text>
+<rect x="761.5" y="209.0" width="71.0" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="797.0" y="227.5" font-size="13" fill="#cbd5e1" text-anchor="middle">输出仲裁</text>
+<rect x="840.5" y="209.0" width="71.0" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="876.1" y="227.5" font-size="13" fill="#cbd5e1" text-anchor="middle">状态管理</text>
+<rect x="919.6" y="209.0" width="102.8" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="971.0" y="227.5" font-size="13" fill="#cbd5e1" text-anchor="middle">Skydive 专题</text>
+<rect x="214.0" y="272.0" width="1034.0" height="62.0" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="215.0" y="273.0" width="1032.0" height="3.2" rx="2" fill="#0284c7"/>
+<text x="232.0" y="298.0" font-size="14" fill="#38bdf8" text-anchor="start" font-weight="600">03 七项核心机制</text>
+<text x="232.0" y="318.0" font-size="12" fill="#7c8ba1" text-anchor="start">按工程问题主索引</text>
+<rect x="396.0" y="289.0" width="71.0" height="28.0" rx="14" fill="#0b2239" stroke="#0284c7" stroke-width="1.2"/>
+<text x="431.5" y="307.7" font-size="13" fill="#38bdf8" text-anchor="middle" font-weight="600">端点判停</text>
+<rect x="475.0" y="289.0" width="84.3" height="28.0" rx="14" fill="#0b2239" stroke="#0284c7" stroke-width="1.2"/>
+<text x="517.2" y="307.7" font-size="13" fill="#38bdf8" text-anchor="middle" font-weight="600">打断与截断</text>
+<rect x="567.3" y="289.0" width="71.0" height="28.0" rx="14" fill="#0b2239" stroke="#0284c7" stroke-width="1.2"/>
+<text x="602.9" y="307.7" font-size="13" fill="#38bdf8" text-anchor="middle" font-weight="600">首音优化</text>
+<rect x="646.4" y="289.0" width="71.0" height="28.0" rx="14" fill="#0b2239" stroke="#0284c7" stroke-width="1.2"/>
+<text x="681.9" y="307.7" font-size="13" fill="#38bdf8" text-anchor="middle" font-weight="600">工具回合</text>
+<rect x="725.4" y="289.0" width="71.0" height="28.0" rx="14" fill="#0b2239" stroke="#0284c7" stroke-width="1.2"/>
+<text x="760.9" y="307.7" font-size="13" fill="#38bdf8" text-anchor="middle" font-weight="600">会话恢复</text>
+<rect x="804.5" y="289.0" width="84.3" height="28.0" rx="14" fill="#0b2239" stroke="#0284c7" stroke-width="1.2"/>
+<text x="846.6" y="307.7" font-size="13" fill="#38bdf8" text-anchor="middle" font-weight="600">音频前处理</text>
+<rect x="896.8" y="289.0" width="71.0" height="28.0" rx="14" fill="#0b2239" stroke="#0284c7" stroke-width="1.2"/>
+<text x="932.3" y="307.7" font-size="13" fill="#38bdf8" text-anchor="middle" font-weight="600">系统评测</text>
+<rect x="214.0" y="442.0" width="1034.0" height="62.0" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="215.0" y="443.0" width="1032.0" height="3.2" rx="2" fill="#6366f1"/>
+<text x="232.0" y="468.0" font-size="14" fill="#818cf8" text-anchor="start" font-weight="600">04 开源项目 (28)</text>
+<text x="232.0" y="488.0" font-size="12" fill="#7c8ba1" text-anchor="start">锁定 commit 源码级拆解</text>
+<rect x="396.0" y="459.0" width="98.9" height="28.0" rx="14" fill="#151b3d" stroke="#6366f1" stroke-width="1.2"/>
+<text x="445.4" y="477.7" font-size="13" fill="#818cf8" text-anchor="middle" font-weight="600">编排框架 ×6</text>
+<rect x="502.9" y="459.0" width="85.6" height="28.0" rx="14" fill="#151b3d" stroke="#6366f1" stroke-width="1.2"/>
+<text x="545.7" y="477.7" font-size="13" fill="#818cf8" text-anchor="middle" font-weight="600">全双工 ×2</text>
+<rect x="596.5" y="459.0" width="85.6" height="28.0" rx="14" fill="#151b3d" stroke="#6366f1" stroke-width="1.2"/>
+<text x="639.3" y="477.7" font-size="13" fill="#818cf8" text-anchor="middle" font-weight="600">端到端 ×3</text>
+<rect x="690.1" y="459.0" width="67.7" height="28.0" rx="14" fill="#151b3d" stroke="#6366f1" stroke-width="1.2"/>
+<text x="723.9" y="477.7" font-size="13" fill="#818cf8" text-anchor="middle" font-weight="600">ASR ×4</text>
+<rect x="765.7" y="459.0" width="67.7" height="28.0" rx="14" fill="#151b3d" stroke="#6366f1" stroke-width="1.2"/>
+<text x="799.6" y="477.7" font-size="13" fill="#818cf8" text-anchor="middle" font-weight="600">TTS ×6</text>
+<rect x="841.4" y="459.0" width="101.5" height="28.0" rx="14" fill="#151b3d" stroke="#6366f1" stroke-width="1.2"/>
+<text x="892.1" y="477.7" font-size="13" fill="#818cf8" text-anchor="middle" font-weight="600">判停/VAD ×2</text>
+<rect x="950.8" y="459.0" width="98.9" height="28.0" rx="14" fill="#151b3d" stroke="#6366f1" stroke-width="1.2"/>
+<text x="1000.3" y="477.7" font-size="13" fill="#818cf8" text-anchor="middle" font-weight="600">音频处理 ×3</text>
+<rect x="1057.7" y="459.0" width="85.6" height="28.0" rx="14" fill="#151b3d" stroke="#6366f1" stroke-width="1.2"/>
+<text x="1100.5" y="477.7" font-size="13" fill="#818cf8" text-anchor="middle" font-weight="600">硬件端 ×2</text>
+<rect x="214.0" y="522.0" width="1034.0" height="58.0" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+<text x="232.0" y="547.0" font-size="14" fill="#f1f5f9" text-anchor="start" font-weight="600">05 横向对比与选型</text>
+<text x="232.0" y="566.0" font-size="12" fill="#7c8ba1" text-anchor="start">差异矩阵与决策树</text>
+<rect x="396.0" y="537.0" width="124.1" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="458.0" y="555.5" font-size="13" fill="#cbd5e1" text-anchor="middle">编排框架对比矩阵</text>
+<rect x="528.1" y="537.0" width="163.9" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="610.0" y="555.5" font-size="13" fill="#cbd5e1" text-anchor="middle">开源模型与商用许可矩阵</text>
+<rect x="699.9" y="537.0" width="150.6" height="28.0" rx="14" fill="#111a2e" stroke="#334155" stroke-width="1.2"/>
+<text x="775.2" y="555.5" font-size="13" fill="#cbd5e1" text-anchor="middle">八问架构选型决策指南</text>
+<line x1="431.5" y1="334.0" x2="445.4" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="431.5" y1="334.0" x2="892.1" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="517.2" y1="334.0" x2="445.4" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="517.2" y1="334.0" x2="639.3" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="517.2" y1="334.0" x2="1100.5" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="602.9" y1="334.0" x2="723.9" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="602.9" y1="334.0" x2="799.6" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="681.9" y1="334.0" x2="445.4" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="681.9" y1="334.0" x2="639.3" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="760.9" y1="334.0" x2="445.4" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="760.9" y1="334.0" x2="545.7" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="846.6" y1="334.0" x2="1000.3" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="846.6" y1="334.0" x2="1100.5" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="932.3" y1="334.0" x2="445.4" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<line x1="932.3" y1="334.0" x2="723.9" y2="442.0" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.55"/>
+<circle cx="431.5" cy="334.0" r="3.0" fill="#38bdf8"/>
+<circle cx="517.2" cy="334.0" r="3.0" fill="#38bdf8"/>
+<circle cx="602.9" cy="334.0" r="3.0" fill="#38bdf8"/>
+<circle cx="681.9" cy="334.0" r="3.0" fill="#38bdf8"/>
+<circle cx="760.9" cy="334.0" r="3.0" fill="#38bdf8"/>
+<circle cx="846.6" cy="334.0" r="3.0" fill="#38bdf8"/>
+<circle cx="932.3" cy="334.0" r="3.0" fill="#38bdf8"/>
+<circle cx="445.4" cy="442.0" r="3.0" fill="#818cf8"/>
+<circle cx="545.7" cy="442.0" r="3.0" fill="#818cf8"/>
+<circle cx="639.3" cy="442.0" r="3.0" fill="#818cf8"/>
+<circle cx="723.9" cy="442.0" r="3.0" fill="#818cf8"/>
+<circle cx="799.6" cy="442.0" r="3.0" fill="#818cf8"/>
+<circle cx="892.1" cy="442.0" r="3.0" fill="#818cf8"/>
+<circle cx="1000.3" cy="442.0" r="3.0" fill="#818cf8"/>
+<circle cx="1100.5" cy="442.0" r="3.0" fill="#818cf8"/>
+<text x="232.0" y="378.0" font-size="12" fill="#38bdf8" text-anchor="start" font-weight="600">正向：机制页附 28 项目对照表</text>
+<text x="232.0" y="400.0" font-size="12" fill="#818cf8" text-anchor="start" font-weight="600">反向：项目页逐项核查 7 大机制</text>
+<text x="32.0" y="260.0" font-size="12" fill="#7c8ba1" text-anchor="start" font-weight="600">读者切入路径</text>
+<rect x="32.0" y="277.0" width="152.0" height="52.0" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="33.0" y="278.0" width="150.0" height="3.2" rx="2" fill="#0284c7"/>
+<text x="44.0" y="300.0" font-size="13" fill="#f1f5f9" text-anchor="start" font-weight="600">排查特定技术问题</text>
+<text x="44.0" y="318.0" font-size="12" fill="#38bdf8" text-anchor="start" font-weight="600">→ 03 核心机制</text>
+<line x1="184.0" y1="303.0" x2="207.0" y2="303.0" stroke="#38bdf8" stroke-width="1.5"/>
+<polygon points="212.0,303.0 205.2,306.3 205.2,299.7" fill="#38bdf8"/>
+<rect x="32.0" y="447.0" width="152.0" height="52.0" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="33.0" y="448.0" width="150.0" height="3.2" rx="2" fill="#6366f1"/>
+<text x="44.0" y="470.0" font-size="13" fill="#f1f5f9" text-anchor="start" font-weight="600">调研特定开源仓库</text>
+<text x="44.0" y="488.0" font-size="12" fill="#818cf8" text-anchor="start" font-weight="600">→ 04 项目源码</text>
+<line x1="184.0" y1="473.0" x2="207.0" y2="473.0" stroke="#818cf8" stroke-width="1.5"/>
+<polygon points="212.0,473.0 205.2,476.3 205.2,469.7" fill="#818cf8"/>
+<rect x="32.0" y="525.0" width="152.0" height="52.0" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="33.0" y="526.0" width="150.0" height="3.2" rx="2" fill="#059669"/>
+<text x="44.0" y="548.0" font-size="13" fill="#f1f5f9" text-anchor="start" font-weight="600">新项目架构评估</text>
+<text x="44.0" y="566.0" font-size="12" fill="#34d399" text-anchor="start" font-weight="600">→ 05 选型指南</text>
+<line x1="184.0" y1="551.0" x2="207.0" y2="551.0" stroke="#34d399" stroke-width="1.5"/>
+<polygon points="212.0,551.0 205.2,554.3 205.2,547.7" fill="#34d399"/>
 </svg>

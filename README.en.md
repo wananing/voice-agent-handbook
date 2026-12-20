@@ -2,7 +2,7 @@
 
 [中文](README.md) · English · [Online documentation](https://wananing.github.io/voice-agent-handbook/)
 
-<img src="./assets/social-preview.png" alt="Voice Agent Handbook — Real-Time Pipelines, Turn Control & 28 Codebase Audits" width="100%">
+<img src="./assets/hero-banner.png" alt="Voice Agent Handbook — Real-Time Pipelines, Turn Control & 28 Codebase Audits" width="100%">
 
 This repository documents system architectures and open-source implementations for real-time voice agents. Written for engineers designing, building, or evaluating voice interaction systems, it consists of two parts:
 

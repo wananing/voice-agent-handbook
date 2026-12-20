@@ -2,7 +2,7 @@
 
 中文 · [English](README.en.md) · [在线文档](https://wananing.github.io/voice-agent-handbook/)
 
-<img src="./assets/social-preview.png" alt="Voice Agent Handbook — 实时语音系统架构规范与 28 个开源项目源码分析" width="100%">
+<img src="./assets/hero-banner.png" alt="Voice Agent Handbook — 从原理到实践，构建真正可用的实时语音 Agent" width="100%">
 
 本仓库是一份实时语音 Agent 的系统架构与开源实现分析文档，面向从事语音交互系统设计、开发与选型的工程师，包含以下两部分内容：
 
@@ -66,7 +66,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/four-pipelines-dark.svg">
-  <img alt="级联、半级联、端到端 S2S、原生全双工四种链路的模块连接关系与判停职责分布" src="./assets/four-pipelines-light.svg" width="100%">
+  <img alt="四类实时语音链路的拓扑结构、信号形态与控制权边界，以及跨链路通用的七项核心运行时机制" src="./assets/four-pipelines-light.svg" width="100%">
 </picture>
 
 ## 代表性源码分析结论

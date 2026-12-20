@@ -1,49 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="100%" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
-<defs><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#656d76"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8250df"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="a-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#bc4c00"/></marker></defs>
-<rect x="0" y="0" width="1200" height="520" fill="#ffffff"/>
-<text x="32.0" y="52.0" font-size="20" fill="#1f2328" text-anchor="start" font-weight="600">S2S 工具回合收口策略对比：回传再生成 vs 静默收口与本地直报</text>
-<text x="32.0" y="78.0" font-size="14" fill="#656d76" text-anchor="start">将能力外置给工具层时，采用静默收口配合本地模板或 TTS 直报可省去二次模型生成（约 0.8–1.2 s），且打断时必须补发收口回执</text>
-<rect x="32.0" y="108.0" width="1136.0" height="116.0" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
-<text x="48.0" y="134.0" font-size="14" fill="#8250df" text-anchor="start" font-weight="600">路线 A：标准回传再生成（实测有内容首音 ≈ 2.1 s）</text>
-<rect x="48.0" y="152.0" width="196.0" height="54.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
-<text x="146.0" y="176.0" font-size="14" fill="#1f2328" text-anchor="middle">1. S2S 首轮推理</text>
-<text x="146.0" y="194.0" font-size="12" fill="#656d76" text-anchor="middle">function_call (≈0.8 s)</text>
-<line x1="244.0" y1="179.0" x2="278.0" y2="179.0" stroke="#656d76" stroke-width="1.5" marker-end="url(#a-mute)"/>
-<rect x="280.0" y="152.0" width="184.0" height="54.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
-<text x="372.0" y="176.0" font-size="14" fill="#1f2328" text-anchor="middle">2. 本地执行工具</text>
-<text x="372.0" y="194.0" font-size="12" fill="#656d76" text-anchor="middle">业务校验与执行 (1–50 ms)</text>
-<line x1="464.0" y1="179.0" x2="498.0" y2="179.0" stroke="#8250df" stroke-width="1.5" marker-end="url(#a-purple)"/>
-<rect x="500.0" y="152.0" width="252.0" height="54.0" rx="6" fill="#fbefff" stroke="#8250df" stroke-width="1.5"/>
-<text x="626.0" y="176.0" font-size="14" fill="#1f2328" text-anchor="middle">3. 回传结果 + response.create</text>
-<text x="626.0" y="194.0" font-size="12" fill="#656d76" text-anchor="middle">强制触发上游二次生成</text>
-<line x1="752.0" y1="179.0" x2="786.0" y2="179.0" stroke="#8250df" stroke-width="1.5" marker-end="url(#a-purple)"/>
-<rect x="788.0" y="152.0" width="360.0" height="54.0" rx="6" fill="#fbefff" stroke="#8250df" stroke-width="1.5"/>
-<text x="968.0" y="176.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">4. S2S 二次推理与合成（+1.2 s）</text>
-<text x="968.0" y="194.0" font-size="12" fill="#656d76" text-anchor="middle">耗时高，且数字与专名易被二次改写</text>
-<rect x="32.0" y="244.0" width="1136.0" height="116.0" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
-<text x="48.0" y="270.0" font-size="14" fill="#1a7f37" text-anchor="start" font-weight="600">路线 B：静默收口 + 本地模板 / 本地 TTS 直报（有内容首音 ≈ 1.15–1.30 s，节省 ≈ 0.85 s）</text>
-<rect x="48.0" y="288.0" width="196.0" height="54.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
-<text x="146.0" y="312.0" font-size="14" fill="#1f2328" text-anchor="middle">1. S2S 首轮推理</text>
-<text x="146.0" y="330.0" font-size="12" fill="#656d76" text-anchor="middle">function_call (≈0.8 s)</text>
-<line x1="244.0" y1="315.0" x2="278.0" y2="315.0" stroke="#656d76" stroke-width="1.5" marker-end="url(#a-mute)"/>
-<rect x="280.0" y="288.0" width="184.0" height="54.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
-<text x="372.0" y="312.0" font-size="14" fill="#1f2328" text-anchor="middle">2. 前置校验与执行</text>
-<text x="372.0" y="330.0" font-size="12" fill="#656d76" text-anchor="middle">幂等键去重 (1–50 ms)</text>
-<line x1="464.0" y1="315.0" x2="498.0" y2="315.0" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#a-green)"/>
-<rect x="500.0" y="288.0" width="276.0" height="54.0" rx="6" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
-<text x="638.0" y="312.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">3. 静默收口（省略再生成）</text>
-<text x="638.0" y="330.0" font-size="12" fill="#656d76" text-anchor="middle">仅回传 function_call_output 闭合</text>
-<line x1="776.0" y1="315.0" x2="810.0" y2="315.0" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#a-green)"/>
-<rect x="812.0" y="288.0" width="336.0" height="54.0" rx="6" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
-<text x="980.0" y="312.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">4. 仲裁器播报模板 / 本地 TTS</text>
-<text x="980.0" y="330.0" font-size="12" fill="#656d76" text-anchor="middle">措辞确定，按客户端播放回执记账</text>
-<rect x="32.0" y="380.0" width="1136.0" height="108.0" rx="6" fill="#fff1e5" stroke="#bc4c00" stroke-width="1.5"/>
-<text x="48.0" y="406.0" font-size="14" fill="#bc4c00" text-anchor="start" font-weight="600">打断收口不变量（实测 40 次播报中途打断对照）</text>
-<rect x="48.0" y="420.0" width="530.0" height="54.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
-<text x="313.0" y="444.0" font-size="14" fill="#1f2328" text-anchor="middle">反例：打断后仅停播、遗留悬空调用状态</text>
-<text x="313.0" y="462.0" font-size="12" fill="#656d76" text-anchor="middle">后续回合正常恢复出声率：15 / 20（易沉默）</text>
-<line x1="578.0" y1="447.0" x2="616.0" y2="447.0" stroke="#bc4c00" stroke-width="1.5" marker-end="url(#a-orange)"/>
-<rect x="618.0" y="420.0" width="530.0" height="54.0" rx="6" fill="#ffffff" stroke="#bc4c00" stroke-width="1.5"/>
-<text x="883.0" y="444.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">规范：打断时补发收口回执 {"interrupted": true}</text>
-<text x="883.0" y="462.0" font-size="12" fill="#656d76" text-anchor="middle">后续回合正常恢复出声率：20 / 20（0 死锁）</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 540" width="100%" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
+<rect x="0" y="0" width="1280" height="540" rx="10" fill="#ffffff"/>
+<rect x="1" y="1" width="1278" height="538" rx="10" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="32.0" y="22.0" width="239.4" height="22.0" rx="11" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.2"/>
+<text x="151.7" y="37.0" font-size="11" fill="#9333ea" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">S2S TOOL-CALL CLOSURE &amp; LATENCY</text>
+<text x="32.0" y="70.0" font-size="21" fill="#0f172a" text-anchor="start" font-weight="600">S2S 工具回合收口策略对比：回传再生成 vs 静默收口与本地直报</text>
+<text x="32.0" y="94.0" font-size="13" fill="#64748b" text-anchor="start">消除回传后二次模型音频生成（≈ 1.2 s），并在播报中途打断时强制补发收口回执以保障后续回合 20/20 正常出声</text>
+<rect x="32.0" y="118.0" width="1216.0" height="120.0" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="33.0" y="119.0" width="1214.0" height="3.2" rx="2" fill="#9333ea"/>
+<text x="50.0" y="145.0" font-size="14" fill="#9333ea" text-anchor="start" font-weight="600">路线 A：标准回传再生成（实测有内容首音 ≈ 2.10 s）</text>
+<rect x="50.0" y="162.0" width="212.0" height="58.0" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="156.0" y="188.0" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="600">1. S2S 首轮推理</text>
+<text x="156.0" y="204.5" font-size="11" fill="#64748b" text-anchor="middle">function_call (≈ 0.80 s)</text>
+<line x1="262.0" y1="191.0" x2="293.0" y2="191.0" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="298.0,191.0 291.2,194.3 291.2,187.7" fill="#64748b"/>
+<rect x="300.0" y="162.0" width="204.0" height="58.0" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="402.0" y="188.0" font-size="13" fill="#0f172a" text-anchor="middle">2. 本地执行工具</text>
+<text x="402.0" y="204.5" font-size="11" fill="#64748b" text-anchor="middle">业务校验与执行 (1–50 ms)</text>
+<line x1="504.0" y1="191.0" x2="535.0" y2="191.0" stroke="#9333ea" stroke-width="1.5"/>
+<polygon points="540.0,191.0 533.2,194.3 533.2,187.7" fill="#9333ea"/>
+<rect x="542.0" y="162.0" width="276.0" height="58.0" rx="6" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.2"/>
+<text x="680.0" y="188.0" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="600">3. 回传结果 + response.create</text>
+<text x="680.0" y="204.5" font-size="11" fill="#64748b" text-anchor="middle">强制触发上游二次模型推理</text>
+<line x1="818.0" y1="191.0" x2="849.0" y2="191.0" stroke="#9333ea" stroke-width="1.5"/>
+<polygon points="854.0,191.0 847.2,194.3 847.2,187.7" fill="#9333ea"/>
+<rect x="856.0" y="162.0" width="372.0" height="58.0" rx="6" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.2"/>
+<text x="1042.0" y="188.0" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="600">4. S2S 二次推理与合成（+1.20 s）</text>
+<text x="1042.0" y="204.5" font-size="11" fill="#64748b" text-anchor="middle">耗时占全回合 57%，且数字与专名易被二次改写</text>
+<rect x="32.0" y="256.0" width="1216.0" height="120.0" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="33.0" y="257.0" width="1214.0" height="3.2" rx="2" fill="#059669"/>
+<text x="50.0" y="283.0" font-size="14" fill="#059669" text-anchor="start" font-weight="600">路线 B：静默收口 + 本地模板 / 本地 TTS 直报（有内容首音 ≈ 1.15–1.30 s，净省 ≈ 0.85 s）</text>
+<rect x="50.0" y="300.0" width="212.0" height="58.0" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="156.0" y="326.0" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="600">1. S2S 首轮推理</text>
+<text x="156.0" y="342.5" font-size="11" fill="#64748b" text-anchor="middle">function_call (≈ 0.80 s)</text>
+<line x1="262.0" y1="329.0" x2="293.0" y2="329.0" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="298.0,329.0 291.2,332.3 291.2,325.7" fill="#64748b"/>
+<rect x="300.0" y="300.0" width="204.0" height="58.0" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="402.0" y="326.0" font-size="13" fill="#0f172a" text-anchor="middle">2. 前置门控与执行</text>
+<text x="402.0" y="342.5" font-size="11" fill="#64748b" text-anchor="middle">幂等键去重 (1–50 ms)</text>
+<line x1="504.0" y1="329.0" x2="535.0" y2="329.0" stroke="#059669" stroke-width="1.5"/>
+<polygon points="540.0,329.0 533.2,332.3 533.2,325.7" fill="#059669"/>
+<rect x="542.0" y="300.0" width="292.0" height="58.0" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+<text x="688.0" y="326.0" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="600">3. 静默收口（省略 response.create）</text>
+<text x="688.0" y="342.5" font-size="11" fill="#64748b" text-anchor="middle">仅回传 function_call_output 闭合调用</text>
+<line x1="834.0" y1="329.0" x2="865.0" y2="329.0" stroke="#059669" stroke-width="1.5"/>
+<polygon points="870.0,329.0 863.2,332.3 863.2,325.7" fill="#059669"/>
+<rect x="872.0" y="300.0" width="356.0" height="58.0" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+<text x="1050.0" y="326.0" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="600">4. 输出仲裁器播报模板 / 本地 TTS</text>
+<text x="1050.0" y="342.5" font-size="11" fill="#64748b" text-anchor="middle">措辞 100% 确定，按客户端播放回执写入历史</text>
+<rect x="32.0" y="394.0" width="1216.0" height="118.0" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="33.0" y="395.0" width="1214.0" height="3.2" rx="2" fill="#d97706"/>
+<text x="50.0" y="421.0" font-size="14" fill="#d97706" text-anchor="start" font-weight="600">播报中途打断收口不变量（实测 40 次工具回合打断对照实验）</text>
+<rect x="50.0" y="436.0" width="560.0" height="58.0" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="330.0" y="462.0" font-size="13" fill="#0f172a" text-anchor="middle">反例：打断后仅取消播放、遗留悬空未闭合调用</text>
+<text x="330.0" y="478.5" font-size="11" fill="#64748b" text-anchor="middle">后续回合正常恢复出声率：15 / 20（模型易沉默或重复调用）</text>
+<line x1="610.0" y1="465.0" x2="653.0" y2="465.0" stroke="#d97706" stroke-width="1.5"/>
+<polygon points="658.0,465.0 651.2,468.3 651.2,461.7" fill="#d97706"/>
+<rect x="660.0" y="436.0" width="568.0" height="58.0" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="944.0" y="462.0" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="600">规范：打断时强制补发最小收口回执 {"interrupted": true}</text>
+<text x="944.0" y="478.5" font-size="11" fill="#64748b" text-anchor="middle">后续回合正常恢复出声率：20 / 20（0 死锁 · 0 重复执行）</text>
 </svg>

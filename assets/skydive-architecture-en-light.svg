@@ -1,71 +1,87 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 588" width="100%" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
-<defs><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#656d76"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="a-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#bc4c00"/></marker></defs>
-<rect x="0" y="0" width="1200" height="588" fill="#ffffff"/>
-<text x="32.0" y="52.0" font-size="20" fill="#1f2328" text-anchor="start" font-weight="600">OpenAI Skydive Architecture: From Screenshot Polling to Duplex Audio-Visual Control</text>
-<text x="32.0" y="78.0" font-size="14" fill="#656d76" text-anchor="start">Same GPT-6.1 Terra backbone with continuous WebRTC AV streaming: OSWorld 2.1 drops from ~11 min to ~2 min (up to 300 clicks/min)</text>
-<rect x="32.0" y="104.0" width="1136.0" height="100.0" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="48.0" y="128.0" font-size="12" fill="#656d76" text-anchor="start" font-weight="600">Legacy Turn-Based Screenshot Polling Loop (~10–12 clicks/min · 5–6 s per step · no mid-action voice steering)</text>
-<rect x="48.0" y="140.0" width="240.0" height="50.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
-<text x="168.0" y="162.0" font-size="14" fill="#1f2328" text-anchor="middle">1. Static Screenshot</text>
-<text x="168.0" y="180.0" font-size="12" fill="#656d76" text-anchor="middle">Full-frame image encode</text>
-<line x1="288.0" y1="165.0" x2="316.0" y2="165.0" stroke="#656d76" stroke-width="1.5" marker-end="url(#a-mute)"/>
-<rect x="318.0" y="140.0" width="262.0" height="50.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
-<text x="449.0" y="162.0" font-size="14" fill="#1f2328" text-anchor="middle">2. Upload &amp; Full Prefill</text>
-<text x="449.0" y="180.0" font-size="12" fill="#656d76" text-anchor="middle">Re-prefills visual tokens</text>
-<line x1="580.0" y1="165.0" x2="608.0" y2="165.0" stroke="#656d76" stroke-width="1.5" marker-end="url(#a-mute)"/>
-<rect x="610.0" y="140.0" width="252.0" height="50.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
-<text x="736.0" y="162.0" font-size="14" fill="#1f2328" text-anchor="middle">3. Sequential Inference</text>
-<text x="736.0" y="180.0" font-size="12" fill="#656d76" text-anchor="middle">Waits for full reasoning</text>
-<line x1="862.0" y1="165.0" x2="890.0" y2="165.0" stroke="#656d76" stroke-width="1.5" marker-end="url(#a-mute)"/>
-<rect x="892.0" y="140.0" width="256.0" height="50.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
-<text x="1020.0" y="162.0" font-size="14" fill="#1f2328" text-anchor="middle">4. Act &amp; Blindly Wait</text>
-<text x="1020.0" y="180.0" font-size="12" fill="#656d76" text-anchor="middle">Stalls until next snapshot</text>
-<rect x="32.0" y="226.0" width="312.0" height="330.0" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
-<text x="48.0" y="254.0" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">macOS Desktop Client</text>
-<text x="48.0" y="273.0" font-size="12" fill="#656d76" text-anchor="start">Capture, overlay &amp; local preemption</text>
-<rect x="48.0" y="290.0" width="280.0" height="54.0" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
-<text x="188.0" y="314.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">ScreenCaptureKit H.264 Feed</text>
-<text x="188.0" y="332.0" font-size="12" fill="#656d76" text-anchor="middle">Continuous hardware-encoded video</text>
-<rect x="48.0" y="356.0" width="280.0" height="54.0" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
-<text x="188.0" y="380.0" font-size="14" fill="#1f2328" text-anchor="middle">Full-Duplex Mic &amp; Text Input</text>
-<text x="188.0" y="398.0" font-size="12" fill="#656d76" text-anchor="middle">Raw audio stream for live steering</text>
-<rect x="48.0" y="422.0" width="280.0" height="54.0" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
-<text x="188.0" y="446.0" font-size="14" fill="#1f2328" text-anchor="middle">Agent Cursor &amp; Screen Overlays</text>
-<text x="188.0" y="464.0" font-size="12" fill="#656d76" text-anchor="middle">Accessibility actions &amp; UI annotations</text>
-<rect x="48.0" y="488.0" width="280.0" height="54.0" rx="6" fill="#fff1e5" stroke="#bc4c00" stroke-width="1.5"/>
-<text x="188.0" y="512.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Hardware Input Preemption</text>
-<text x="188.0" y="530.0" font-size="12" fill="#656d76" text-anchor="middle">Move mouse or press Esc×2 to halt</text>
-<rect x="364.0" y="300.0" width="140.0" height="176.0" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
-<text x="434.0" y="330.0" font-size="14" fill="#0969da" text-anchor="middle" font-weight="600">WebRTC</text>
-<text x="434.0" y="350.0" font-size="12" fill="#656d76" text-anchor="middle">LiveKitWebRTC</text>
-<text x="434.0" y="368.0" font-size="12" fill="#656d76" text-anchor="middle">/realtime/sd</text>
-<line x1="378.0" y1="384.0" x2="490.0" y2="384.0" stroke="#d0d7de" stroke-width="1.5"/>
-<text x="434.0" y="406.0" font-size="12" fill="#1f2328" text-anchor="middle">Low-latency UDP AV</text>
-<text x="434.0" y="426.0" font-size="12" fill="#656d76" text-anchor="middle">No HOL blocking</text>
-<text x="434.0" y="446.0" font-size="12" fill="#656d76" text-anchor="middle">Ephemeral streams</text>
-<line x1="328.0" y1="326.0" x2="362.0" y2="326.0" stroke="#0969da" stroke-width="1.5" marker-end="url(#a-blue)"/>
-<line x1="328.0" y1="380.0" x2="362.0" y2="380.0" stroke="#0969da" stroke-width="1.5" marker-end="url(#a-blue)"/>
-<line x1="362.0" y1="444.0" x2="330.0" y2="444.0" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#a-green)"/>
-<line x1="504.0" y1="344.0" x2="542.0" y2="344.0" stroke="#0969da" stroke-width="1.5" marker-end="url(#a-blue)"/>
-<line x1="542.0" y1="412.0" x2="506.0" y2="412.0" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#a-green)"/>
-<line x1="542.0" y1="466.0" x2="506.0" y2="466.0" stroke="#bc4c00" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a-orange)"/>
-<rect x="544.0" y="226.0" width="624.0" height="330.0" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
-<text x="564.0" y="254.0" font-size="14" fill="#0969da" text-anchor="start" font-weight="600">Cloud Streaming Multimodal Engine &amp; Safety Stack (GPT-6.1 Terra)</text>
-<text x="564.0" y="273.0" font-size="12" fill="#656d76" text-anchor="start">17x faster on Default tier · 26x faster on Fastest tier (eliminates per-step screenshot round-trips)</text>
-<rect x="564.0" y="290.0" width="282.0" height="74.0" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
-<text x="705.0" y="324.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Continuous Audio-Visual State</text>
-<text x="705.0" y="342.0" font-size="12" fill="#656d76" text-anchor="middle">Incremental video + speculative nav</text>
-<rect x="866.0" y="290.0" width="282.0" height="74.0" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
-<text x="1007.0" y="324.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Live Steering Queue Flush</text>
-<text x="1007.0" y="342.0" font-size="12" fill="#656d76" text-anchor="middle">Flushes action queue on voice barge-in</text>
-<rect x="564.0" y="380.0" width="282.0" height="74.0" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
-<text x="705.0" y="414.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">High-Rate Action &amp; Overlay Stream</text>
-<text x="705.0" y="432.0" font-size="12" fill="#656d76" text-anchor="middle">Cursor/key stream + visual annotations</text>
-<rect x="866.0" y="380.0" width="282.0" height="74.0" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
-<text x="1007.0" y="414.0" font-size="14" fill="#1f2328" text-anchor="middle">Dual-Channel Planning &amp; Speech</text>
-<text x="1007.0" y="432.0" font-size="12" fill="#656d76" text-anchor="middle">Silent UI planning + live speech</text>
-<rect x="564.0" y="470.0" width="584.0" height="70.0" rx="6" fill="#fff1e5" stroke="#bc4c00" stroke-width="1.5"/>
-<text x="580.0" y="495.0" font-size="14" fill="#bc4c00" text-anchor="start" font-weight="600">Synchronous Multi-Tier Safety Stack (Visual Prompt-Injection &amp; High-Speed Action Guard)</text>
-<text x="580.0" y="515.0" font-size="12" fill="#1f2328" text-anchor="start">1. Internal Activation Probes: monitor hidden states inline at 300 CPM without sequential LLM-judge latency</text>
-<text x="580.0" y="532.0" font-size="12" fill="#656d76" text-anchor="start">2. Consequential Action Gates: auto-pause and require explicit human confirmation before delete/send actions</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 616" width="100%" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
+<rect x="0" y="0" width="1280" height="616" rx="10" fill="#ffffff"/>
+<rect x="1" y="1" width="1278" height="614" rx="10" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="32.0" y="22.0" width="366.6" height="22.0" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+<text x="215.3" y="37.0" font-size="11" fill="#0284c7" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">OPENAI SKYDIVE · DUPLEX COMPUTER-USE ARCHITECTURE</text>
+<text x="32.0" y="70.0" font-size="21" fill="#0f172a" text-anchor="start" font-weight="600">OpenAI Skydive Architecture: From Screenshot Polling to Duplex Audio-Visual Control</text>
+<text x="32.0" y="94.0" font-size="13" fill="#64748b" text-anchor="start">Same GPT-6.1 Terra backbone over continuous WebRTC AV streams: OSWorld 2.1 drops from ~11 min to ~2 min (up to 300 clicks/min)</text>
+<rect x="32.0" y="114.0" width="1216.0" height="100.0" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="50.0" y="138.0" font-size="12" fill="#64748b" text-anchor="start" font-weight="600">Legacy Turn-Based Screenshot Polling Loop (~10–12 clicks/min · 5–6 s per step · no mid-action voice steering)</text>
+<rect x="50.0" y="150.0" width="262.0" height="50.0" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="181.0" y="172.0" font-size="13" fill="#0f172a" text-anchor="middle">1. Static Screenshot</text>
+<text x="181.0" y="188.5" font-size="11" fill="#64748b" text-anchor="middle">Full-frame PNG/JPEG encode</text>
+<line x1="312.0" y1="175.0" x2="337.0" y2="175.0" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="342.0,175.0 335.2,178.3 335.2,171.7" fill="#64748b"/>
+<rect x="344.0" y="150.0" width="280.0" height="50.0" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="484.0" y="172.0" font-size="13" fill="#0f172a" text-anchor="middle">2. Upload &amp; Full Prefill</text>
+<text x="484.0" y="188.5" font-size="11" fill="#64748b" text-anchor="middle">Re-prefills visual tokens</text>
+<line x1="624.0" y1="175.0" x2="649.0" y2="175.0" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="654.0,175.0 647.2,178.3 647.2,171.7" fill="#64748b"/>
+<rect x="656.0" y="150.0" width="272.0" height="50.0" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="792.0" y="172.0" font-size="13" fill="#0f172a" text-anchor="middle">3. Sequential Inference</text>
+<text x="792.0" y="188.5" font-size="11" fill="#64748b" text-anchor="middle">Waits for full reasoning</text>
+<line x1="928.0" y1="175.0" x2="953.0" y2="175.0" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="958.0,175.0 951.2,178.3 951.2,171.7" fill="#64748b"/>
+<rect x="960.0" y="150.0" width="270.0" height="50.0" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="1095.0" y="172.0" font-size="13" fill="#0f172a" text-anchor="middle">4. Act &amp; Blindly Wait</text>
+<text x="1095.0" y="188.5" font-size="11" fill="#64748b" text-anchor="middle">Stalls until next snapshot</text>
+<rect x="32.0" y="234.0" width="334.0" height="350.0" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="33.0" y="235.0" width="332.0" height="3.2" rx="2" fill="#0284c7"/>
+<text x="50.0" y="262.0" font-size="14" fill="#0f172a" text-anchor="start" font-weight="600">macOS Desktop Client (macOS 26+)</text>
+<text x="50.0" y="281.0" font-size="12" fill="#64748b" text-anchor="start">Continuous capture, overlays &amp; local preemption</text>
+<rect x="50.0" y="298.0" width="298.0" height="58.0" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+<text x="199.0" y="324.0" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="600">ScreenCaptureKit H.264 Feed</text>
+<text x="199.0" y="340.5" font-size="11" fill="#64748b" text-anchor="middle">Hardware H.264 inter-frame encoding</text>
+<rect x="50.0" y="368.0" width="298.0" height="58.0" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+<text x="199.0" y="394.0" font-size="13" fill="#0f172a" text-anchor="middle">Full-Duplex Mic &amp; Text Input</text>
+<text x="199.0" y="410.5" font-size="11" fill="#64748b" text-anchor="middle">Raw audio tokens; live mid-task steering</text>
+<rect x="50.0" y="438.0" width="298.0" height="58.0" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+<text x="199.0" y="464.0" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="600">Agent Cursor &amp; Screen Overlays</text>
+<text x="199.0" y="480.5" font-size="11" fill="#64748b" text-anchor="middle">Accessibility actions &amp; visual annotations</text>
+<rect x="50.0" y="508.0" width="298.0" height="58.0" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="199.0" y="534.0" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="600">Hardware Input Preemption</text>
+<text x="199.0" y="550.5" font-size="11" fill="#64748b" text-anchor="middle">Physical mouse move or Esc×2 halts agent</text>
+<rect x="392.0" y="306.0" width="160.0" height="198.0" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="393.0" y="307.0" width="158.0" height="3.2" rx="2" fill="#4f46e5"/>
+<text x="472.0" y="336.0" font-size="14" fill="#4f46e5" text-anchor="middle" font-weight="600">WebRTC Stack</text>
+<rect x="408.0" y="348.0" width="128.0" height="20.0" rx="10" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.2"/>
+<text x="472.0" y="362.0" font-size="11" fill="#4f46e5" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">LiveKitWebRTC</text>
+<text x="472.0" y="386.0" font-size="12" fill="#0284c7" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">/realtime/sd</text>
+<line x1="408.0" y1="398.0" x2="536.0" y2="398.0" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="472.0" y="420.0" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="600">UDP no HOL block</text>
+<text x="472.0" y="442.0" font-size="11" fill="#334155" text-anchor="middle">RTP AV clock sync</text>
+<text x="472.0" y="462.0" font-size="11" fill="#64748b" text-anchor="middle">DataChannel events</text>
+<text x="472.0" y="482.0" font-size="11" fill="#059669" text-anchor="middle">Ephemeral memory</text>
+<line x1="348.0" y1="332.0" x2="385.0" y2="332.0" stroke="#0284c7" stroke-width="1.5"/>
+<polygon points="390.0,332.0 383.2,335.3 383.2,328.7" fill="#0284c7"/>
+<line x1="348.0" y1="396.0" x2="385.0" y2="396.0" stroke="#0284c7" stroke-width="1.5"/>
+<polygon points="390.0,396.0 383.2,399.3 383.2,392.7" fill="#0284c7"/>
+<line x1="390.0" y1="466.0" x2="355.0" y2="466.0" stroke="#059669" stroke-width="1.5"/>
+<polygon points="350.0,466.0 356.8,462.7 356.8,469.3" fill="#059669"/>
+<line x1="552.0" y1="352.0" x2="589.0" y2="352.0" stroke="#0284c7" stroke-width="1.5"/>
+<polygon points="594.0,352.0 587.2,355.3 587.2,348.7" fill="#0284c7"/>
+<line x1="594.0" y1="426.0" x2="559.0" y2="426.0" stroke="#059669" stroke-width="1.5"/>
+<polygon points="554.0,426.0 560.8,422.7 560.8,429.3" fill="#059669"/>
+<line x1="594.0" y1="484.0" x2="559.0" y2="484.0" stroke="#d97706" stroke-width="1.5" stroke-dasharray="5 4"/>
+<polygon points="554.0,484.0 560.8,480.7 560.8,487.3" fill="#d97706"/>
+<rect x="596.0" y="234.0" width="652.0" height="350.0" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="597.0" y="235.0" width="650.0" height="3.2" rx="2" fill="#9333ea"/>
+<text x="616.0" y="262.0" font-size="14" fill="#9333ea" text-anchor="start" font-weight="600">Cloud Streaming Multimodal Engine &amp; Safety Stack (GPT-6.1 Terra)</text>
+<text x="616.0" y="281.0" font-size="12" fill="#64748b" text-anchor="start">17x faster on Default tier · 26x faster on Fastest tier (300–322 clicks/min peak)</text>
+<rect x="616.0" y="298.0" width="296.0" height="76.0" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+<text x="764.0" y="333.0" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="600">Continuous Audio-Visual State</text>
+<text x="764.0" y="349.5" font-size="11" fill="#64748b" text-anchor="middle">Incremental video + speculative UI nav</text>
+<rect x="932.0" y="298.0" width="296.0" height="76.0" rx="6" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.2"/>
+<text x="1080.0" y="333.0" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="600">Live Steering Queue Flush</text>
+<text x="1080.0" y="349.5" font-size="11" fill="#64748b" text-anchor="middle">Flushes action queue on voice barge-in</text>
+<rect x="616.0" y="388.0" width="296.0" height="76.0" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+<text x="764.0" y="423.0" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="600">High-Rate Action &amp; Overlay Stream</text>
+<text x="764.0" y="439.5" font-size="11" fill="#64748b" text-anchor="middle">~200 ms cursor/key stream + UI overlays</text>
+<rect x="932.0" y="388.0" width="296.0" height="76.0" rx="6" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.2"/>
+<text x="1080.0" y="423.0" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="600">Decoupled Planning &amp; Narration</text>
+<text x="1080.0" y="439.5" font-size="11" fill="#64748b" text-anchor="middle">~5 Hz UI actions + natural-pace speech</text>
+<rect x="616.0" y="478.0" width="612.0" height="88.0" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="632.0" y="502.0" font-size="13" fill="#d97706" text-anchor="start" font-weight="600">Synchronous Safety Stack (Defending Against Visual Prompt Injection at 300 CPM)</text>
+<text x="632.0" y="524.0" font-size="12" fill="#0f172a" text-anchor="start">1. Internal Activation Probes: inline zero-RTT hidden-state monitoring feeding secondary action blockers</text>
+<text x="632.0" y="546.0" font-size="12" fill="#334155" text-anchor="start">2. Consequential Action Gates: automatic pause requiring explicit human approval before delete/send actions</text>
 </svg>

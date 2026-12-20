@@ -1,44 +1,37 @@
 # 图的样式约定（给画图的人）
 
-所有图都是手写 SVG，不用 Mermaid，不用外部字体和图片，不用 foreignObject，不用 CSS media query。
-每张图两个文件：`<name>-light.svg` 和 `<name>-dark.svg`，README 用 `<picture>` 按系统主题切换。
+架构与机制配图均由 [`make_diagrams.py`](make_diagrams.py) 生成纯矢量 SVG，不使用 Mermaid、外部字体、外部嵌入位图、毛玻璃模糊滤镜、`foreignObject` 或 CSS media query。
+每张架构图成对输出 `<name>-light.svg` 与 `<name>-dark.svg`（英文页配套 `<name>-en-light.svg` 与 `<name>-en-dark.svg`），Markdown 中通过 `<picture>` 按系统明暗主题自动切换。
 
 ## 画布
-- `viewBox="0 0 1200 H"`，`width="100%"`，H 按内容定，尽量不超过 700。
-- 外边距 32。背景用一个铺满的 rect，不要透明。
+- `viewBox="0 0 1280 H"`，`width="100%"`，H 按内容密度设定（常规不超过 720）。
+- 外边距 32。背景使用不透明铺满 `<rect rx="10">`，保证在任意渲染器与底色上对比度一致。
 
 ## 字体
-- `font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif"`
-- 标题 20，正文 14，注释 12。不要小于 12。
-- 估算宽度：中文每字约 1 em，英文和数字每字约 0.55 em。文字不能出框、不能重叠。
+- 正文字体：`font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif"`
+- 等宽代码与协议字段：`font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace"`
+- 主标题 21，分栏标题 14–15，节点标题 13，技术参数与注释 11–12。
+- 估算宽度：中文每字约 `1.02 em`，常规西文约 `0.56 em`，等宽西文约 `0.62 em`。生成器内建溢出断言，任何文字不得出框或重叠。
 
-## 颜色
+## 颜色体系（午夜深蓝-靛紫高对比色板）
 | 用途 | light | dark |
 |---|---|---|
-| 背景 | #ffffff | #0d1117 |
-| 正文 | #1f2328 | #e6edf3 |
-| 次要文字 | #656d76 | #8b949e |
-| 线和边框 | #d0d7de | #30363d |
-| 淡填充 | #f6f8fa | #161b22 |
-| 蓝（主） | #0969da | #58a6ff |
-| 绿 | #1a7f37 | #3fb950 |
-| 橙 | #bc4c00 | #d29922 |
-| 紫 | #8250df | #a371f7 |
-| 蓝淡填充 | #ddf4ff | #122d4d |
-| 绿淡填充 | #dafbe1 | #12361f |
-| 橙淡填充 | #fff1e5 | #3d2306 |
-| 紫淡填充 | #fbefff | #2d1b4e |
+| 画布背景 (`bg`) | `#ffffff` | `#060913` |
+| 模块实心卡片 (`card`) | `#f8fafc` | `#0b1120` |
+| 卡片内嵌槽 (`inset`) | `#ffffff` | `#070b16` |
+| 主文字 (`fg`) | `#0f172a` | `#f1f5f9` |
+| 次要文字 (`sub` / `mute`) | `#334155` / `#64748b` | `#cbd5e1` / `#7c8ba1` |
+| 边框与分隔线 (`line`) | `#cbd5e1` | `#1e293b` |
+| 青蓝强调 (`blue`) | `#0284c7`（底 `#e0f2fe`） | `#38bdf8`（底 `#0b2239`） |
+| 靛蓝强调 (`indigo`) | `#4f46e5`（底 `#e0e7ff`） | `#818cf8`（底 `#151b3d`） |
+| 紫罗兰强调 (`purple`) | `#9333ea`（底 `#f3e8ff`） | `#c084fc`（底 `#22143a`） |
+| 翠绿强调 (`green`) | `#059669`（底 `#d1fae5`） | `#34d399`（底 `#092620`） |
+| 琥珀强调 (`orange`) | `#d97706`（底 `#fef3c7`） | `#fbbf24`（底 `#291d09`） |
 
-一张图最多用三个强调色，其余用灰阶。
-
-## 形状
-- 框 `rx="6"`，描边 1.5。
-- 箭头用 `<marker>` 定义一次，线宽 1.5。
-- 不加阴影、渐变、动画。
+## 形状与几何元素
+- 主模块卡片采用实心底色 + `1.2 px` 边框 + 顶部 `3.2 px` 彩色语义色条（`accent_card`），不使用半透明毛玻璃或高斯阴影。
+- 箭头使用显式几何 `<polygon>` 三角箭头（避免不同 SVG 1.1 渲染器对 `<marker>` 缩放不一致），连线宽 `1.5–1.8 px`。
+- 架构图禁止添加任何 CSS / SMIL 动画。
 
 ## 校验
-用 Chrome 无头渲染后肉眼看：
-```
-google-chrome --headless=new --disable-gpu --hide-scrollbars --screenshot=/tmp/x.png --window-size=1200,<H> file:///绝对路径/x-light.svg
-```
-看 PNG 确认没有文字出框、重叠、箭头穿字。两个主题都要看。
+每次修改 `make_diagrams.py` 后，将 `-light.svg` 与 `-dark.svg` 在 `2x` 分辨率（`2560 px` 宽）下光栅化逐张目视核查，并运行 `python3 scripts/validate_handbook.py` 与 `npm run docs:build` 验证所有引用路径与明暗配对完整无误。

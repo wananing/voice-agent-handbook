@@ -12,6 +12,11 @@
 | [floor-control](floor-control.md) | 话筒归属与输出仲裁 |
 | [state-and-context](state-and-context.md) | 本地权威状态与上游会话同步 |
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/four-pipelines-dark.svg">
+  <img alt="级联、半级联、端到端 S2S、全双工四类链路的拓扑结构与控制权边界" src="../assets/four-pipelines-light.svg" width="100%">
+</picture>
+
 ## 专题技术文章（`essays/`）
 
 前三篇为手册成稿前撰写的工程专题记录（头部附有引用简写与手册章节的对照表），第四篇为针对实时音视频桌面控制架构的独立专题剖析：

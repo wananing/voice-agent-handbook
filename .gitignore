@@ -9,6 +9,7 @@ __pycache__/
 # 本地渲染产物与站点构建目录
 *.png
 !assets/social-preview.png
+!assets/hero-banner.png
 node_modules/
 .vitepress/dist/
 .vitepress/cache/
