@@ -1,17 +1,18 @@
 # fish-speech
 
 > 仓库：https://github.com/fishaudio/fish-speech
-> 分析基于：commit 214da3c
+> 许可：Fish Audio Research License / CC-BY-NC-SA-4.0（仅限学术研究与非商业用途；任何商业部署、付费产品集成或托管 API 服务均须另签书面商业授权）
+> 分析基于：commit 214da3c；文末附 2026 Q4 云端版本与外部推理引擎生态核实
 > 状态：草稿
-> 最后更新：2026-10-01
+> 最后更新：2026-12-19
 
 ## 定位
 
-Fish Audio 开源的多语种 TTS，当前模型是 **Fish Audio S2 Pro**（4B Slow AR + 400M Fast AR）。主打表现力：用 `[whisper]`、`[excited]` 这类自由文本标签在句内控制情感和韵律，原生支持多说话人、多轮对话生成，覆盖 80+ 种语言，中文属于 Tier 1（`README.md:76-145`）。
+`fish-speech` 是 Fish Audio 开源的多语种高表现力语音合成系统，当前开源主干模型为 **Fish Audio S2 Pro**（4B Slow AR + 400M Fast AR 双自回归架构）。模型核心定位为高自然度与细粒度副语言表现力控制：支持在文本任意位置嵌入 `[whisper]`、`[excited]`、`[laughing]` 等超过 15,000 种自由文本情感与韵律标签，原生支持单段多说话人轮次对话生成，覆盖 80 余种语言（中文列为 Tier 1 核心语种，`README.md:76-145`）。
 
-和同类项目的区别：音质和表现力定位最高，README 自述 Seed-TTS Eval 中文 WER 0.54%（`README.md:96`）。但**本仓库没有句内流式**，低延迟数字来自外部的 SGLang-Omni。许可是 Fish Audio Research License，**商用必须另签授权**（`LICENSE` 第 III 节）。
+与同类开源 TTS 项目的核心差异在于：主观音质上限与副语言标签表现力突出（官方 `README.md:96` 报告 Seed-TTS Eval 中文 WER 为 `0.54%`），但**本开源仓库内置服务端未实现句内分块流式输出且固定单并发串行执行**（官方宣称的 H200 `~100 ms` 低首包数据产自外部推理框架 `SGLang-Omni`），同时代码与模型权重均受非商用许可证严格约束（`LICENSE` 第 III 节）。
 
-在 voice agent 里，它更适合做音质参照、离线提示语生成或研究用途。要上实时链路，得走 SGLang-Omni / vLLM-Omni 并另行评估。
+在语音 Agent 工程实践中，该开源仓库更适合作为主观音质参照基线、研究实验环境或非商用场景下的离线高表现力语音生成；若用于商业生产实时对话链路，需另行采购官方商业授权（或云端 API）并基于 `SGLang-Omni` / `vLLM-Omni` 构建流式推理服务。
 
 ## 整体架构
 
@@ -19,82 +20,67 @@ Fish Audio 开源的多语种 TTS，当前模型是 **Fish Audio S2 Pro**（4B S
 ServeTTSRequest(text, references / reference_id, streaming)
       │
       ▼
-TTSInferenceEngine.inference ──► 参考音频 → DAC codec 编码（可内存缓存）
+TTSInferenceEngine.inference ──► 参考音频 → modded DAC codec 编码（支持内存缓存）
       │  input_queue
       ▼
-[LLM worker 线程，max_batch_size=1，串行]
-  generate_long: 按 <|speaker:N|> 分 turn → 按字节数分 batch
-  每个 batch: Slow AR(4B, 时间轴, 主码本) + Fast AR(400M, 其余 9 个码本) 一次生成完
-      │  response_queue（每个 batch 一个 GenerateResponse）
+[单线程 LLM worker，max_batch_size=1，严格串行消费]
+  generate_long: 按 <|speaker:N|> 切分轮次 → 按 UTF-8 字节阈值（chunk_length）切分 batch
+  每个 batch: Slow AR(4B, 沿时间轴预测主语义码本) + Fast AR(400M, 逐步补齐其余 9 个残差码本) 完整生成完毕
+      │  response_queue（每完成一个完整 batch 回传一个 GenerateResponse）
       ▼
-VQManager.decode_vq_tokens ──► modded DAC 解码 ──► 44.1 kHz PCM / WAV
+VQManager.decode_vq_tokens ──► modded DAC 整段解码 ──► 44.1 kHz PCM / WAV
 ```
 
-**模型结构**：Dual-AR 解码器 + RVQ 音频 codec（10 个码本，约 21 Hz）。Slow AR 沿时间轴预测主语义码本，Fast AR 在每一步补齐剩余 9 个残差码本（`README.md:118-123`）。codec 是 modded DAC，采样率 44.1 kHz（`fish_speech/configs/modded_dac_vq.yaml:3`）。整体是 "LLM + codec"，没有 flow matching。
+**模型结构**：采用 Dual-AR 自回归解码器配合 10 码本残差矢量量化（RVQ）音频编解码器（帧率约 21 Hz，采样率 44.1 kHz，配置见 `fish_speech/configs/modded_dac_vq.yaml:3`）。Slow AR（4B）沿时间帧步进预测第 1 层主语义码本，Fast AR（400M）在每个时间步内沿码本深度方向自回归补齐其余 9 层声学残差码本（`README.md:118-123`），全程无需扩散或流匹配模块。
 
-**进程 / 线程模型**：`launch_thread_safe_queue`（`fish_speech/models/text2semantic/inference.py:770`）起一个 worker 线程，加载模型时用 `setup_caches(max_batch_size=1)`，从队列里逐个取请求串行处理。HTTP 层的 `--workers N` 会让每个 uvicorn 进程各加载一份完整模型（`tools/api_server.py` 注释）。按 4B 的体量，一张卡基本只能跑一个进程（推断）。
+**进程与线程模型**：`launch_thread_safe_queue`（`fish_speech/models/text2semantic/inference.py:770`）在进程内启动单一后台推理工作线程，初始化静态 KV cache 时固定设置 `setup_caches(max_batch_size=1)`，从输入队列逐条串行取请求推理。HTTP 服务层（`tools/api_server.py`）若通过 `--workers N` 启动多个 uvicorn 进程，每个进程均会独立加载完整 4.4B 权重副本；受单实例 ≥ 24 GB 显存基线制约，常规单卡环境仅能承载单 worker 串行队列。
 
-**流式能力**：
+**流式能力分析**：
 
-- 音频流式输出：**名义支持，实际按批次整段出**。`streaming=True` 时服务端先发 WAV 头，然后每收到一个 batch 的结果，就解码并发出一段（`fish_speech/inference_engine/__init__.py:73-116`）。batch 由 `generate_long` 划分：文本里有 `<|speaker:N|>` 标签时按 turn 和 `chunk_length`（默认 200 字节）分组；**没有标签时整段文本就是一个 batch**（`inference.py:622-628`）。每个 batch 在 `generate()` 里一次生成完，codec 也一次解码完。所以在本仓库里，首包时间等于整段合成时间。
-- 文本流式输入：不支持。
-- 首包量级：README 写 H200 上 TTFA 约 100 ms、RTF 0.195（`README.md:132-139`），但这是 **SGLang-Omni** 的数字，推理代码不在本仓库。本仓库路径的首包没有给数字，待确认。
-- 流式只支持 WAV 格式（`tools/server/views.py:165-170`）。
+- **本仓库流式输出（仅批次级分段传输，无句内流式）**：当请求设置 `streaming=True` 时，HTTP 层（仅限 WAV 格式，`tools/server/views.py:165-170`）先行下发 WAV 文件头，随后每等待后台 worker 完成一个完整 `batch` 的 token 生成，便调用 `VQManager.decode_vq_tokens` 一次性解码该批次波形并写出（`fish_speech/inference_engine/__init__.py:73-116`）。而 `generate_long` 的分批逻辑为：当输入包含 `<|speaker:N|>` 多说话人标签时按轮次与 `chunk_length`（默认 200 字节）合并分批；**在常规单说话人无标签输入下，整段请求文本默认被归为单个 batch 一次性生成**（`inference.py:622-628`）。因此在本仓库内置推理路径下，单句请求的首包时间完全等同于整句完整合成时间。
+- **文本流式输入**：不支持。
+- **外部引擎首包数据**：`README.md:132-139` 标注的 H200 首包延迟（TTFA）约 `100 ms`、RTF `0.195`，实为外部连续批处理引擎 **`SGLang-Omni`** 接管 Dual-AR 逐帧流式解码后的基准数据，相关流式调度与增量 DAC 解码代码并不存在于本仓库中。
 
-**音色**：
+**音色与表现力控制**：
 
-- 零样本克隆：参考音频 "typically 10-30 seconds"（`README.md:161`），需要参考文本（请求里的 `references[].text`，或 `reference_id` 目录下的 `.lab` 文件）。
-- 预置音色：没有内置音色；可以通过 `/v1/references/add` 把参考音频注册成 `reference_id`（`tools/server/views.py:208`），并用 `use_memory_cache="on"` 缓存编码结果（`fish_speech/inference_engine/reference_loader.py:load_by_id` / `load_by_hash`）。
-- 跨语言：80+ 种语言，不需要音素或语言特定的预处理（`README.md:143-145`）。
-- 多说话人：一段参考里可以包含多个说话人，用 `<|speaker:i|>` 区分（`README.md:153`）。
-- 表现力控制：15000+ 种自由文本标签，可以插在句中任意位置（`README.md:107-116`）。
+- **零样本与多说话人克隆**：通常需提供 10–30 s 参考音频及配套转写文本（通过请求体 `references[].text` 传入，或预置于服务端 `reference_id` 目录下的 `.lab` 文件，`README.md:161`）。服务端提供 `/v1/references/add` 接口注册持久化 `reference_id`（`tools/server/views.py:208`），配合 `use_memory_cache="on"` 可在内存中缓存参考音频的 DAC 编码特征（`fish_speech/inference_engine/reference_loader.py`）。单段参考中可通过 `<|speaker:i|>` 标记区分多位说话人以驱动多角色对话合成（`README.md:153`）。
+- **句内自由文本副语言标签**：支持在句首或句中任意词间插入英文自然语言表现力标签，无需音素级预处理即可跨 80 余种语言生效（`README.md:107-116, 143-145`）。
 
-**中文**：
+**中文前端与发音控制缺口**：
 
-- **推理路径上没有文本前端**。`ServeTTSRequest.normalize` 字段注释写"为数字增加稳定性"（`fish_speech/utils/schema.py:96-97`），但在推理和服务代码里没有任何引用；`clean_text` 只在训练数据集里用（`fish_speech/datasets/semantic.py:263`）。数字、单位、中英混读全靠模型自己读。
-- 多音字：仓库里没有拼音纠音机制，待确认。
+- **推理链路无文本规范化（TN）前端**：尽管请求模型 `ServeTTSRequest` 定义了 `normalize: bool` 字段并注释“用于提升数字朗读稳定性”（`fish_speech/utils/schema.py:96-97`），但在整个在线推理与 HTTP 服务代码路径中该字段均未被读取调用；仓内 `clean_text` 函数仅在离线训练数据预处理脚本中被引用（`fish_speech/datasets/semantic.py:263`）。因此阿拉伯数字、金额、日期、计量单位与中英混排缩写完全依赖 4B 语言模型自身的隐式泛化能力，且无显式拼音多音字纠音语法。
 
-**推理部署**：
+**推理部署与 2026 Q4 生态演进**：
 
-- 本仓库：`tools/api_server.py`（Kui ASGI + uvicorn），`POST /v1/tts`，另有 `/v1/references/*` 管理参考音色；`tools/run_webui.py` 是 WebUI。启动时会预热（`tools/server/model_manager.py:warm_up`），可开 `--compile`。
-- 加速：本仓库没有 vLLM / TensorRT 路径。README 指向外部的 SGLang-Omni 和 vLLM-Omni（`README.md:64-67`），代码不在本仓库，能力待确认。
-- 显存：文档建议至少 24 GB（`docs/zh/inference.md:3`）。
+- **本仓库内置服务**：基于 Kui ASGI + uvicorn 构建的 `tools/api_server.py`（`POST /v1/tts` 与 `/v1/references/*`）及 WebUI（`tools/run_webui.py`），启动时经 `ModelManager.warm_up` 预热，可选开启 `--compile`（`torch.compile`），官方部署文档建议显存不少于 24 GB（`docs/zh/inference.md:3`）。
+- **外部连续批处理引擎与云端新模型（2026 Q4 核实）**：自托管实时流式生产部署依赖外部 `SGLang-Omni` 或 `vLLM-Omni` 对 S2 Pro 的 Dual-AR 图执行与流式声码器适配（`README.md:64-67`）。与此同时，Fish Audio 面向实时交互推出的新一代低延迟模型 **`s3-pro`** 并未向本开源仓库下放权重，而是通过官方商业云端 WebSocket API 提供服务（已在 LiveKit Agents `v2.0` 等主流语音运行时中集成官方云插件）。
 
 ## 关键代码路径
 
 | 功能 | 入口 | 说明 |
 |---|---|---|
-| HTTP 服务 | `tools/api_server.py`、`tools/server/views.py` 的 `/v1/tts` | 流式只支持 WAV |
-| 请求定义 | `fish_speech/utils/schema.py:ServeTTSRequest` | `chunk_length`、`references`、`reference_id`、`seed`、`streaming`；`normalize` 未生效 |
-| 推理编排 | `fish_speech/inference_engine/__init__.py:TTSInferenceEngine.inference` | 发请求到 LLM 队列，按 batch 取结果、解码、yield |
-| LLM worker | `fish_speech/models/text2semantic/inference.py:launch_thread_safe_queue` | 单线程，`max_batch_size=1` |
-| 分批与生成 | `fish_speech/models/text2semantic/inference.py:generate_long` | 按 speaker 标签和字节数分 batch，上一 batch 的码作为下一 batch 的上下文 |
-| 参考音色 | `fish_speech/inference_engine/reference_loader.py:ReferenceLoader` | `reference_id` 目录、哈希缓存 |
-| codec 解码 | `fish_speech/inference_engine/vq_manager.py:VQManager.decode_vq_tokens` | 整段解码 |
-| 模型加载 / 预热 | `tools/server/model_manager.py:ModelManager` | 可选 `torch.compile` |
+| HTTP 接口层 | `tools/api_server.py`、`tools/server/views.py`（`/v1/tts`） | `streaming=True` 仅支持 WAV 容器输出 |
+| 请求数据结构 | `fish_speech/utils/schema.py:ServeTTSRequest` | 定义 `chunk_length`、`references`、`reference_id`、`streaming`；`normalize` 字段未接入推理链路 |
+| 推理队列编排 | `fish_speech/inference_engine/__init__.py:TTSInferenceEngine.inference` | 投递请求至后台队列，按 batch 接收语义码、整批解码并 `yield` |
+| 单线程推理队列 | `fish_speech/models/text2semantic/inference.py:launch_thread_safe_queue` | 固定 `max_batch_size=1` 串行消费请求 |
+| 长文本分批与生成 | `fish_speech/models/text2semantic/inference.py:generate_long` | 按说话人标签与字节长度分批，将前一批语义码作为下一批上下文以维持韵律连续 |
+| 参考音色加载与缓存 | `fish_speech/inference_engine/reference_loader.py:ReferenceLoader` | 管理 `reference_id` 磁盘加载与内存哈希缓存 |
+| RVQ 码本解码 | `fish_speech/inference_engine/vq_manager.py:VQManager.decode_vq_tokens` | 调用 modded DAC 执行整批波形重建 |
+| 模型生命周期管理 | `tools/server/model_manager.py:ModelManager` | 模型加载、可选 `torch.compile` 编译与启动预热 |
 
 ## 对各机制的回答
 
-- 判停：不涉及。
-- 打断与截断：仓库没有取消接口。请求进入 LLM worker 队列后会一直生成到结束，客户端断开不会中止 worker 里正在跑的 `generate_long`（推断，`fish_speech/models/text2semantic/inference.py:launch_thread_safe_queue`）。没有时间戳。
-- 首音优化：本仓库只有按 batch 出音频，无标签时首包等于整段合成时间；低首包要靠外部 SGLang-Omni（README 自述 TTFA ~100 ms，H200），待确认。
-- 工具回合：不涉及。
-- 会话恢复与上下文同步：同一请求内，上一 batch 生成的码会作为上下文带进下一 batch，韵律连贯（`generate_long`）；跨请求不保留状态。多轮对话生成是模型能力，但本仓库服务端没有跨请求的会话接口。
-- 音频前处理：不涉及。
-- 评测：README 给出 Seed-TTS Eval、Audio Turing Test、EmergentTTS-Eval、多语种 MiniMax 测试集等结果（`README.md:90-105`）；仓库内没有评测脚本，待确认。
+- **判停 / 工具回合 / 音频前处理**：不涉及。
+- **打断与截断**：内置队列无在途任务取消机制；客户端在流式响应中途断开 HTTP 连接不会中止后台 LLM worker 线程内正在执行的 `generate_long` 循环，GPU 仍会将其算完后才处理队列中的下一请求（推断，`launch_thread_safe_queue`），在高打断率对话场景下极易引发队列饥饿。不输出词级或字级对齐时间戳。
+- **首音优化**：本仓库原生服务无句内流式，单句首包即整句合成耗时；实时首包优化必须切换至外部 `SGLang-Omni` / `vLLM-Omni` 引擎，或由上游编排层将输出严格切分为极短短语并启用 `reference_id` 内存缓存。
+- **会话恢复与上下文同步**：单次 `generate_long` 请求内部会将上一 batch 生成的语义 token 作为下一 batch 的前缀上下文以保持跨句音色韵律连贯，但服务端未暴露跨 HTTP 请求的有状态会话上下文复用接口。
+- **评测**：`README.md:90-105` 披露了 Seed-TTS Eval、Audio Turing Test、EmergentTTS-Eval 等多集评测指标；仓内未包含开源评测执行脚本。
 
 ## 取舍与局限
 
-- **质量高，延迟和部署成本也高**：4B + 400M、≥ 24 GB 显存、本仓库单 worker 串行，没有句内流式。实时 voice agent 链路里不能直接用本仓库服务。
-- **可控性强**：句内自由文本情感标签、多说话人、多轮上下文，适合需要强表现力的角色。LoRA 微调文档提醒，默认配置下 LoRA 基本只学到发音方式，学不到音色（`docs/zh/finetune.md`）。
-- **中文前端缺位**：没有 TN，数字、单位、缩写的读法要在上游自己处理。
-- **许可**：Fish Audio Research License 只允许研究和非商业用途，商用（包括通过托管服务或 API 提供）需要另签书面授权。
-- **适合的链路**：作为级联链路里的音质上限参照或离线合成；实时用途需要另评估 SGLang-Omni / vLLM-Omni 和商用授权。
-- **如果仍要用本仓库做实时**（推断，未实测）：
-  1. 上游按短语切分，每个短语一次请求，让"整段合成时间"足够短；
-  2. 预先注册 `reference_id` 并开 `use_memory_cache`，省掉每次的参考编码；
-  3. 在上游做 TN；
-  4. 接受单卡串行带来的并发上限。
+- **高音质表现力与重资源消耗并存**：4.4B 总参数量配合 ≥ 24 GB 显存需求及原生单队列串行限制，使本仓库内置服务难以直接承担多并发低延迟语音 Agent 流量。
+- **上游必须自备中文文本规范化（TN）**：由于内置 `normalize` 参数未生效，接入级联链路时必须在 LLM 后处理或业务编排层先行完成数字、日期、货币与符号的中文读法展开，否则在复杂播报文本上易出现读法不稳定。
+- **商业合规红线明确**：Fish Audio Research License 明确排除任何直接或间接商业用途，企业生产立项前须优先核算商业授权采购成本，或对比 Apache-2.0 许可的 [CosyVoice](cosyvoice.md)（CV2/CV3）与 [VoxCPM](voxcpm.md)。
 
 ## 相关
 

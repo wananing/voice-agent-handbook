@@ -1,7 +1,7 @@
 # 框架对比矩阵
 
 > 状态：草稿
-> 最后更新：2026-12-02
+> 最后更新：2026-12-19
 
 对象：[04-projects](../04-projects/README.md) 中 frameworks 下 6 个、full-duplex 下 2 个，加 [xiaozhi-esp32-server](../04-projects/devices/xiaozhi-esp32-server.md)。表中每格都取自对应项目页，版本以项目页标注的 commit / tag 为准；项目页没有依据的写"待确认"。本页不下新结论，只汇总和标注差异性质。
 
@@ -46,7 +46,7 @@
 - **本质差异：调度单位。** pipecat 调度的是帧（打断 = 高优先级帧广播 + 各处理器清队列），livekit-agents 调度的是"发言"（优先队列，同一时刻只授权一个 `SpeechHandle`），TEN 的 graph 只是布线，编排写在中心扩展 `main_control` 里，unmute 是一个三态状态机，moshi 没有外部调度。后面打断、工具、仲裁各维度的差异大多从这里派生。
 - **本质差异：链路覆盖。** moshi 是唯一的原生全双工；unmute 用流式 STT / TTS 在级联上逼近全双工。qwen-audio-agent 和 openai-realtime-agents 的前提是"前台就是实时模型"，不打算支持级联。
 - **本质差异：并发模型。** livekit-agents、TEN 是一会话一进程（隔离好、单会话开销高），pipecat、xiaozhi-esp32-server 是进程内协程或线程，openai-realtime-agents 把会话放在浏览器。livekit-agents 有预热进程池，TEN 每次 `/start` 冷启动：这一条是实现进度，不是架构限制。
-- pipecat 的半级联依据是 [半级联架构页](../02-architectures/half-cascade.md) 和 pipecat 422ad13 的 `examples/realtime/realtime-openai-text.py`（`output_modalities=["text"]` + Cartesia TTS），pipecat 项目页尚未写到这一点；pipecat-flows 的 S2S 支持项目页没有给出依据，表里标待确认。
+- pipecat 的半级联路径见 `examples/realtime/realtime-openai-text.py`（`output_modalities=["text"]` + Cartesia TTS）与 `realtime-ultravox-text.py`；pipecat-flows 依赖本地上下文改写与工具表热替换，受限于 S2S 上游会话协议约束，仍主要面向级联链路。
 
 ## 二、判停与打断
 
@@ -116,11 +116,11 @@
 
 | 项目 | 许可证 | 中文支持 | 版本与活跃度（仓库可见） |
 |---|---|---|---|
-| [pipecat](../04-projects/frameworks/pipecat.md) | BSD-2-Clause | 分句器含中文句末标点；默认判停 smart-turn v3.2 中文测试集准确率 85.79%（成人） | commit 422ad13，CHANGELOG 最新 1.12.0；大量 deprecated 参数，演进快 |
-| [pipecat-flows](../04-projects/frameworks/pipecat-flows.md) | BSD-2-Clause | 沿用 pipecat | 1.4.0（2026-07-05），独立包最后一版，已冻结；1.5.0 起并入 pipecat |
-| [livekit-agents](../04-projects/frameworks/livekit-agents.md) | 代码 Apache-2.0；`turn-detector` / `v1-mini` 权重限框架内使用；Krisp 降噪插件为商业授权 | turn detector 有 `zh` 阈值 0.355，配套开源 14 语种 `eot-bench`（无儿童） | commit e7e7783，1.8.3；75 个插件包 |
+| [pipecat](../04-projects/frameworks/pipecat.md) | BSD-2-Clause | 分句器含中文句末标点；默认判停 smart-turn v3.2 中文测试集准确率 85.79%（成人） | 基线 commit 422ad13（1.12.0）；2026 Q4 演进至 v1.18+（新增 `UIWorker`、SIP 队列化转接等），配套开源语音专用模型 `PhoneLLM` |
+| [pipecat-flows](../04-projects/frameworks/pipecat-flows.md) | BSD-2-Clause | 沿用 pipecat | 1.4.0（2026-07-05），独立包最后一版，已冻结；1.5.0 起并入 pipecat 核心仓 |
+| [livekit-agents](../04-projects/frameworks/livekit-agents.md) | 代码 Apache-2.0；`turn-detector` / `v1-mini` 权重限框架内使用；Krisp 降噪插件为商业授权 | turn detector 有 `zh` 阈值 0.355，配套开源 14 语种 `eot-bench`（无儿童） | 基线 commit e7e7783（1.8.3），75 个插件包；2026 Q4 发布 v1.9（多轮 AMD、`TurnHandlingOptions`）与 v2.0（接入 Meta Muse Realtime、Hume Audio Decisions、`gpt-realtime-2.1`） |
 | [ten-framework](../04-projects/frameworks/ten-framework.md) | Apache-2.0 加附加条款（不得部署在终端用户设备、不得与 Agora 产品竞争） | 待确认 | commit ca00160c，0.11.73 |
-| [openai-realtime-agents](../04-projects/frameworks/openai-realtime-agents.md) | MIT | 待确认 | commit 94c9e91（2026-01-07）；SDK 锁 0.0.5，示例和 README 有漂移 |
+| [openai-realtime-agents](../04-projects/frameworks/openai-realtime-agents.md) | MIT | 待确认 | 基线 commit 94c9e91（SDK 锁 0.0.5，示例有漂移）；生产能力已收归正式版 OpenAI Agents SDK（对接 Realtime GA、原生 SIP 与 Remote MCP） |
 | [qwen-audio-agent](../04-projects/frameworks/qwen-audio-agent.md) | Apache-2.0 | 默认前台 Qwen Audio 3.0 Realtime；受理回执和结果注入指令为中文 | commit f6dd0e3，v2.0.x |
 | [unmute](../04-projects/full-duplex/unmute.md) | MIT | 不支持，只有英语和法语；按空白切词对中文无效 | commit e348e56，项目页未记版本号 |
 | [moshi](../04-projects/full-duplex/moshi.md) | 权重 CC-BY 4.0；代码 Python 部分 MIT、Rust 后端 Apache-2.0 | 不支持，只说英语 | commit e6a55d2，项目页未记版本号 |

@@ -1,270 +1,195 @@
 # livekit-agents
 
 > 仓库：https://github.com/livekit/agents
-> 许可：代码 Apache-2.0；`turn-detector` 与本地 `v1-mini` 判停权重为 LiveKit Model License（仅限配合 LiveKit Agents 使用，禁止独立拆出）；Krisp 降噪插件为商业授权
-> 分析基于：commit e7e7783（`livekit-agents` 1.8.3）
+> 许可：代码 Apache-2.0；`turn-detector` 与本地 `v1-mini` 判停权重适用 LiveKit Model License（仅限配合 LiveKit Agents 运行时使用，禁止独立拆出）；Krisp 降噪插件为商业授权
+> 分析基于：commit e7e7783（`livekit-agents` 1.8.3）；文末附 2026 Q4（v1.9 与 v2.0）演进核实
 > 状态：草稿
-> 最后更新：2026-12-02
+> 最后更新：2026-12-19
 
-下文路径默认相对 `livekit-agents/livekit/agents/`，插件路径相对 `livekit-plugins/`。标"推断"的是按代码路径推出、没有跑过的结论。
+下文代码路径默认相对 `livekit-agents/livekit/agents/`，插件路径相对 `livekit-plugins/`。标注“推断”的结论由静态代码路径推导得出，未经运行期实测。
 
 ## 定位
 
-LiveKit Agents 是一个 Python 语音 agent 运行时。agent 进程以参与者身份加入 LiveKit 房间（WebRTC），在服务端完成"听、判停、生成、说、被打断"的全过程。它面向两类人：一是要在 LiveKit 上做语音或电话（SIP）agent 的团队；二是想要一个已经把判停、打断、工具回合、实时模型封装都做好的运行时，自己只写 Agent 逻辑的人。
+LiveKit Agents 是面向生产部署的 Python 实时语音与多模态 Agent 运行时。Agent 进程以 WebRTC 参与者身份加入 LiveKit 房间，在服务端集中完成音频接收、判停、模型推理、语音合成播报与打断仲裁。目标场景涵盖基于 LiveKit 媒体网与 SIP 语音网关的电话/语音助手，以及需要开箱即用的回合控制、工具编排与实时模型封装的业务系统。
 
-和同类项目比，它有三个特点：
+与同类开源框架的核心差异：
 
-- **一个会话、两条执行路径**。级联（STT + 文本 `llm.LLM` + TTS）和实时模型（`llm.RealtimeModel`，例如 OpenAI Realtime、Gemini Live）共用同一套 `AgentSession` / `Agent` / 工具 / 打断 API。第三类 `llm.DuplexModel`（GPT-Live）在进入会话时被 `DuplexRealtimeAdapter` 包成 RealtimeModel（`voice/agent_session.py:AgentSession.__init__`），所以运行期实际只有两条路径。
-- **以"发言"为调度单位**。核心是 `SpeechHandle` 加优先队列：同一时刻只授权一个发言出声，工具、打断、`say()` 都围绕它展开。[pipecat](pipecat.md) 以帧管道为核心，两者在这一点上分道。
-- **组件最全**。仓库里有 75 个 `livekit-plugins-*` 包（STT / TTS / LLM / 实时模型 / 数字人 / 降噪），自带语义判停模型、自适应打断模型、按用户停顿习惯学习的动态端点，还有进程池式的部署模型和测试、judge、仿真工具。
+- **单一会话抽象统合两条执行路径**。级联路径（STT + 文本 `llm.LLM` + TTS）与端到端实时模型路径（`llm.RealtimeModel`，如 OpenAI Realtime、Gemini Live）共享同一套 `AgentSession` / `Agent` / 工具 / 打断 API。第三类 `llm.DuplexModel`（GPT-Live）在会话初始化时由 `DuplexRealtimeAdapter` 封装为 `RealtimeModel`（`voice/agent_session.py:AgentSession.__init__`），因此运行期实际仅维护两条执行路径。
+- **以“发言句柄（`SpeechHandle`）”作为核心调度单位**。通过 `SpeechHandle` 配合优先级队列串行授权，同一时刻仅允许一个发言占用输出通道，工具执行、打断与主动播报 `say()` 均围绕发言句柄协同；这一点与 [pipecat](pipecat.md) 的帧级流水线广播模型形成鲜明对比。
+- **插件生态与配套基础设施完整**。仓库内置 75 个 `livekit-plugins-*` 适配包（覆盖 STT、TTS、文本 LLM、实时模型、数字人及降噪），提供自研语义判停模型、自适应打断检测器、按用户停顿习惯动态调节的端点控制器，以及基于预热进程池的生产派单模型与对话评测套件。
 
-代价是绑定 LiveKit 的传输和部署形态（房间、worker 派单），以及代码量大：仅 `voice/agent_activity.py` 就有五千多行。
+主要约束在于传输与作业调度深度绑定 LiveKit 房间协议及 Worker 派单架构，且核心状态机复杂度较高（仅 `voice/agent_activity.py` 单文件即超过五千行）。
 
 ## 整体架构
 
 ```
 LiveKit 房间 (WebRTC)
-  │ 用户音轨
+  │ 用户上行音轨
   ▼
 room_io 输入（_ParticipantAudioInputStream：降噪帧处理器 / AGC）
   │
   ▼
-AgentSession ── 当前 Agent 对应一个 AgentActivity
+AgentSession ── 当前活跃 Agent 对应一个 AgentActivity
   │
   ├─ AudioRecognition：VAD → STT → 判停（turn detector + endpointing）
-  │       ├─ on_preemptive_generation（转写未定稿，先跑 LLM，仅级联）
+  │       ├─ on_preemptive_generation（转写未定稿时提前启动 LLM 推理，仅限级联）
   │       └─ on_end_of_turn ──► _user_turn_completed_impl ──► _generate_reply
   │
-  ├─ 级联：_pipeline_reply_task
+  ├─ 级联路径：_pipeline_reply_task
   │       llm_node 流 ─┬─ 文本 → tts_node → 播放
-  │                    └─ function call → perform_tool_executions（与播放并行）
-  │       播完且工具完成 → 需要回复则再起一轮
+  │                    └─ function call → perform_tool_executions（与前导播放并行）
+  │       播放完毕且工具收口 → 若需续答则开启下一轮推理
   │
-  ├─ 实时模型：_realtime_reply_task / _realtime_generation_task
-  │       RealtimeSession 的 message_stream（音频或文本）→ 播放
-  │       function_stream → 工具 → update_chat_ctx 回传 → 需要回复则 generate_reply
+  ├─ 实时模型路径：_realtime_reply_task / _realtime_generation_task
+  │       RealtimeSession.message_stream（音频或文本）→ 播放
+  │       function_stream → 工具执行 → update_chat_ctx 回传 → 按需触发 generate_reply
   │
-  └─ 调度：_schedule_speech 优先队列 + _scheduling_task，同一时刻只授权一个 SpeechHandle
+  └─ 发言仲裁：_schedule_speech 优先队列 + _scheduling_task，同一时刻仅授权一个 SpeechHandle
   ▼
-room_io 输出（AudioSource）→ 房间
+room_io 输出（AudioSource）→ LiveKit 房间
 ```
 
 **核心抽象**
 
 | 抽象 | 位置 | 作用 |
 |---|---|---|
-| `AgentSession` | `voice/agent_session.py:AgentSession` | 会话对象。持有 stt / vad / llm / tts / turn_detection 等组件和会话级选项，对外暴露 `say()`、`generate_reply()`、`interrupt()`、`run()` |
-| `Agent` / `AgentTask` | `voice/agent.py:Agent`、`AgentTask` | 一个"角色"：instructions、tools、chat_ctx，以及可覆盖的 `stt_node` / `llm_node` / `tts_node` / `realtime_audio_output_node` / `on_user_turn_completed`。工具返回另一个 Agent 即为 handoff |
-| `AgentActivity` | `voice/agent_activity.py:AgentActivity` | 一个 Agent 在运行期的实体：语音调度队列、打断、两条回复路径。实现 `RecognitionHooks` |
-| `AudioRecognition` | `voice/audio_recognition.py:AudioRecognition` | VAD、STT、判停的汇合点，产出 end-of-turn 和抢先生成事件 |
-| `SpeechHandle` | `voice/speech_handle.py:SpeechHandle` | "一次发言"的句柄。优先级 LOW 0 / NORMAL 5 / HIGH 10，可打断、可 await；一次发言可以跨多步（LLM → 工具 → LLM） |
-| `RunContext` | `voice/events.py:RunContext` | 工具函数拿到的上下文：`update()`、`with_filler()`、`wait_for_playout()`、`disallow_interruptions()`、`foreground()` |
-| `_ToolExecutor` | `voice/tool_executor.py:_ToolExecutor` | 在途工具的生命周期：去重、取消、异步回帖 |
-| `RealtimeModel` / `RealtimeSession` / `RealtimeCapabilities` | `llm/realtime.py` | 实时模型的抽象接口和能力声明 |
+| `AgentSession` | `voice/agent_session.py:AgentSession` | 会话顶层容器，持有 `stt` / `vad` / `llm` / `tts` / `turn_detection` 等组件实例与会话级参数，对外暴露 `say()`、`generate_reply()`、`interrupt()`、`run()` |
+| `Agent` / `AgentTask` | `voice/agent.py:Agent`、`AgentTask` | 业务角色定义：封装 `instructions`、`tools`、`chat_ctx` 及可重载的 `stt_node` / `llm_node` / `tts_node` / `realtime_audio_output_node` / `on_user_turn_completed`；工具函数返回新 `Agent` 实例即触发角色交接（handoff） |
+| `AgentActivity` | `voice/agent_activity.py:AgentActivity` | `Agent` 的运行期执行实体，承载发言调度队列、打断状态机与两条回复路径，实现 `RecognitionHooks` |
+| `AudioRecognition` | `voice/audio_recognition.py:AudioRecognition` | 汇合 VAD、STT 与语义判停信号，向上层产出回合结束（end-of-turn）与抢先生成事件 |
+| `SpeechHandle` | `voice/speech_handle.py:SpeechHandle` | 单次发言生命周期句柄，设 `LOW=0` / `NORMAL=5` / `HIGH=10` 三档优先级，支持打断与 `await` 等待，单次句柄可跨越“LLM → 工具 → LLM”多步回合 |
+| `RunContext` | `voice/events.py:RunContext` | 注入工具执行函数的运行上下文，提供 `update()`、`with_filler()`、`wait_for_playout()`、`disallow_interruptions()`、`foreground()` 等原语 |
+| `_ToolExecutor` | `voice/tool_executor.py:_ToolExecutor` | 管理在途工具调用的去重、取消与后台异步结果回帖 |
+| `RealtimeModel` / `RealtimeSession` / `RealtimeCapabilities` | `llm/realtime.py` | 端到端实时模型统一接口与上游能力位声明结构 |
 
-**两条路径怎么统一。** 分流点在 `voice/agent_activity.py:AgentActivity._generate_reply`：`self.llm` 是 `llm.RealtimeModel` 就走 `_realtime_reply_task`，是 `llm.LLM` 就走 `_pipeline_reply_task`。两条路径共享以下东西：
+**双路径统一与分流机制**：`voice/agent_activity.py:AgentActivity._generate_reply` 依据 `self.llm` 的类型选择 `_realtime_reply_task`（`llm.RealtimeModel`）或 `_pipeline_reply_task`（`llm.LLM`）。两条路径共用 `SpeechHandle` 优先级调度、工具执行引擎（`voice/generation.py:perform_tool_executions`）、播放进度跟踪与已播文本回写（`voice/generation.py:forward_generation`）以及本地 `ChatContext`。核心差异集中于上下文同步方式（级联路径每轮发送全量 `chat_ctx`，实时路径需与有状态上游增量同步）与判停控制权归属。不同厂商实时模型的行为差异通过插件声明 `RealtimeCapabilities`（`llm/realtime.py:RealtimeCapabilities`）驱动，不依赖按厂商名称硬编码分支；核心能力位包括 `message_truncation`、`turn_detection`、`can_disable_turn_detection`、`auto_tool_reply_generation`、`audio_output`、`mutable_chat_context`、`mutable_instructions`、`mutable_tools`、`per_response_tool_choice` 与 `supports_say`。
 
-- `SpeechHandle` 调度；
-- 工具执行（`voice/generation.py:perform_tool_executions`）；
-- 播放与"已播文本"回写（`voice/generation.py:forward_generation`）；
-- 本地 `ChatContext`。
-
-差异集中在两处。一是上下文怎么送到模型：级联每轮把完整 chat_ctx 发给 LLM；实时模型要和上游会话同步。二是谁来判停（见下文）。实时模型之间的行为差异不靠按厂商名分支，而是由插件声明 `RealtimeCapabilities`（`llm/realtime.py:RealtimeCapabilities`），框架据此决定行为。主要字段：`message_truncation`、`turn_detection`、`can_disable_turn_detection`、`auto_tool_reply_generation`、`audio_output`、`mutable_chat_context`、`mutable_instructions`、`mutable_tools`、`per_response_tool_choice`、`supports_say`。
-
-**进程模型**：worker 管一个预热进程池，一个进程只跑一个 job（会话），`ipc/job_proc_executor.py:ProcJobExecutor.launch_job` 里有 "process already has a running job" 的检查。接单依据是 CPU 负载：`worker.py:_DefaultLoadCalc` 做滑动平均，生产默认阈值 `load_threshold=0.7`（`worker.py:ServerOptions`）。`num_idle_processes` 个空闲进程会提前跑好 `prewarm_fnc`（典型是加载 VAD 模型）。turn detector 这类本地推理放在 worker 级的共享推理进程里，同一 worker 的所有 job 共用。
+**进程与并发模型**：Worker 守护进程管理一个预热子进程池，遵循“一会话一子进程”隔离策略，`ipc/job_proc_executor.py:ProcJobExecutor.launch_job` 显式校验单进程不重复承载运行中作业。派单准入依据宿主 CPU 负载滑动均值（`worker.py:_DefaultLoadCalc`，生产默认阈值 `load_threshold=0.7`，见 `worker.py:ServerOptions`）。`num_idle_processes` 个空闲子进程预先执行 `prewarm_fnc`（通常用于预加载 Silero VAD 等模型）；语义判停等重型本地推理则集中托管于 Worker 级共享推理进程，供同一节点上的所有会话子进程复用。
 
 ## 关键代码路径
 
 | 功能 | 入口 | 说明 |
 |---|---|---|
-| 会话启动、组件装配 | `voice/agent_session.py:AgentSession.start` | DuplexModel 在 `__init__` 里被包成 RealtimeModel |
-| 回复分流 | `voice/agent_activity.py:AgentActivity._generate_reply` | 按 `self.llm` 类型选级联或实时路径 |
-| 语音调度 | `voice/agent_activity.py:AgentActivity._schedule_speech` / `_scheduling_task` | 优先队列加串行授权 |
-| 判停 | `voice/audio_recognition.py:AudioRecognition._run_eou_detection` | VAD 静音后查 turn detector，按概率在 min/max delay 之间选择等待时长 |
-| 端点参数 | `voice/turn.py:EndpointingOptions`、`voice/endpointing.py:DynamicEndpointing` | 默认 min 0.5 s / max 3.0 s；接流式检测器时为 0.3 / 2.5 |
-| 语义判停模型 | `inference/eot/detector.py:TurnDetector` | 新版，只用音频；旧插件 `livekit-plugins-turn-detector` 已废弃 |
-| 实时模型是否保留服务端判停 | `voice/agent_activity.py:AgentActivity._resolve_rt_turn_detection_enabled` | 会话开始时决定一次 |
-| 抢先生成 | `voice/agent_activity.py:AgentActivity.on_preemptive_generation`；复用判断在 `_user_turn_completed_impl` | 仅级联 |
-| 级联一轮 | `voice/agent_activity.py:AgentActivity._pipeline_reply_task_impl` | LLM 流、TTS、工具并行 |
-| 实时一轮 | `voice/agent_activity.py:AgentActivity._realtime_generation_task_impl` | 消息流播放，工具结果回传，截断 |
-| 半级联 | `_realtime_generation_task_impl` 内的 `_process_one_message` | 消息无音频模态且配了 TTS 时，把文本 tee 给 TTS |
-| 打断入口 | `voice/agent_activity.py:AgentActivity.interrupt`、`_interrupt_by_audio_activity`、`_on_input_speech_started` | 本地 VAD / 自适应模型 / 服务端 speech_started 三个来源 |
-| 播放位置与已播文本 | `voice/generation.py:forward_generation` | 记录 `playback_position` 和 `synchronized_transcript` |
-| 工具执行 | `voice/generation.py:perform_tool_executions`、`make_tool_output` | `reply_required` 默认值在 `make_tool_output` 里定 |
-| 异步工具 | `voice/events.py:RunContext.update`、`voice/tool_executor.py:_ToolExecutor._deliver_reply` | 首次 update 即收口，结果等空闲再回帖 |
-| 工具里说话 | `voice/agent_session.py:AgentSession.say` → `AgentActivity.say` | 可传预合成音频，可选不进上下文 |
-| OpenAI Realtime 封装 | `llm/_realtime/openai.py:RealtimeSession` | 插件 `livekit-plugins-openai/.../realtime/realtime_model.py` 只是转导出 |
-| 上下文 diff | `llm/utils.py:compute_chat_ctx_diff` | 按 id 做 LCS |
-| 重连 | `llm/_realtime/openai.py:RealtimeSession._main_task` 内的 `_reconnect` | 重发配置，并逐条重放服务端镜像 |
-| 跨模型兜底 | `llm/realtime_fallback_adapter.py:RealtimeModelFallbackAdapter`（`_swap`、`restart_session`） | 用 agent 上下文重建新会话 |
-| 测试 | `voice/agent_session.py:AgentSession.run` → `voice/run_result.py:RunResult` | 文本驱动，带断言和 judge |
-| 整段 judge | `evals/judge.py`、`evals/evaluation.py:JudgeGroup` | 内置任务完成、工具使用、简洁等维度 |
+| 会话启动与组件装配 | `voice/agent_session.py:AgentSession.start` | `DuplexModel` 在 `__init__` 中封装为 `RealtimeModel` |
+| 回复路径分流 | `voice/agent_activity.py:AgentActivity._generate_reply` | 按 `self.llm` 类型分流至级联或实时任务 |
+| 发言优先级调度 | `voice/agent_activity.py:AgentActivity._schedule_speech` / `_scheduling_task` | 优先队列排序与串行出声授权 |
+| 判停评估主流程 | `voice/audio_recognition.py:AudioRecognition._run_eou_detection` | VAD 静音后查询判停器，按概率在 `min_delay` / `max_delay` 间选取等待窗口 |
+| 端点延迟与动态调节 | `voice/turn.py:EndpointingOptions`、`voice/endpointing.py:DynamicEndpointing` | 默认 `0.5 s / 3.0 s`；流式检测器下为 `0.3 s / 2.5 s` |
+| 声学语义判停器 | `inference/eot/detector.py:TurnDetector` | 新版纯音频判停接口；旧文本插件 `livekit-plugins-turn-detector` 已标记废弃 |
+| 实时模型判停权协商 | `voice/agent_activity.py:AgentActivity._resolve_rt_turn_detection_enabled` | 会话启动时一次性裁决服务端或客户端判停 |
+| 投机抢先生成 | `voice/agent_activity.py:AgentActivity.on_preemptive_generation`；复用校验位于 `_user_turn_completed_impl` | 仅在级联路径生效 |
+| 级联单轮执行 | `voice/agent_activity.py:AgentActivity._pipeline_reply_task_impl` | LLM 流式生成、TTS 合成与工具调用并行推进 |
+| 实时模型单轮执行 | `voice/agent_activity.py:AgentActivity._realtime_generation_task_impl` | 消费上游消息流播放、回传工具结果并执行打断截断 |
+| 半级联文本转语音 | `_realtime_generation_task_impl` 内的 `_process_one_message` | 上游仅输出文本模态且会话配置了 TTS 时，将文本流转发至 `tts_node` |
+| 打断触发入口 | `voice/agent_activity.py:AgentActivity.interrupt`、`_interrupt_by_audio_activity`、`_on_input_speech_started` | 汇合本地 VAD、自适应打断模型与服务端 `speech_started` 三路信号 |
+| 播放位置与文本同步 | `voice/generation.py:forward_generation` | 记录实际播放毫秒数 `playback_position` 与同步文本 `synchronized_transcript` |
+| 工具执行与回复判定 | `voice/generation.py:perform_tool_executions`、`make_tool_output` | `reply_required` 默认值由 `make_tool_output` 推导 |
+| 异步长耗时工具 | `voice/events.py:RunContext.update`、`voice/tool_executor.py:_ToolExecutor._deliver_reply` | 首次 `update` 即收口当前调用，最终结果待会话空闲时合并回帖 |
+| 主动播报 | `voice/agent_session.py:AgentSession.say` → `AgentActivity.say` | 支持传入预合成音频帧，可选是否写入对话上下文 |
+| OpenAI Realtime 核心会话 | `llm/_realtime/openai.py:RealtimeSession` | `livekit-plugins-openai` 下的同名模块仅做符号重导出 |
+| 上下文差分计算 | `llm/utils.py:compute_chat_ctx_diff` | 基于消息 `id` 的最长公共子序列（LCS）差分 |
+| OpenAI 会话断线重连 | `llm/_realtime/openai.py:RealtimeSession._main_task` 内的 `_reconnect` | 重发会话配置并逐条重放服务端上下文镜像 |
+| 跨模型故障转移适配器 | `llm/realtime_fallback_adapter.py:RealtimeModelFallbackAdapter`（`_swap`、`restart_session`） | 基于本地已截断上下文在备用模型上重建会话 |
+| 进程内单轮测试 | `voice/agent_session.py:AgentSession.run` → `voice/run_result.py:RunResult` | 文本注入驱动，内置事件结构断言与 LLM Judge |
+| 多维对话质量评估 | `evals/judge.py`、`evals/evaluation.py:JudgeGroup` | 内置任务完成度、工具调用准确性、简洁度等评估维度 |
 
 ## 对各机制的回答
 
 ### [判停](../../03-mechanisms/turn-detection.md)
 
-**级联的判停分三层。**
+**级联路径采用三层协同判停：**
 
-1. **VAD**：默认 Silero 插件，或新的 `inference.VAD`。它决定"用户什么时候开始、停止说话"。
-2. **turn detector**（可选）：VAD 判出说话结束后，`AudioRecognition._run_eou_detection` 向检测器要一个 end-of-turn 概率。概率低于该语言的 `unlikely_threshold` 时，等待时间从 `min_delay` 换成 `max_delay`（`voice/audio_recognition.py` 中 `_bounce_eou_task`）。等待期间用户再开口，这次等待作废。
-3. **端点等待**：`voice/turn.py:EndpointingOptions` 默认 `min_delay=0.5` / `max_delay=3.0`，接流式检测器时为 0.3 / 2.5。`mode="dynamic"` 时由 `voice/endpointing.py:DynamicEndpointing` 学习两类停顿，把 min_delay 往上抬，上限是 max_delay：一是同一用户两段话之间的停顿，二是刚判完停就被用户打断时的停顿。
+1. **VAD 层**：默认采用 Silero 插件或内置 `inference.VAD`，负责切分语音起止边界。
+2. **语义判停器（可选）**：VAD 判定语音停止后，`AudioRecognition._run_eou_detection` 请求判停器输出回合结束概率；若概率低于对应语种的 `unlikely_threshold`，端点等待时长由 `min_delay` 切换为 `max_delay`（`voice/audio_recognition.py` 中的 `_bounce_eou_task`）；等待窗口内用户再次开口则当次计时作废。
+3. **端点等待层**：`voice/turn.py:EndpointingOptions` 默认 `min_delay=0.5 s`、`max_delay=3.0 s`（接入流式检测器时降至 `0.3 s` / `2.5 s`）。设为 `mode="dynamic"` 时，`voice/endpointing.py:DynamicEndpointing` 根据该用户历史句间停顿以及“刚判停即被用户继续说话打断”的样本在线上调 `min_delay`（上限为 `max_delay`）。
 
-配置了 STT 时，EOU 检测要等拿到 final 转写才跑：`AudioRecognition._run_eou_detection` 在还没有 final 转写（`_audio_transcript` 为空）时直接返回，等 final 转写到达且用户已不在说话时再以 `trigger="stt"` 触发。手动 `commit_user_turn()` 时，若最近 0.5 s 内没收到 final，会等 final 最多 `transcript_timeout=2.0` s，超时就把 interim 当 final 用；音频输入已断开时还会先向 STT 灌 `stt_flush_duration=2.0` s 的静音冲刷（`voice/audio_recognition.py:AudioRecognition._commit_user_turn`，默认值见 `AgentSession.commit_user_turn`）。
+接入 STT 时，EOU 评估需等待定稿（final）转写到达：若 `_audio_transcript` 仍为空，`_run_eou_detection` 直接返回，待定稿转写抵达且用户处于静音态时再以 `trigger="stt"` 重新触发。手动调用 `commit_user_turn()` 时，若最近 0.5 s 内未收到定稿转写，最多等待 `transcript_timeout=2.0 s`，超时则将临时（interim）转写降级作为定稿提交；若音频流已关闭，还会先向 STT 注入 `stt_flush_duration=2.0 s` 静音帧冲刷尾字（`voice/audio_recognition.py:AudioRecognition._commit_user_turn`）。
 
-**turn detector 有新旧两代。**
+**两代语义判停模型对比：**
 
-- **旧插件** `livekit-plugins-turn-detector`（`english` / `multilingual`）是文本模型，输入最近 6 轮对话、最多 128 token（`turn_detector/base.py` 的 `MAX_HISTORY_TURNS` / `MAX_HISTORY_TOKENS`），用 ONNX 在共享推理进程里跑。`__init__.py` 里已经标为 deprecated。
-- **新版** `inference/eot/detector.py:TurnDetector`。`v1` 走云端，`v1-mini` 走本地。本地版常驻约 108 MB，只吃最后 1.2 s 的 16 kHz 音频（`inference/eot/transports.py:_CLIENT_BUFFER_SECONDS`）。各语言阈值见 `inference/eot/languages.py:LOCAL_LANGUAGES`，其中 `zh: 0.355`。
-- LiveKit 另在独立仓库 `livekit/eot-bench`（Apache-2.0）与 `livekit/eot-bench-data` 公布了覆盖 14 语种（含中文，不含儿童语音）的判停基准；注意 `turn-detector` 与 `v1-mini` 权重受 LiveKit Model License 约束，禁止脱离 LiveKit Agents 框架使用。
+- **初代文本判停插件** `livekit-plugins-turn-detector`（`english` / `multilingual`）：以最近 6 轮对话文本（上限 128 token，见 `turn_detector/base.py`）作为输入，通过 ONNX 在共享推理进程中运行，现已在 `__init__.py` 中标记废弃。
+- **新一代纯音频判停器** `inference/eot/detector.py:TurnDetector`：`v1` 运行于云端，`v1-mini` 运行于本地（常驻内存约 108 MB），仅截取末尾 1.2 s 的 16 kHz 音频（`inference/eot/transports.py:_CLIENT_BUFFER_SECONDS`）。多语种概率阈值定义于 `inference/eot/languages.py:LOCAL_LANGUAGES`，其中中文 `zh` 阈值为 `0.355`。
+- LiveKit 在独立仓库 `livekit/eot-bench`（Apache-2.0）与 `livekit/eot-bench-data` 开源了覆盖 14 个语种（含中文，不含儿童语音）的判停评测集；但 `turn-detector` 与 `v1-mini` 模型权重受 LiveKit Model License 约束，禁止脱离 LiveKit Agents 框架独立部署。
 
-**`turn_detection` 模式**：`voice/turn.py:TurnDetectionMode` 取 `"stt"`、`"vad"`、`"realtime_llm"`、`"manual"`，或者一个检测器对象。不传时按 realtime_llm → vad → stt → manual 的顺序自动选。`"manual"` 配合 `AgentSession.commit_user_turn()` / `clear_user_turn()`，可以做按键说话。
+**`turn_detection` 模式选择**：`voice/turn.py:TurnDetectionMode` 支持 `"stt"`、`"vad"`、`"realtime_llm"`、`"manual"` 或自定义检测器实例；未显式指定时按 `realtime_llm → vad → stt → manual` 优先级自动推断。`"manual"` 模式配合 `AgentSession.commit_user_turn()` / `clear_user_turn()` 可直接支撑硬件按键说话（PTT）。
 
-**实时模型能不能外置判停：能，但取决于上游与插件实现。**
+**实时模型外置判停的约束条件**：
 
-- 判定在 `AgentActivity._resolve_rt_turn_detection_enabled`，会话开始时决定一次，运行中不能切换。
-- 只有上游声明了 `can_disable_turn_detection`，并且用户显式配了 VAD 加 turn detector（或 `"vad"` 模式、自适应打断），或者用了 `"manual"`，才会关掉服务端判停。关掉的方式是建会话时传 `turn_detection_disabled=True`（`llm/_realtime/openai.py:RealtimeModel.session`）。
-- OpenAI 插件还支持一种"半关闭"：`create_response=False` 时，服务端仍然切段，但不自动回复，框架按客户端判停处理（`llm/_realtime/openai.py:_server_turn_taking_enabled`）。
-- Gemini、AWS、Ultravox 等插件声明不能关（注：Gemini Live 官方协议本身支持 `automaticActivityDetection.disabled=true` 配 `activityStart/End` 手动划窗，LiveKit 插件因自身管线尚未适配该机制而硬编码为 `False`，见 `livekit-plugins-google/.../realtime_api.py:452`）。对这类插件，客户端配置的检测器会被忽略，只打一条 warning（`AgentActivity._validate_turn_detection`）。
+- 裁决逻辑位于 `AgentActivity._resolve_rt_turn_detection_enabled`，在会话初始化时一次性固定，运行期不可动态切换。
+- 仅当上游插件声明 `can_disable_turn_detection=True`，且调用方显式配置了本地 VAD + 判停器（或指定 `"vad"` / `"manual"` 模式、自适应打断）时，框架才会在建连时传入 `turn_detection_disabled=True` 关闭服务端判停（`llm/_realtime/openai.py:RealtimeModel.session`）。
+- OpenAI 插件额外支持“服务端切段、客户端控回”的半关闭形态：设 `create_response=False` 时保留服务端 VAD 切段但禁止自动生成回复，改由框架按客户端判停策略决定触发时机（`llm/_realtime/openai.py:_server_turn_taking_enabled`）。
+- Gemini、AWS Nova Sonic、Ultravox 等插件在基线版本中均声明 `can_disable_turn_detection=False`（注：Gemini Live 官方协议本身支持 `automaticActivityDetection.disabled=true` 配合 `activityStart/End` 手动划窗，但 LiveKit 插件 `livekit-plugins-google/.../realtime_api.py:452` 尚未适配该路径而硬编码为 `False`）。在此类插件上配置的本地判停器将被忽略并输出一条告警日志（`AgentActivity._validate_turn_detection`）。
 
 ### [打断与截断](../../03-mechanisms/interruption.md)
 
-**触发**
+**打断信号源**：级联路径由本地 VAD 经 `AgentActivity._interrupt_by_audio_activity` 触发；实时模型在保留服务端判停时完全交由上游 `input_speech_started` 事件经 `AgentActivity._on_input_speech_started` 触发，期间直接屏蔽本地声学打断信号。
 
-- 级联：本地 VAD 检测到用户说话，走 `AgentActivity._interrupt_by_audio_activity`。
-- 实时模型开着服务端判停时：由服务端的 `input_speech_started` 触发，走 `AgentActivity._on_input_speech_started`。这时本地的音频打断被直接忽略（`_interrupt_by_audio_activity` 里检查 `_rt_turn_detection_enabled`）。
+**前置过滤与误打断恢复**（`voice/turn.py:InterruptionOptions`）：
 
-**门槛**（`voice/turn.py:InterruptionOptions`）
+- 基础门槛：持续发声时长 `min_duration=0.5 s`，以及可选的最小转写词数 `min_words`。
+- 两阶段暂停与误打断恢复（`false_interruption_timeout=2.0 s` + `resume_false_interruption=True`）：当底层输出通道支持暂停（`audio_output.can_pause`，判定见 `AgentActivity._pause_enabled`）时，声学触发仅先调用 `pause()` 挂起播放并记入 `_paused_speech`；直至拿到有效定稿转写或确认提交用户回合时，才由 `_cancel_speech_pause` 调用 `handle.interrupt(source="user_turn")` 正式终止发言。若用户停说后 2.0 s 内未形成有效回合（且在途判停亦未确认完成），则自动调用 `resume()` 恢复原播报并抛出 `agent_false_interruption` 事件（`_start_false_interruption_timer`）。输出不支持暂停时则直接执行硬打断。
+- 自适应打断分类：`mode="adaptive"` 启用 `inference/interruption.py:AdaptiveInterruptionDetector` 区分真实抢话与附和声、背景重叠人声。
+- 回声消除收敛保护：`aec_warmup_duration` 默认 3.0 s（`voice/agent_session.py:_DEFAULT_AEC_WARMUP_DURATION`），会话首次进入播报态时启动一次性保护窗口，屏蔽端侧 AEC 收敛前的自激回声误打断。
 
-- `min_duration=0.5`。
-- 可选 `min_words`：有 STT 时，要转写出足够的词才算打断。
-- `false_interruption_timeout=2.0` 加 `resume_false_interruption=True`：打断分两段。输出支持暂停（`audio_output.can_pause`，判定见 `AgentActivity._pause_enabled`）时，声学打断只 `pause()` 播放、把发言记进 `_paused_speech`，不真正打断（`_interrupt_by_audio_activity`）；拿到 final 转写或提交了要回复的用户回合，才由 `_cancel_speech_pause` 调 `handle.interrupt(source="user_turn")` 真正打断（`on_final_transcript`、`_user_turn_completed_task`）。用户说完（`on_end_of_speech`）起一个 2.0 s 计时器，到时没形成回合就 `resume()` 并发 `agent_false_interruption` 事件；若此时判停还在进行，等判停结果出来再决定（`_start_false_interruption_timer`，均在 `voice/agent_activity.py`）。输出不支持暂停时，声学打断直接 `interrupt()`。
-- `mode="adaptive"`：用 `inference/interruption.py:AdaptiveInterruptionDetector` 模型区分"真打断"和附和、重叠说话。
-- `aec_warmup_duration`：默认 3.0 s（`voice/agent_session.py:_DEFAULT_AEC_WARMUP_DURATION`）。会话第一次进入 speaking 时起一个一次性计时器（`AgentSession._update_agent_state`），期间忽略音频打断，等回声消除收敛（`_interrupt_by_audio_activity` 开头的检查）。
+**禁止打断控制**：支持会话级或单次播报级 `allow_interruptions=False`，以及工具执行期动态调用 `RunContext.disallow_interruptions()`；但在启用服务端自动判停的实时模型上无法阻止上游自行取消回复，`AgentActivity._generate_reply` 检测到该冲突配置时将直接抛出异常。
 
-**不可打断**
+**按播放位置精确截断**：
 
-- `allow_interruptions=False`，或在工具里调 `RunContext.disallow_interruptions()`。
-- 实时模型开着服务端判停时，`allow_interruptions=False` 不成立，因为服务端会自己取消回复。`AgentActivity._generate_reply` 遇到这种情况直接抛错。
-
-**按播放位置截断**
-
-- `voice/generation.py:forward_generation` 在打断时先 `clear_buffer()`，再等播放器回报。确实播出过本段帧的，记为 `partial`，同时记录 `playback_position` 和 `synchronized_transcript`；一帧都没播出的记为 `skipped`。
-- `synchronized_transcript` 默认是估算值：`use_tts_aligned_transcript` 默认关闭，文本和音频同步器按语速匀速推进，中文按单字切；显式开启 `use_tts_aligned_transcript=True` 且所接云 TTS 插件声明 `aligned_transcript=True`（ElevenLabs、Cartesia 等）时，才按 `TimedString` 词级时间戳推进（`voice/agent_session.py:482-485`、`voice/transcription/synchronizer.py:239-256`）。
-- 级联：本地 assistant 消息只写已转发的文本，并标 `interrupted=True`。
-- 实时模型：在 `_realtime_generation_task_impl` 里，`partial` 的消息调用 `rt_session.truncate(message_id, audio_end_ms=播放位置, audio_transcript=已播文本)`，前提是上游声明了 `message_truncation`。
-  - OpenAI 实现（`llm/_realtime/openai.py:RealtimeSession.truncate`）：音频模态发 `conversation.item.truncate`，播放位置为 0 时改发 `conversation.item.delete`；文本模态则用已播文本"删了再建"这条 item。
-  - `skipped` 的消息用 `update_chat_ctx(agent._chat_ctx)` 从服务端删掉。
-- OpenAI 插件在音频模态下 `truncate()` 不更新 `_remote_chat_ctx`，接收循环也没有处理 `conversation.item.truncated` 事件（`llm/_realtime/openai.py:998-1007, 1226-1240`），服务端镜像 `RemoteChatContext` 里保留的仍是未截断全文。`_reconnect` 重放镜像时会把未播完的回复按全文灌回上游（`RealtimeModelFallbackAdapter` 则用已截断的本地 `agent._chat_ctx` 新建会话）。
-- Gemini、AWS 不支持截断，只在本地改写 assistant 消息，上游保留完整回复。
+- `voice/generation.py:forward_generation` 在打断时先行清空发送缓冲（`clear_buffer()`）并等待播放器回报实际消费进度：已播出至少一帧的标记为 `partial`，同步记录 `playback_position` 与 `synchronized_transcript`；一帧未播出的标记为 `skipped`。
+- **文本对齐精度边界**：`use_tts_aligned_transcript` 默认关闭，此时 `synchronized_transcript` 由音频-文本同步器按平均语速线性估算（中文按单字匀速推进）；仅当显式开启 `use_tts_aligned_transcript=True` 且所接云端 TTS 插件声明 `aligned_transcript=True`（如 ElevenLabs、Cartesia）时，才按 `TimedString` 词级时间戳精确截断（`voice/agent_session.py:482-485`、`voice/transcription/synchronizer.py:239-256`）。
+- **上游截断同步**：级联路径直接将已播文本写入本地 assistant 消息并标记 `interrupted=True`。实时模型路径下，若上游声明 `message_truncation=True`，对 `partial` 消息调用 `rt_session.truncate(message_id, audio_end_ms=播放位置, audio_transcript=已播文本)`（OpenAI 插件在音频模态下发送 `conversation.item.truncate`，播放位置为 0 时改发 `conversation.item.delete`；文本模态下通过删除并重建该条目写入已播文本），对 `skipped` 消息通过 `update_chat_ctx` 从服务端移除。
+- **重连镜像未同步截断的缺陷**：OpenAI 插件在音频模态下调用 `truncate()` 时未同步裁剪本地维护的服务端镜像 `_remote_chat_ctx`，接收循环亦未消费 `conversation.item.truncated` 事件（`llm/_realtime/openai.py:998-1007, 1226-1240`）。一旦触发内置 `_reconnect` 重放 `_remote_chat_ctx`，此前被打断的回复将以未截断全文重新注入上游；而跨模型故障转移适配器 `RealtimeModelFallbackAdapter` 基于本地已截断的 `agent._chat_ctx` 重建会话，不受该问题影响。Gemini 与 AWS Nova Sonic 不支持服务端截断，仅更新本地历史。
 
 ### [首音优化](../../03-mechanisms/first-audio.md)
 
-- **抢先生成（preemptive generation），默认开启，仅级联。**
-  - 触发：STT 给出 preflight 转写，或者 final 转写到达时判停还没完成，都会进 `AgentActivity.on_preemptive_generation`。它用当前转写调 `_generate_reply(..., schedule_speech=False)`：LLM 立即开跑，但发言不入队。
-  - 采用：判停后在 `_user_turn_completed_impl` 里检查四个条件，转写等价（`_transcripts_equivalent`，忽略大小写和标点）、`on_user_turn_completed` 之后的 chat_ctx 等价、tools 相同、tool_choice 相同。全部满足就直接调度这次抢跑的结果，否则丢弃。
-  - 默认只抢跑 LLM，`preemptive_tts=True` 时连 TTS 也抢跑。工具在发言被授权之后才执行（`_pipeline_reply_task_impl` 注释 "start to execute tools (only after play())"），所以抢跑没有副作用。
-  - 上限：`max_speech_duration=10 s`，`max_retries=3`（`voice/turn.py:PreemptiveGenerationOptions`）。
-  - 实时模型路径直接 return：`on_preemptive_generation` 里有 `not isinstance(self.llm, llm.LLM)` 的检查。
-- 判停侧的手段：接流式检测器时 `min_delay` 降到 0.3 s；新检测器在静音满 200 ms 时就预取一次预测。
-- TTS 流式输入，LLM 文本边出边送 `tts_node`。预热进程池加 `prewarm_fnc` 省掉模型加载时间。
-- 首音的实测数字仓库里没有，待确认。
+- **投机抢先生成（Preemptive Generation，默认开启，仅限级联）**：
+  - 触发条件：STT 产出 preflight 预判转写，或定稿转写早于语义判停完成到达时，`AgentActivity.on_preemptive_generation` 调用 `_generate_reply(..., schedule_speech=False)` 立即启动后台 LLM 推理，但暂不将发言句柄排入出声队列。
+  - 命中校验：正式判停完成后，`_user_turn_completed_impl` 依次校验转写文本等价（忽略大小写与标点）、`on_user_turn_completed` 钩子处理后的 `chat_ctx` 等价、`tools` 列表一致及 `tool_choice` 一致；四项全满足则直接授权该预生成句柄出声，否则丢弃重跑。
+  - 副作用隔离：默认仅抢跑 LLM，设 `preemptive_tts=True` 时连同 TTS 一并预合成；工具执行严格延迟至发言句柄正式获权出声后启动（`_pipeline_reply_task_impl`），确保投机作废时无外部状态污染。单轮抢跑受 `max_speech_duration=10 s` 与 `max_retries=3` 约束（`voice/turn.py:PreemptiveGenerationOptions`）。
+- **判停预取与流式管道**：接入流式判停器时 `min_delay` 降至 0.3 s，并在静音满 200 ms 时提前预取一次判停推理；LLM 输出 token 流边生成边送入 `tts_node`；预热子进程池通过 `prewarm_fnc` 消除会话首轮的本地模型冷加载开销。仓库未附带端到端首音延迟实测数据，待确认。
 
 ### [工具回合](../../03-mechanisms/tool-calls.md)
 
-**执行时机**
-
-- 级联：LLM 流里的 function call 交给 `perform_tool_executions`，和前导语播放并行。
-- 实时模型：`function_stream` 和消息播放同时启动。
-- 一轮带工具时，发言播完就把调度器让出来，自己转入后台等工具。所以工具执行期间，`say()` 和填充语可以正常出声。
-
-**执行期间出声**
-
-- `session.say(text, audio=..., add_to_chat_ctx=...)`（`voice/agent_session.py:AgentSession.say`）。以 NORMAL 优先级入队；可以传预合成的音频帧；`add_to_chat_ctx=False` 表示不进上下文。
-  - 例外：上游声明了 `supports_say`（Phonic、Ultravox）时，`say()` 交给模型自己念，`add_to_chat_ctx=False` 会被忽略（`AgentActivity.say`）。
-- `RunContext.with_filler(source, delay, ...)`：会话连续空闲满 `delay` 秒才播填充语（`voice/filler_scheduler.py:_FillerScheduler`）。
-- 进度事件 `tool_execution_updated` 给前端显示用，不进上下文。
-
-**要不要再生成**
-
-- 由 `FunctionCallOutput.reply_required` 决定。工具返回非 None 时默认 True，返回 None 或纯 handoff 时为 False（`voice/generation.py:make_tool_output`）。
-- 三种关掉的办法：
-  1. 返回 `ToolResult(output, reply_required=False)`（`llm/tool_context.py:ToolResult`）；
-  2. `raise StopResponse()`；
-  3. 在 `function_tools_executed` 事件里调 `cancel_tool_reply()`。
-- 结果本身总会写进上下文，也总会回传给模型，调用一定收口。
-- "工具里 `say()` 模板化结果，再 `reply_required=False`"就是"跳过再生成、直接念"的写法。
-
-**异步工具**
-
-- 工具第一次调用 `await ctx.update(msg)` 时，msg 立即作为这个 call_id 的正式 output 返回，原调用当场收口（`voice/events.py:RunContext.update`）。
-- 工具继续在后台跑。后续的 update 和最终结果合成新的 FunctionCall / Output 对，call_id 为 `{id}_update_{n}` 和 `{id}_final`。
-- 这些结果由 `_ToolExecutor._deliver_reply` 等会话空闲（没有在播的发言、用户没在说话、判停不在进行）后合并，调一次 `generate_reply(tool_choice="none")`。指令有两套：结果仍在上下文末尾时用"自然总结"；后面已有新内容时用"已经说过就输出空"，用来去掉重复播报。
-- 配套：`on_duplicate` 去重策略；可取消的后台任务（内置工具 `lk_agents_cancel_task`）；级联下给"仍在执行的工具"注入占位结果，防止模型重复调用（`voice/generation.py:_inject_running_tool_calls`）。
-
-**实时模型的差异**
-
-- 回传工具结果之前，先等队列里所有发言播完。`_realtime_generation_task_impl` 注释说明原因："most realtime models don't support generating multiple responses at the same time"。
-- 结果通过 `update_chat_ctx` 推到上游。
-- 不会自动回复的上游（OpenAI Realtime）：需要回复时由框架调 `generate_reply`。
-- 会自动回复的上游：由插件把 `reply_required=False` 翻译成"静默收口"，例如 Gemini 的 `FunctionResponseScheduling.SILENT`。GPT-Live 做不到静默收口。注意这里的 GPT-Live 指 `GPTLiveModel`（`gpt-live-1`，连 `/live/sessions`，后台委派 Responses 模型），不是 OpenAI Realtime。它的上游并不是收到 `function_call_output` 就自己续答：插件用 `response.item.create` 把结果交给后台后，**由插件自己**在所有调用都有结果时发 `response.create`（`_append_items` → `_maybe_continue_response`）；之所以不能省掉这一步，是因为上游没有不续答就关闭调用的办法，没收口的调用会卡住之后所有工具调用，而续答出来的内容语音模型会自己说出来（同文件 `_append_items` 里的 warning 和文件开头的注释）。能力位 `auto_tool_reply_generation=True` 的意思是"插件负责续答，框架不必再调 `generate_reply`"。
-- `max_tool_steps` 默认 3，只在级联路径生效（`voice/agent_session.py:AgentSession.__init__`）；实时路径有没有等价限制，待确认。
-
-**委派**：GPT-Live 插件的 `GPTLiveModel(delegation="responses" | "client")`（`livekit-plugins-openai/.../realtime/gpt_live_model.py`）是"前台语音模型委派后台模型"的一等实现。OpenAI Realtime、Gemini 没有内置的委派模式。
+- **并行执行与调度让渡**：级联路径下 LLM 流式输出的调用由 `perform_tool_executions` 与前导语音播放并行执行；实时路径下 `function_stream` 与音频播放并发启动。前导语音播完后当前发言句柄立即让出调度器转入后台等待工具完成，从而允许工具执行期间的 `say()` 或填充语正常获权播报。
+- **执行期出声原语**：`session.say(text, audio=..., add_to_chat_ctx=...)` 以 `NORMAL` 优先级入队，支持直接传入预合成音频帧，并可通过 `add_to_chat_ctx=False` 避免提示语写入模型上下文（例外：当上游声明 `supports_say=True` 如 Phonic、Ultravox 时，交由实时模型自身朗读，`add_to_chat_ctx=False` 将被忽略）；`RunContext.with_filler(source, delay, ...)` 在会话连续静默满 `delay` 秒后自动触发填充语（`voice/filler_scheduler.py:_FillerScheduler`）；前端进度通知走 `tool_execution_updated` 事件通道，不进入模型上下文。
+- **跳过二次推理控制**：由 `FunctionCallOutput.reply_required` 决定（非 `None` 返回值默认为 `True`，返回 `None` 或纯角色交接时为 `False`，见 `voice/generation.py:make_tool_output`）。业务代码可通过返回 `ToolResult(output, reply_required=False)`、抛出 `StopResponse()` 或在 `function_tools_executed` 回调中调用 `cancel_tool_reply()` 抑制二次生成；工具结果本身仍写入上下文并回传上游以闭合调用状态。“工具内调用 `say()` 播报固定模板 + 返回 `reply_required=False`”即为确定性结果直报模式。
+- **长耗时异步工具**：工具首次调用 `await ctx.update(msg)` 时，`msg` 立即作为原 `call_id` 的正式输出返回并闭合当次调用（`voice/events.py:RunContext.update`），协程继续在后台执行；后续进度与最终结果合成为 `{id}_update_{n}` / `{id}_final` 虚拟调用对，由 `_ToolExecutor._deliver_reply` 等待会话完全空闲（无在播语音、用户未说话、无进行中判停）后合并触发一次 `generate_reply(tool_choice="none")`，并根据结果是否已被后续对话覆盖切换总结提示词以避免重复播报。级联路径另通过 `_inject_running_tool_calls` 为仍在后台运行的工具注入临时占位结果，防止模型重复发起相同调用。
+- **实时模型路径的工具回传约束**：回传结果前须等待队列内所有在播发言全部结束（`_realtime_generation_task_impl` 注释指出多数实时模型不支持并发生成多路响应）。不自动续答的上游（如 OpenAI Realtime）由框架按 `reply_required` 决定是否调用 `generate_reply`；自动续答的上游由插件将 `reply_required=False` 映射为静默收口参数（如 Gemini 的 `FunctionResponseScheduling.SILENT`）。需区分 `GPTLiveModel`（对接 `/live/sessions` 的双通道委派模型）与标准 OpenAI Realtime：`GPTLiveModel` 上游协议要求收到工具结果后必须触发 `response.create` 方能闭合调用，否则将阻塞后续全部工具执行，因此无法实现静默收口。`max_tool_steps`（默认 3）仅在级联路径生效。
 
 ### [会话恢复与上下文同步](../../03-mechanisms/session-recovery.md)
 
-**条目映射**：本地 `ChatContext` 条目的 id 直接用作上游 item id。用户转写回来时用服务端的 `item_id` 建本地消息（`AgentActivity._on_input_audio_transcription_completed`）；服务端自己产生的条目通过 `remote_item_added` 补进本地（`_on_remote_item_added`）。
-
-**同步（可变上游，OpenAI）**
-
-- 插件维护服务端镜像 `llm/remote_chat_context.py:RemoteChatContext`，只在收到服务端确认事件时更新。
-- `RealtimeSession.update_chat_ctx` 用 `llm/utils.py:compute_chat_ctx_diff` 做 LCS diff：不在 LCS 里的旧条目删除，新条目按 `previous_item_id` 插入，同 id 但文本不同的转成 delete + create。逐条发送，统一等待 5 s 确认。
-- instructions、tools 的更新走 `session.update`。
-- 框架触发同步的时机：agent 激活或 handoff、用户代码 `update_chat_ctx`、工具结果回传、打断后删除没播过的条目。
-
-**同步（不可变或部分可变上游）**
-
-- Gemini 不支持删除条目，改工具表就整条连接重建。
-- AWS Nova Sonic 的历史只在建会话时一次性带入，本地超过 40 条就截断（`livekit-plugins-aws/.../experimental/realtime/realtime_model.py:RealtimeSession.initialize_streams`，`MAX_MESSAGES = 40`）。
-- GPT-Live 的 instructions、历史在会话开始后不可变。
-
-**断线重连**
-
-- OpenAI：`RealtimeSession._main_task` 内的 `_reconnect` 重发 `session.update` 和 tools，再把服务端镜像逐条 `conversation.item.create` 重放。重放时排除了全部 function call 和 output（`exclude_function_call=True`）。正在等待的 `generate_reply` 以 `RealtimeError` 失败，然后发出 `session_reconnected`。`voice/` 下没有监听这个事件，被打断的那一轮不会自动重答。`max_session_duration`（默认 20 分钟）到点后走同一套重连。
-- Gemini：有 `session_resumption` handle 时靠 handle 恢复，否则把本地上下文打包成一条 `send_client_content` 重发。收到 1007（上下文耗尽）判为致命，不重试，避免把同样超长的上下文再重放一遍（`livekit-plugins-google/livekit/plugins/google/realtime/realtime_api.py:RealtimeSession._main_task`）。
-- 跨模型兜底：`llm/realtime_fallback_adapter.py:RealtimeModelFallbackAdapter._swap` 先打断，再用 agent 的 chat_ctx（用户实际听到的内容）建新会话，之前正在说话的话会自动重新生成（`regenerate_on_swap`）。`restart_session()` 可以在同一模型上主动换一个新会话。
-
-**错误分级**
-
-- OpenAI 只把配额、鉴权、计费四类错误列为致命（`llm/_realtime/openai.py:RealtimeSession._is_fatal_error`），其余都按可恢复处理。
-- `AgentSession._on_error` 对 STT / LLM / TTS 按 `max_unrecoverable_errors=3` 计数。实时模型的不可恢复错误不计数，直接关闭会话。
-
-**长会话**：框架层没有自动截断或摘要。可用的零件有 `llm/chat_context.py:ChatContext.truncate` 和 `ChatContext._summarize`；后者要求文本 LLM。
+- **双向条目 ID 对齐**：本地 `ChatContext` 消息直接使用上游 `item_id`；用户转写完成时按服务端 `item_id` 建档（`AgentActivity._on_input_audio_transcription_completed`），服务端自发生成的条目经 `remote_item_added` 回补本地（`_on_remote_item_added`）。
+- **增量同步（可变上下文上游，如 OpenAI Realtime）**：插件维护仅由服务端确认事件推进的镜像 `llm/remote_chat_context.py:RemoteChatContext`；调用 `RealtimeSession.update_chat_ctx` 时通过 `llm/utils.py:compute_chat_ctx_diff` 执行基于 ID 的 LCS 差分，删除非公共旧条目、按 `previous_item_id` 插入新条目、对文本变更的同 ID 条目执行先删除后重建，并统一等待 5 s 确认。`instructions` 与 `tools` 变更走 `session.update`。
+- **受限上游的降级处理**：Gemini 不支持删除历史条目，工具表变更需断开整条连接重建；AWS Nova Sonic 仅支持建连时一次性注入历史，超过 `MAX_MESSAGES=40` 条直接截断；`GPTLiveModel` 在会话启动后不支持修改 `instructions` 与历史消息。
+- **断线重连与跨模型故障转移**：OpenAI 插件内置 `_reconnect`（同时用于默认 20 分钟 `max_session_duration` 到期轮转）会重发配置并重放服务端镜像（指定 `exclude_function_call=True` 剔除全部工具调用与输出），在途 `generate_reply` 以 `RealtimeError` 终止且不会由外层自动重答。Gemini 插件优先使用 `session_resumption` 句柄恢复，无句柄时将本地上下文打包为单条 `send_client_content` 重发，遇 `1007`（上下文超限）直接判定为致命错误不再重试。生产级会话切换推荐使用 `llm/realtime_fallback_adapter.py:RealtimeModelFallbackAdapter`（`_swap` / `restart_session`），该适配器基于本地“用户实际听到”的已截断 `agent._chat_ctx` 建立新会话，并支持通过 `regenerate_on_swap` 自动续答被打断的在途回复。
+- **错误分级与长会话治理**：OpenAI 插件仅将配额、鉴权、计费四类错误判为致命错误；`AgentSession._on_error` 对级联组件按 `max_unrecoverable_errors=3` 容错计数，实时模型出现不可恢复错误则直接终止会话。框架层未内置自动滑动窗口截断或自动摘要，提供手动调用的 `ChatContext.truncate` 与依赖文本 LLM 的 `ChatContext._summarize`。
 
 ### [音频前处理](../../03-mechanisms/audio-preprocessing.md)
 
-- 服务端挂点在 `voice/room_io/_input.py:_ParticipantAudioInputStream`：`noise_cancellation` 帧处理器（比如 Krisp 插件 `livekit-plugins-krisp`，商业授权）放在 VAD 之前；AGC 用 `rtc.AudioProcessingModule(auto_gain_control=True)`，默认是开的：没显式设 `auto_gain_control` 时，只要没配降噪，或降噪是按参与者选择的 callable，就开 AGC；直接配了降噪处理器时默认关（`voice/room_io/room_io.py:131-136`，说明见 `voice/room_io/types.py` 的 `auto_gain_control`）。
-- Silero 插件只在推理支路做降采样，送 STT 的主路不受影响。
-- 服务端不做 AEC。只有本地 console 模式能同时拿到扬声器参考信号，开了 APM 回声消除（`cli/_legacy.py`）。房间模式下 AEC 由客户端 WebRTC 完成，服务端只用 `aec_warmup_duration` 屏蔽开头一段时间的打断。
+- 服务端音频入口位于 `voice/room_io/_input.py:_ParticipantAudioInputStream`：可在 VAD 之前挂载 `noise_cancellation` 帧处理器（如商业授权的 `livekit-plugins-krisp`）；自动增益控制（AGC）基于 `rtc.AudioProcessingModule(auto_gain_control=True)` 实现，未挂载固定降噪处理器时默认开启，挂载固定降噪处理器时默认关闭以避免双重增益失真（`voice/room_io/room_io.py:131-136`）。
+- Silero VAD 仅在自身推理支路执行降采样，不影响送往 STT 的原始高采样率主路音频。
+- 房间模式下服务端不执行声学回声消除（缺乏终端扬声器实时参考信号与精确播放延迟），完全依赖客户端 WebRTC 媒体栈完成端侧 AEC，服务端仅通过 `aec_warmup_duration` 规避连接初期收敛窗口；仅本地调试用的 `console` 模式同时持有麦克风与扬声器设备句柄，启用了内置 APM 回声消除（`cli/_legacy.py`）。
 
 ### [评测](../../03-mechanisms/evaluation.md)
 
-- **单轮测试**：`AgentSession.run(user_input=...)` 进程内驱动，不连房间。注入的是文本，`input_modality` 只是一个标签。返回的 `voice/run_result.py:RunResult` 支持按事件断言，包括 `ChatMessageAssert`、`FunctionCallAssert`、`AgentHandoffAssert` 和 `ChatMessageAssert.judge(llm, intent=...)` 这种 LLM 判分。`mock_tools` 可以替换工具实现。示例见 `examples/drive_thru/test_agent.py`。
-- **整段对话 judge**：`evals/judge.py` 内置任务完成、handoff、准确性、工具使用、安全、相关、连贯、简洁等 judge；`evals/evaluation.py:JudgeGroup` 负责组合。
-- **仿真**：`simulation.py:SimulationContext` 接 LiveKit 的仿真调度，有文本和音频两种模式，裁决是"模拟用户的 LLM 判定"和"用户自己的检查"两者取与。
-- `testing.py:fake_job_context` 让 agent 不依赖 worker 运行。
-- 缺口：没有音频层的噪声注入，也没有判停准确率或首音延迟的基准。运行期指标（`metrics/`、OTel）可以作为线上评测的数据源。
+- **进程内无房间单轮/多轮测试**：`AgentSession.run(user_input=...)` 直接在内存注入文本驱动 Agent 状态机，返回 `voice/run_result.py:RunResult` 支持 `ChatMessageAssert`、`FunctionCallAssert`、`AgentHandoffAssert` 以及 `ChatMessageAssert.judge(llm, intent=...)` 语义判分，并支持通过 `mock_tools` 隔离外部副作用（示例见 `examples/drive_thru/test_agent.py`）。
+- **整段对话评估与多模态仿真**：`evals/judge.py` 与 `JudgeGroup` 提供任务完成度、角色交接、工具调用、安全性、连贯性与简洁度评估器；`simulation.py:SimulationContext` 对接 LiveKit 仿真调度器，支持文本与音频双模态对抗测试；`testing.py:fake_job_context` 支持脱离 Worker 进程池独立运行单元测试。核心仓库未内置声学噪声注入测试与首音延迟自动化基准。
 
 ## 取舍与局限
 
-- **统一抽象的代价**：两条路径共享 API，但很多行为只在一侧成立，比如抢先生成、`max_tool_steps`、占位结果只在级联，截断只在支持它的上游。读文档时容易以为"都支持"，要看 `RealtimeCapabilities` 才能确定。
-- **实时模型下受制于上游**：能不能外置判停、能不能截断、能不能静默收口、历史能不能改，全看上游声明。框架提供的是"能力位 + 降级"，没法越过上游的限制。上游不能关判停时，本地 turn detector 直接失效。
-- **工具结果回传偏保守**：实时路径要等所有排队发言播完才回传。同步工具在打断后会拖住下一轮，最长约 5 s（`voice/speech_handle.py:INTERRUPTION_TIMEOUT`）。
-- **上下文一致性有缝**：`say()` 走 TTS 时只写本地上下文，要等下一次全量 diff 才同步到上游。OpenAI 插件内置 `_reconnect` 重放的是服务端镜像而不是"用户听到的"，被截断的回复按全文重放且丢弃全部工具调用；生产中重连或换会话应走 `RealtimeModelFallbackAdapter.restart_session()`。
-- **往音频会话里灌文本历史有风险**：框架专门有一条报错，说文本上下文同步到上游后，模型可能改用文本回复（`_process_one_message` 里的 "Text message received from Realtime API with audio modality"）。
-- **部署绑定 LiveKit**：输入输出、派单都围绕 LiveKit 房间和 worker 协议。一会话一进程，隔离好，但每个会话的资源开销比协程模型高。
-- **半级联可用但没有专门优化**：OpenAI 插件只能在 audio 和 text 中二选一（`llm/_realtime/openai.py`，注释 "they do not support both text and audio modalities"）。`modalities=["text"]` 加会话 TTS 时，框架把文本流 tee 给 TTS，模型的话和 `say()` 用同一个音色。这条路径和级联共用 `perform_tts_inference`，没有额外的首音优化，延迟数字待确认。
+- **统一 API 掩盖了双路径的语义不对称**：级联与实时模型虽共用 `AgentSession`，但抢先生成、`max_tool_steps`、运行中工具占位防重等机制仅在级联路径生效，精确截断、外置判停与静默工具收口则完全受制于具体实时模型插件的 `RealtimeCapabilities` 声明。
+- **实时模型工具回传策略偏保守**：为规避上游并发响应冲突，实时路径强制等待当前队列全部发言播完后才回传工具结果；同步工具若在打断后仍未退出，最多可阻塞下一轮调度约 5 s（`voice/speech_handle.py:INTERRUPTION_TIMEOUT`）。
+- **上下文同步与内置重连存在一致性缝隙**：`say()` 走本地 TTS 播报时仅更新本地历史，需等待下一次触发 `update_chat_ctx` 才差分同步至上游；OpenAI 插件内置 `_reconnect` 重放的是未反映音频截断的 `_remote_chat_ctx` 且剥离了全部工具记录，生产环境主动轮转会话应改用 `RealtimeModelFallbackAdapter.restart_session()`。
+- **向音频模态会话注入文本历史存在模态漂移风险**：将纯文本历史同步至实时音频会话后，上游模型可能退化为仅输出文本回复，框架在 `_process_one_message` 中对此设有专门的异常检测（`"Text message received from Realtime API with audio modality"`）。
+- **部署架构强绑定 LiveKit 且单会话内存基线较高**：“一会话一子进程”提供了强故障隔离，但单路并发内存开销显著高于单进程多协程架构，且输入输出强依赖 LiveKit 房间媒体协议。
+- **半级联路径缺乏专项首音优化**：OpenAI Realtime 插件设为 `modalities=["text"]` 并挂载会话 TTS 时，框架复用级联路径的 `perform_tts_inference` 将上游文本流转发合成，使模型回复与 `say()` 保持统一音色，但未针对该链路引入额外的首包流水线优化。
+
+## 2026 Q4 后续版本演进（v1.9 与 v2.0）
+
+以下进展依据 `livekit/agents` 官方 `v1.9.x`（2026-11）与 `v2.0`（2026-12）Release / Changelog 核实，补充基线 commit `e7e7783`（1.8.3）之后的演进：
+
+- **回合配置收拢、电话语音信箱识别与手动端点增强（`v1.9.x`）**：引入统一的 `TurnHandlingOptions` 配置结构，归并端点等待、打断门槛与抢先生成参数；新增多轮自动语音信箱检测（Multi-turn Answering Machine Detection, AMD，`#6202`），用于 SIP 电话外呼接通后的真人与自动应答留言分流；为 AssemblyAI 等流式 STT 插件补齐客户端手动回合提交（`mode="manual"`，`#8751`），并在判停器侧保留语音起始前 0.5 s 的预起始音频缓冲（pre-onset buffer）以提升短句端点识别稳定度；新增 Zoom 语音代理集成插件（`livekit-plugins-zoom-ai`），并正式开源 14 语种判停基准 `eot-bench`。
+- **v2.0 协议栈升级与新增实时多模态插件（`v2.0`，2026-12）**：底层依赖基线升级至 `livekit-api>=2.0.1` 与 `livekit-protocol>=2.0.1`；原生新增 **Meta Muse Realtime Voice** 端到端语音模型支持（`meta.realtime.RealtimeModel()`，对应 `meta/muse-realtime-voice-1.0`）；集成 **Hume Audio Decisions API**，支持基于原始音频帧的副语言情绪与用户受挫度实时评估；OpenAI 直连 Realtime 插件默认模型更新至 `gpt-realtime-2.1`；TTS 插件生态新增 Fish Audio `s3-pro` 与 Murf `Falcon 2.1` 适配。
 
 ## 相关
 

@@ -1,7 +1,7 @@
 # 模型对比矩阵：ASR / TTS / 端到端
 
 > 状态：草稿
-> 最后更新：2026-12-02
+> 最后更新：2026-12-19
 
 对象：[04-projects](../04-projects/README.md) 中 asr 下 4 个、tts 下 6 个、e2e-models 下 3 个加 full-duplex 下的 moshi，另附 turn-vad 下 2 个和 audio-processing 下 3 个的小表。表中每格都取自对应项目页；项目页没有依据的写"待确认"；数字一律是项目页引用的仓库自述，后面括号注明出处文件，本手册没有复现。
 
@@ -54,7 +54,7 @@
 |---|---|---|---|---|
 | [cosyvoice](../04-projects/tts/cosyvoice.md) | Qwen2 LM（0.5B）→ 25 Hz 语音 token → flow matching → HiFT | 24 kHz（CV1 为 22.05 kHz） | 支持（CV2 / 3 的 bistream），不能与 vLLM 同用 | 支持，首块要先攒约 1.1–2.1 s 音频的 token（推断） |
 | [fish-speech](../04-projects/tts/fish-speech.md) | Dual-AR（4B Slow AR + 400M Fast AR）+ modded DAC codec | 44.1 kHz | 不支持 | 名义支持，实际按 batch 整段出；无说话人标签时首包等于整段合成 |
-| [index-tts](../04-projects/tts/index-tts.md) | GPT AR → semantic code → CFM flow matching（25 步）→ BigVGAN；2.5 为 0.8B | 22.05 kHz | 不支持 | PyTorch 按文本段整段出（超过 120 token 才切）；TRT 后端（仅 2.0）100 code 一块 |
+| [index-tts](../04-projects/tts/index-tts.md) | GPT AR（2.5 语义帧率由 50 Hz 压缩至 25 Hz，0.8B）→ semantic code → CFM flow matching（25 步）→ BigVGAN | 22.05 kHz | 不支持 | PyTorch 按文本段整段出（超过 120 token 才切）；TRT 后端（仅 2.0）100 code 一块 |
 | [spark-tts](../04-projects/tts/spark-tts.md) | Qwen2.5-0.5B → BiCodec token，无 flow matching | 16 kHz | 不支持 | 本地整段；Triton + TRT-LLM 流式，首块 1.0 s 音频 |
 | [fireredtts2](../04-projects/tts/fireredtts2.md) | dual-transformer AR 逐帧出多码本 → 12.5 Hz 流式 codec | 24 kHz | 不支持 | 逐帧，每块 80 ms |
 | [voxcpm](../04-projects/tts/voxcpm.md) | MiniCPM-4 骨干 + LocDiT 扩散自回归，AudioVAE 连续表征；VoxCPM2 为 2B | 48 kHz（1.5 为 44.1，0.5B 为 16） | 不支持 | 每步一个 patch，约 160 ms（推断） |
@@ -68,7 +68,7 @@
 | [index-tts](../04-projects/tts/index-tts.md) | 无首包数字；只有 RTF（4090，2.5 bf16）7 字 0.29、16 字 0.22，项目页推断 7 字首包约 0.4 s | 单段参考（截断到 15 s），不需参考文本；情感与音色分离（情感参考 / 8 维向量 / 文本推断） | 有（WeTextProcessing / wetext），支持拼音标注 |
 | [spark-tts](../04-projects/tts/spark-tts.md) | Triton 流式，L20、26 条样本，首块 P50：并发 1 为 210 ms，并发 2 为 226 ms，并发 4 为 1018 ms（客户端发请求到收到首块；流式行的提交链接指向第三方 fork） | 参考音频 + 可选参考文本（续写式）；不克隆时可按性别 / 音高 / 语速造音色 | 无 |
 | [fireredtts2](../04-projects/tts/fireredtts2.md) | README"低至 140 ms"（L20），未说明口径；仓库唯一计时不含参考编码和音频解码 | 参考音频 + 参考文本必须同时给；无参考时随机音色；最多 4 说话人 | 只有符号清洗，无 TN |
-| [voxcpm](../04-projects/tts/voxcpm.md) | 仓库无首包数字，只有 RTF（4090）VoxCPM2 约 0.30、Nano-vLLM 约 0.13；外部 `nano-vllm-voxcpm` 4090 并发 ≤ 3 首包约 100–200 ms | 只给参考音频即可（无需转写），或续写式，或两者同时；可凭描述设计音色；括号风格指令 | 有（wetext），默认关 |
+| [voxcpm](../04-projects/tts/voxcpm.md) | 原生仓仅给 RTF（4090）VoxCPM2 约 0.30、Nano-vLLM 约 0.13；外部 `nano-vllm-voxcpm`（4090，并发 ≤ 3）首包约 100–200 ms，`vLLM-Omni`（L40S/A100/H800，并发 1）首包约 110–160 ms | 只给参考音频即可（无需转写），或续写式，或两者同时；可凭描述设计音色；括号风格指令 | 有（wetext），默认关 |
 
 ### 取消、部署与许可
 
