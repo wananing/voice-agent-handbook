@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 588" width="100%" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
+<defs><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#656d76"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="a-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#bc4c00"/></marker></defs>
+<rect x="0" y="0" width="1200" height="588" fill="#ffffff"/>
+<text x="32.0" y="52.0" font-size="20" fill="#1f2328" text-anchor="start" font-weight="600">OpenAI Skydive 架构演进：从离散截图轮询到全双工实时音视频桌面控制</text>
+<text x="32.0" y="78.0" font-size="14" fill="#656d76" text-anchor="start">同一基座模型（GPT-6.1 Terra）下重构流式交互环路：OSWorld 2.1 平均耗时由约 11 分钟降至约 2 分钟，峰值达 300 次点击/分钟</text>
+<rect x="32.0" y="104.0" width="1136.0" height="100.0" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="48.0" y="128.0" font-size="12" fill="#656d76" text-anchor="start" font-weight="600">传统回合制截图轮询环路（约 10–12 次点击/分钟 · 单步周转 5–6 s · 执行期无法插话纠偏）</text>
+<rect x="48.0" y="140.0" width="240.0" height="50.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="168.0" y="162.0" font-size="14" fill="#1f2328" text-anchor="middle">1. 定时静态截屏编码</text>
+<text x="168.0" y="180.0" font-size="12" fill="#656d76" text-anchor="middle">每步生成完整高分图像</text>
+<line x1="288.0" y1="165.0" x2="316.0" y2="165.0" stroke="#656d76" stroke-width="1.5" marker-end="url(#a-mute)"/>
+<rect x="318.0" y="140.0" width="262.0" height="50.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="449.0" y="162.0" font-size="14" fill="#1f2328" text-anchor="middle">2. HTTP 上传与全量 Prefill</text>
+<text x="449.0" y="180.0" font-size="12" fill="#656d76" text-anchor="middle">重复编码全屏视觉 token</text>
+<line x1="580.0" y1="165.0" x2="608.0" y2="165.0" stroke="#656d76" stroke-width="1.5" marker-end="url(#a-mute)"/>
+<rect x="610.0" y="140.0" width="252.0" height="50.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="736.0" y="162.0" font-size="14" fill="#1f2328" text-anchor="middle">3. 串行推理单步坐标</text>
+<text x="736.0" y="180.0" font-size="12" fill="#656d76" text-anchor="middle">等待完整思维链收敛</text>
+<line x1="862.0" y1="165.0" x2="890.0" y2="165.0" stroke="#656d76" stroke-width="1.5" marker-end="url(#a-mute)"/>
+<rect x="892.0" y="140.0" width="256.0" height="50.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="1020.0" y="162.0" font-size="14" fill="#1f2328" text-anchor="middle">4. 注入点击并盲等刷新</text>
+<text x="1020.0" y="180.0" font-size="12" fill="#656d76" text-anchor="middle">等待 UI 稳定后再截下一帧</text>
+<rect x="32.0" y="226.0" width="312.0" height="330.0" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="48.0" y="254.0" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">macOS 桌面客户端层</text>
+<text x="48.0" y="273.0" font-size="12" fill="#656d76" text-anchor="start">采集、图层渲染与本地硬抢占</text>
+<rect x="48.0" y="290.0" width="280.0" height="54.0" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+<text x="188.0" y="314.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">ScreenCaptureKit 连续采集</text>
+<text x="188.0" y="332.0" font-size="12" fill="#656d76" text-anchor="middle">H.264 硬件编码实时桌面视频流</text>
+<rect x="48.0" y="356.0" width="280.0" height="54.0" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+<text x="188.0" y="380.0" font-size="14" fill="#1f2328" text-anchor="middle">全双工麦克风拾音 + 键盘输入</text>
+<text x="188.0" y="398.0" font-size="12" fill="#656d76" text-anchor="middle">直传原生音频流，支持随时插话转向</text>
+<rect x="48.0" y="422.0" width="280.0" height="54.0" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+<text x="188.0" y="446.0" font-size="14" fill="#1f2328" text-anchor="middle">专属代理游标 + 屏幕透明批注层</text>
+<text x="188.0" y="464.0" font-size="12" fill="#656d76" text-anchor="middle">Accessibility 注入点击 / 绘制高亮框</text>
+<rect x="48.0" y="488.0" width="280.0" height="54.0" rx="6" fill="#fff1e5" stroke="#bc4c00" stroke-width="1.5"/>
+<text x="188.0" y="512.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">物理外设最高抢占（本地硬熔断）</text>
+<text x="188.0" y="530.0" font-size="12" fill="#656d76" text-anchor="middle">移动物理鼠标或连按 Esc×2 立即接管</text>
+<rect x="364.0" y="300.0" width="140.0" height="176.0" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+<text x="434.0" y="330.0" font-size="14" fill="#0969da" text-anchor="middle" font-weight="600">WebRTC</text>
+<text x="434.0" y="350.0" font-size="12" fill="#656d76" text-anchor="middle">LiveKitWebRTC</text>
+<text x="434.0" y="368.0" font-size="12" fill="#656d76" text-anchor="middle">/realtime/sd</text>
+<line x1="378.0" y1="384.0" x2="490.0" y2="384.0" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="434.0" y="406.0" font-size="12" fill="#1f2328" text-anchor="middle">UDP 低延迟音画同步</text>
+<text x="434.0" y="426.0" font-size="12" fill="#656d76" text-anchor="middle">无队头阻塞</text>
+<text x="434.0" y="446.0" font-size="12" fill="#656d76" text-anchor="middle">内存态零持久化</text>
+<line x1="328.0" y1="326.0" x2="362.0" y2="326.0" stroke="#0969da" stroke-width="1.5" marker-end="url(#a-blue)"/>
+<line x1="328.0" y1="380.0" x2="362.0" y2="380.0" stroke="#0969da" stroke-width="1.5" marker-end="url(#a-blue)"/>
+<line x1="362.0" y1="444.0" x2="330.0" y2="444.0" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#a-green)"/>
+<line x1="504.0" y1="344.0" x2="542.0" y2="344.0" stroke="#0969da" stroke-width="1.5" marker-end="url(#a-blue)"/>
+<line x1="542.0" y1="412.0" x2="506.0" y2="412.0" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#a-green)"/>
+<line x1="542.0" y1="466.0" x2="506.0" y2="466.0" stroke="#bc4c00" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a-orange)"/>
+<rect x="544.0" y="226.0" width="624.0" height="330.0" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+<text x="564.0" y="254.0" font-size="14" fill="#0969da" text-anchor="start" font-weight="600">云端实时多模态推理与同步安全栈（GPT-6.1 Terra）</text>
+<text x="564.0" y="273.0" font-size="12" fill="#656d76" text-anchor="start">Default 档响应提速 17× · Fastest 档响应提速 26×（消除单步重编码与截图往返等待）</text>
+<rect x="564.0" y="290.0" width="282.0" height="74.0" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+<text x="705.0" y="324.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">连续视觉-音频联合状态机</text>
+<text x="705.0" y="342.0" font-size="12" fill="#656d76" text-anchor="middle">增量视频帧跟踪 + 话未说完抢先寻路</text>
+<rect x="866.0" y="290.0" width="282.0" height="74.0" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+<text x="1007.0" y="324.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">实时转向冲刷（Live Steering）</text>
+<text x="1007.0" y="342.0" font-size="12" fill="#656d76" text-anchor="middle">新语音到达即清空待执行动作队列重规划</text>
+<rect x="564.0" y="380.0" width="282.0" height="74.0" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+<text x="705.0" y="414.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">高频动作流与屏幕导引输出</text>
+<text x="705.0" y="432.0" font-size="12" fill="#656d76" text-anchor="middle">键鼠指令流 (≤300 CPM) + 屏幕视觉批注</text>
+<rect x="866.0" y="380.0" width="282.0" height="74.0" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+<text x="1007.0" y="414.0" font-size="14" fill="#1f2328" text-anchor="middle">快慢双通道解耦（规划 vs 解说）</text>
+<text x="1007.0" y="432.0" font-size="12" fill="#656d76" text-anchor="middle">静默动作规划流与自然语音解说并行推进</text>
+<rect x="564.0" y="470.0" width="584.0" height="70.0" rx="6" fill="#fff1e5" stroke="#bc4c00" stroke-width="1.5"/>
+<text x="580.0" y="495.0" font-size="14" fill="#bc4c00" text-anchor="start" font-weight="600">同步多级安全防御栈（抵御屏幕视觉提示词注入与超高速误操作）</text>
+<text x="580.0" y="515.0" font-size="12" fill="#1f2328" text-anchor="start">1. 模型内部激活态探针（Activation Probes）：零额外往返在线监测异常偏移，联动次级拦截器</text>
+<text x="580.0" y="532.0" font-size="12" fill="#656d76" text-anchor="start">2. 高后果动作确定性门控（Review Gates）：删除文件、外发消息等不可逆操作自动暂停并要求人工确认</text>
+</svg>

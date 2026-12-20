@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" width="100%" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
+<defs><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#656d76"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8250df"/></marker></defs>
+<rect x="0" y="0" width="1200" height="650" fill="#ffffff"/>
+<text x="32.0" y="52.0" font-size="20" fill="#1f2328" text-anchor="start" font-weight="600">Functional Placement of the 28 Audited Open-Source Projects</text>
+<text x="32.0" y="78.0" font-size="14" fill="#656d76" text-anchor="start">Top tier spans multi-component orchestration runtimes; bottom columns follow signal flow from device capture to TTS synthesis</text>
+<rect x="32.0" y="102.0" width="1136.0" height="96.0" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+<text x="48.0" y="127.0" font-size="14" fill="#0969da" text-anchor="start" font-weight="600">Orchestration Runtimes &amp; Complete Servers</text>
+<text x="356.0" y="127.0" font-size="12" fill="#656d76" text-anchor="start">(Right of dashed divider: fixed-topology end-to-end reference servers)</text>
+<rect x="48.0" y="144.0" width="86.0" height="38.0" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+<text x="91.0" y="168.0" font-size="14" fill="#1f2328" text-anchor="middle">pipecat</text>
+<rect x="144.0" y="144.0" width="116.0" height="38.0" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+<text x="202.0" y="168.0" font-size="14" fill="#1f2328" text-anchor="middle">pipecat-flows</text>
+<rect x="270.0" y="144.0" width="124.0" height="38.0" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+<text x="332.0" y="168.0" font-size="14" fill="#1f2328" text-anchor="middle">livekit-agents</text>
+<rect x="404.0" y="144.0" width="126.0" height="38.0" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+<text x="467.0" y="168.0" font-size="14" fill="#1f2328" text-anchor="middle">TEN Framework</text>
+<rect x="540.0" y="144.0" width="188.0" height="38.0" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+<text x="634.0" y="168.0" font-size="14" fill="#1f2328" text-anchor="middle">openai-realtime-agents</text>
+<rect x="738.0" y="144.0" width="146.0" height="38.0" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+<text x="811.0" y="168.0" font-size="14" fill="#1f2328" text-anchor="middle">qwen-audio-agent</text>
+<line x1="894.0" y1="138.0" x2="894.0" y2="186.0" stroke="#0969da" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="904.0" y="144.0" width="72.0" height="38.0" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+<text x="940.0" y="168.0" font-size="14" fill="#1f2328" text-anchor="middle">unmute</text>
+<rect x="984.0" y="144.0" width="168.0" height="38.0" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+<text x="1068.0" y="168.0" font-size="14" fill="#1f2328" text-anchor="middle">xiaozhi-esp32-server</text>
+<rect x="32.0" y="220.0" width="154.0" height="370.0" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="109.0" y="246.0" font-size="14" fill="#656d76" text-anchor="middle" font-weight="600">Device &amp; Transport</text>
+<rect x="42.0" y="262.0" width="134.0" height="44.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="109.0" y="281.0" font-size="14" fill="#1f2328" text-anchor="middle">xiaozhi-esp32</text>
+<text x="109.0" y="299.0" font-size="12" fill="#656d76" text-anchor="middle">ESP32 MCU firmware</text>
+<rect x="42.0" y="315.0" width="134.0" height="44.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="109.0" y="334.0" font-size="14" fill="#1f2328" text-anchor="middle">aiortc</text>
+<text x="109.0" y="352.0" font-size="12" fill="#656d76" text-anchor="middle">Pure Python WebRTC</text>
+<rect x="198.0" y="220.0" width="218.0" height="370.0" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="307.0" y="246.0" font-size="14" fill="#656d76" text-anchor="middle" font-weight="600">Audio Preprocessing</text>
+<rect x="208.0" y="262.0" width="198.0" height="44.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="307.0" y="281.0" font-size="14" fill="#1f2328" text-anchor="middle">rnnoise</text>
+<text x="307.0" y="299.0" font-size="12" fill="#656d76" text-anchor="middle">48 kHz neural NS</text>
+<rect x="208.0" y="315.0" width="198.0" height="44.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="307.0" y="334.0" font-size="14" fill="#1f2328" text-anchor="middle">webrtc-audio-processing</text>
+<text x="307.0" y="352.0" font-size="12" fill="#656d76" text-anchor="middle">Client AEC3 / NS / AGC2</text>
+<rect x="428.0" y="220.0" width="156.0" height="370.0" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="506.0" y="246.0" font-size="14" fill="#656d76" text-anchor="middle" font-weight="600">VAD &amp; Endpointing</text>
+<rect x="438.0" y="262.0" width="136.0" height="44.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="506.0" y="281.0" font-size="14" fill="#1f2328" text-anchor="middle">ten-vad</text>
+<text x="506.0" y="299.0" font-size="12" fill="#656d76" text-anchor="middle">Frame-level VAD</text>
+<rect x="438.0" y="315.0" width="136.0" height="44.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="506.0" y="334.0" font-size="14" fill="#1f2328" text-anchor="middle">smart-turn</text>
+<text x="506.0" y="352.0" font-size="12" fill="#656d76" text-anchor="middle">Acoustic EOT model</text>
+<rect x="596.0" y="220.0" width="178.0" height="370.0" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="685.0" y="246.0" font-size="14" fill="#656d76" text-anchor="middle" font-weight="600">ASR</text>
+<rect x="606.0" y="262.0" width="158.0" height="44.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="685.0" y="281.0" font-size="14" fill="#1f2328" text-anchor="middle">FunASR</text>
+<text x="685.0" y="299.0" font-size="12" fill="#656d76" text-anchor="middle">Streaming 2-pass</text>
+<rect x="606.0" y="315.0" width="158.0" height="44.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="685.0" y="334.0" font-size="14" fill="#1f2328" text-anchor="middle">SenseVoice</text>
+<text x="685.0" y="352.0" font-size="12" fill="#656d76" text-anchor="middle">Full-utterance ASR</text>
+<rect x="606.0" y="368.0" width="158.0" height="44.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="685.0" y="387.0" font-size="14" fill="#1f2328" text-anchor="middle">FireRedASR</text>
+<text x="685.0" y="405.0" font-size="12" fill="#656d76" text-anchor="middle">AED / LLM offline ASR</text>
+<rect x="606.0" y="421.0" width="158.0" height="44.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="685.0" y="440.0" font-size="14" fill="#1f2328" text-anchor="middle">sherpa-onnx</text>
+<text x="685.0" y="458.0" font-size="12" fill="#656d76" text-anchor="middle">Cross-platform ONNX</text>
+<rect x="786.0" y="220.0" width="184.0" height="370.0" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="878.0" y="246.0" font-size="14" fill="#8250df" text-anchor="middle" font-weight="600">Audio LLM &amp; Duplex</text>
+<rect x="796.0" y="262.0" width="164.0" height="44.0" rx="6" fill="#ffffff" stroke="#8250df" stroke-width="1.5"/>
+<text x="878.0" y="281.0" font-size="14" fill="#1f2328" text-anchor="middle">Qwen3-Omni</text>
+<text x="878.0" y="299.0" font-size="12" fill="#656d76" text-anchor="middle">Thinker-Talker MoE</text>
+<rect x="796.0" y="315.0" width="164.0" height="44.0" rx="6" fill="#ffffff" stroke="#8250df" stroke-width="1.5"/>
+<text x="878.0" y="334.0" font-size="14" fill="#1f2328" text-anchor="middle">Step-Audio2</text>
+<text x="878.0" y="352.0" font-size="12" fill="#656d76" text-anchor="middle">Native tool-call audio</text>
+<rect x="796.0" y="368.0" width="164.0" height="44.0" rx="6" fill="#ffffff" stroke="#8250df" stroke-width="1.5"/>
+<text x="878.0" y="387.0" font-size="14" fill="#1f2328" text-anchor="middle">Ultravox</text>
+<text x="878.0" y="405.0" font-size="12" fill="#656d76" text-anchor="middle">Audio-in, text-out</text>
+<rect x="796.0" y="421.0" width="164.0" height="44.0" rx="6" fill="#fbefff" stroke="#8250df" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="878.0" y="440.0" font-size="14" fill="#1f2328" text-anchor="middle">Moshi</text>
+<text x="878.0" y="458.0" font-size="12" fill="#656d76" text-anchor="middle">80 ms native duplex</text>
+<rect x="982.0" y="220.0" width="186.0" height="370.0" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="1075.0" y="246.0" font-size="14" fill="#656d76" text-anchor="middle" font-weight="600">TTS</text>
+<rect x="992.0" y="262.0" width="166.0" height="44.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="1075.0" y="281.0" font-size="14" fill="#1f2328" text-anchor="middle">CosyVoice</text>
+<text x="1075.0" y="299.0" font-size="12" fill="#656d76" text-anchor="middle">Bistream text-in</text>
+<rect x="992.0" y="315.0" width="166.0" height="44.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="1075.0" y="334.0" font-size="14" fill="#1f2328" text-anchor="middle">fish-speech</text>
+<text x="1075.0" y="352.0" font-size="12" fill="#656d76" text-anchor="middle">Dual-AR paralinguistic</text>
+<rect x="992.0" y="368.0" width="166.0" height="44.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="1075.0" y="387.0" font-size="14" fill="#1f2328" text-anchor="middle">IndexTTS</text>
+<text x="1075.0" y="405.0" font-size="12" fill="#656d76" text-anchor="middle">25 Hz timbre/emotion</text>
+<rect x="992.0" y="421.0" width="166.0" height="44.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="1075.0" y="440.0" font-size="14" fill="#1f2328" text-anchor="middle">Spark-TTS</text>
+<text x="1075.0" y="458.0" font-size="12" fill="#656d76" text-anchor="middle">BiCodec + Triton</text>
+<rect x="992.0" y="474.0" width="166.0" height="44.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="1075.0" y="493.0" font-size="14" fill="#1f2328" text-anchor="middle">FireRedTTS2</text>
+<text x="1075.0" y="511.0" font-size="12" fill="#656d76" text-anchor="middle">80 ms frame streaming</text>
+<rect x="992.0" y="527.0" width="166.0" height="44.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="1075.0" y="546.0" font-size="14" fill="#1f2328" text-anchor="middle">VoxCPM</text>
+<text x="1075.0" y="564.0" font-size="12" fill="#656d76" text-anchor="middle">48 kHz continuous VAE</text>
+<text x="32.0" y="622.0" font-size="12" fill="#656d76" text-anchor="start" font-weight="600">Signal Pipeline Direction</text>
+<line x1="188.0" y1="618.0" x2="1166.0" y2="618.0" stroke="#656d76" stroke-width="1.5" marker-end="url(#a-mute)"/>
+</svg>

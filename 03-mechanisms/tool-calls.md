@@ -30,6 +30,11 @@
 - **执行期间沉默**：秒级工具执行时没人出声，用户以为设备坏了。
 - **和打断交织**：工具跑到一半用户插话，结果还回不回传、写操作撤不撤、过时答案会不会被念出来。
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/s2s-tool-closure-dark.svg">
+  <img alt="S2S 工具回合收口策略对比：回传再生成与静默收口加本地直报及打断收口不变量" src="../assets/s2s-tool-closure-light.svg" width="100%">
+</picture>
+
 ## 解法分类
 
 ### 1. 执行期间出声

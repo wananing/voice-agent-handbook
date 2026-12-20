@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="100%" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
+<defs><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a371f7"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker></defs>
+<rect x="0" y="0" width="1200" height="560" fill="#0d1117"/>
+<text x="32.0" y="52.0" font-size="20" fill="#e6edf3" text-anchor="start" font-weight="600">Single-Turn First-Audio Latency Breakdown (Button Release to First Content Audio)</text>
+<text x="32.0" y="78.0" font-size="14" fill="#8b949e" text-anchor="start">Push-to-talk (PTT) baseline: solid boxes are measured stages; dashed boxes are calculated targets</text>
+<rect x="210.0" y="100.0" width="14.0" height="12.0" rx="3" fill="#122d4d" stroke="#58a6ff" stroke-width="1.5"/>
+<text x="230.0" y="111.0" font-size="12" fill="#e6edf3" text-anchor="start">Endpointing &amp; ASR</text>
+<rect x="372.0" y="100.0" width="14.0" height="12.0" rx="3" fill="#2d1b4e" stroke="#a371f7" stroke-width="1.5"/>
+<text x="392.0" y="111.0" font-size="12" fill="#e6edf3" text-anchor="start">Model Inference</text>
+<rect x="518.0" y="100.0" width="14.0" height="12.0" rx="3" fill="#12361f" stroke="#3fb950" stroke-width="1.5"/>
+<text x="538.0" y="111.0" font-size="12" fill="#e6edf3" text-anchor="start">TTS &amp; Playout</text>
+<rect x="654.0" y="100.0" width="14.0" height="12.0" rx="3" fill="#161b22" stroke="#8b949e" stroke-width="1.5"/>
+<text x="674.0" y="111.0" font-size="12" fill="#e6edf3" text-anchor="start">Measured</text>
+<rect x="758.0" y="100.0" width="14.0" height="12.0" rx="3" fill="#161b22" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="778.0" y="111.0" font-size="12" fill="#e6edf3" text-anchor="start">Calculated / Target</text>
+<line x1="900.0" y1="99.0" x2="900.0" y2="113.0" stroke="#e6edf3" stroke-width="2.0"/>
+<text x="910.0" y="111.0" font-size="12" fill="#e6edf3" text-anchor="start">First content audio</text>
+<line x1="1044.0" y1="99.0" x2="1044.0" y2="113.0" stroke="#8b949e" stroke-width="2.0" stroke-dasharray="5 4"/>
+<text x="1054.0" y="111.0" font-size="12" fill="#8b949e" text-anchor="start">First sound (cue)</text>
+<line x1="210.0" y1="126.0" x2="210.0" y2="446.0" stroke="#30363d" stroke-width="1.0"/>
+<line x1="400.0" y1="126.0" x2="400.0" y2="446.0" stroke="#30363d" stroke-width="1.0"/>
+<line x1="590.0" y1="126.0" x2="590.0" y2="446.0" stroke="#30363d" stroke-width="1.0"/>
+<line x1="780.0" y1="126.0" x2="780.0" y2="446.0" stroke="#30363d" stroke-width="1.0"/>
+<line x1="970.0" y1="126.0" x2="970.0" y2="446.0" stroke="#30363d" stroke-width="1.0"/>
+<line x1="1160.0" y1="126.0" x2="1160.0" y2="446.0" stroke="#30363d" stroke-width="1.0"/>
+<text x="32.0" y="156.0" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="600">Cascade</text>
+<text x="32.0" y="174.0" font-size="12" fill="#8b949e" text-anchor="start">Streaming STT → LLM → TTS</text>
+<rect x="210.0" y="136.0" width="138.6" height="52.0" rx="6" fill="#122d4d" stroke="#58a6ff" stroke-width="1.5"/>
+<text x="279.3" y="159.0" font-size="14" fill="#e6edf3" text-anchor="middle">STT Final</text>
+<text x="279.3" y="177.0" font-size="12" fill="#8b949e" text-anchor="middle">≈0.37 s</text>
+<rect x="352.6" y="136.0" width="207.0" height="52.0" rx="6" fill="#2d1b4e" stroke="#a371f7" stroke-width="1.5"/>
+<text x="456.1" y="159.0" font-size="14" fill="#e6edf3" text-anchor="middle">LLM TTFT + First Phrase</text>
+<text x="456.1" y="177.0" font-size="12" fill="#8b949e" text-anchor="middle">≈0.55 s</text>
+<rect x="561.6" y="136.0" width="104.4" height="52.0" rx="6" fill="#12361f" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="613.8" y="159.0" font-size="14" fill="#e6edf3" text-anchor="middle">TTS First</text>
+<text x="613.8" y="177.0" font-size="12" fill="#8b949e" text-anchor="middle">≤0.28 s</text>
+<rect x="668.0" y="136.0" width="74.0" height="52.0" rx="6" fill="#12361f" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="705.0" y="159.0" font-size="14" fill="#e6edf3" text-anchor="middle">Play</text>
+<text x="705.0" y="177.0" font-size="12" fill="#8b949e" text-anchor="middle">0.2 s</text>
+<line x1="744.0" y1="130.0" x2="744.0" y2="194.0" stroke="#e6edf3" stroke-width="2.0"/>
+<rect x="749.0" y="144.0" width="285.5" height="17.0" rx="3" fill="#0d1117"/>
+<text x="754.0" y="157.0" font-size="12" fill="#e6edf3" text-anchor="start" font-weight="600">Content first-audio 1.40 s (P50 measured)</text>
+<rect x="749.0" y="162.0" width="338.1" height="17.0" rx="3" fill="#0d1117"/>
+<text x="754.0" y="175.0" font-size="12" fill="#8b949e" text-anchor="start">Tool turns also ≈1.4 s (parallel lead-in speech)</text>
+<text x="32.0" y="234.0" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="600">Half-Cascade</text>
+<text x="32.0" y="252.0" font-size="12" fill="#8b949e" text-anchor="start">Audio LLM → Local/Cloud TTS</text>
+<rect x="210.0" y="214.0" width="210.8" height="52.0" rx="6" fill="#2d1b4e" stroke="#a371f7" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="315.4" y="237.0" font-size="14" fill="#e6edf3" text-anchor="middle">Audio LLM TTFT + Phrase</text>
+<text x="315.4" y="255.0" font-size="12" fill="#8b949e" text-anchor="middle">≈0.56 s</text>
+<rect x="424.8" y="214.0" width="127.2" height="52.0" rx="6" fill="#12361f" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="488.4" y="237.0" font-size="14" fill="#e6edf3" text-anchor="middle">TTS First Chunk</text>
+<text x="488.4" y="255.0" font-size="12" fill="#8b949e" text-anchor="middle">≤0.34 s</text>
+<rect x="554.0" y="214.0" width="74.0" height="52.0" rx="6" fill="#12361f" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="591.0" y="237.0" font-size="14" fill="#e6edf3" text-anchor="middle">Play</text>
+<text x="591.0" y="255.0" font-size="12" fill="#8b949e" text-anchor="middle">0.2 s</text>
+<line x1="630.0" y1="208.0" x2="630.0" y2="272.0" stroke="#e6edf3" stroke-width="2.0"/>
+<rect x="635.0" y="222.0" width="190.2" height="17.0" rx="3" fill="#0d1117"/>
+<text x="640.0" y="235.0" font-size="12" fill="#e6edf3" text-anchor="start" font-weight="600">Design target P50 ≤ 1.10 s</text>
+<rect x="635.0" y="240.0" width="419.9" height="17.0" rx="3" fill="#0d1117"/>
+<text x="640.0" y="253.0" font-size="12" fill="#8b949e" text-anchor="start">Eliminates separate ASR finalization; retains text inspection</text>
+<text x="32.0" y="312.0" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="600">End-to-End S2S</text>
+<text x="32.0" y="330.0" font-size="12" fill="#8b949e" text-anchor="start">Ordinary Turn</text>
+<rect x="210.0" y="292.0" width="138.6" height="52.0" rx="6" fill="#122d4d" stroke="#58a6ff" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="279.3" y="315.0" font-size="14" fill="#e6edf3" text-anchor="middle">Audio Commit</text>
+<text x="279.3" y="333.0" font-size="12" fill="#8b949e" text-anchor="middle">≈0.37 s</text>
+<rect x="352.6" y="292.0" width="131.0" height="52.0" rx="6" fill="#2d1b4e" stroke="#a371f7" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="418.1" y="315.0" font-size="14" fill="#e6edf3" text-anchor="middle">Audio Delta</text>
+<text x="418.1" y="333.0" font-size="12" fill="#8b949e" text-anchor="middle">≈0.35 s</text>
+<rect x="485.6" y="292.0" width="74.0" height="52.0" rx="6" fill="#12361f" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="522.6" y="315.0" font-size="14" fill="#e6edf3" text-anchor="middle">Play</text>
+<text x="522.6" y="333.0" font-size="12" fill="#8b949e" text-anchor="middle">0.2 s</text>
+<line x1="561.6" y1="286.0" x2="561.6" y2="350.0" stroke="#e6edf3" stroke-width="2.0"/>
+<rect x="566.6" y="309.0" width="371.7" height="17.0" rx="3" fill="#0d1117"/>
+<text x="571.6" y="322.0" font-size="12" fill="#e6edf3" text-anchor="start" font-weight="600">Content first-audio 0.87–0.96 s (measured end-to-end)</text>
+<text x="32.0" y="396.0" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="600">End-to-End S2S</text>
+<text x="32.0" y="414.0" font-size="12" fill="#8b949e" text-anchor="start">Native Tool Turn</text>
+<rect x="210.0" y="376.0" width="138.6" height="52.0" rx="6" fill="#122d4d" stroke="#58a6ff" stroke-width="1.5"/>
+<text x="279.3" y="399.0" font-size="14" fill="#e6edf3" text-anchor="middle">Commit+ASR</text>
+<text x="279.3" y="417.0" font-size="12" fill="#8b949e" text-anchor="middle">≈0.37 s</text>
+<rect x="352.6" y="376.0" width="161.4" height="52.0" rx="6" fill="#2d1b4e" stroke="#a371f7" stroke-width="1.5"/>
+<text x="433.3" y="399.0" font-size="14" fill="#e6edf3" text-anchor="middle">Emit Tool Call</text>
+<text x="433.3" y="417.0" font-size="12" fill="#8b949e" text-anchor="middle">cum. ≈0.80 s</text>
+<rect x="516.0" y="376.0" width="20.8" height="52.0" rx="3" fill="#161b22" stroke="#8b949e" stroke-width="1.5"/>
+<line x1="540.6" y1="360.0" x2="540.6" y2="434.0" stroke="#8b949e" stroke-width="2.0" stroke-dasharray="5 4"/>
+<rect x="543.6" y="357.0" width="324.6" height="17.0" rx="3" fill="#0d1117"/>
+<text x="548.6" y="370.0" font-size="12" fill="#8b949e" text-anchor="start">First sound ≈0.87 s: local pre-synthesized cue</text>
+<rect x="538.8" y="376.0" width="469.2" height="52.0" rx="6" fill="#2d1b4e" stroke="#a371f7" stroke-width="1.5"/>
+<text x="773.4" y="399.0" font-size="14" fill="#e6edf3" text-anchor="middle">Return Tool Output → Second S2S Generation Pass</text>
+<text x="773.4" y="417.0" font-size="12" fill="#8b949e" text-anchor="middle">≈1.20 s (measured bottleneck; eliminated by silent closure)</text>
+<line x1="1010.0" y1="370.0" x2="1010.0" y2="434.0" stroke="#e6edf3" stroke-width="2.0"/>
+<rect x="1013.0" y="385.0" width="116.3" height="17.0" rx="3" fill="#0d1117"/>
+<text x="1018.0" y="398.0" font-size="12" fill="#e6edf3" text-anchor="start" font-weight="600">Content ≈2.10 s</text>
+<rect x="1013.0" y="403.0" width="77.2" height="17.0" rx="3" fill="#0d1117"/>
+<text x="1018.0" y="416.0" font-size="12" fill="#8b949e" text-anchor="start">(measured)</text>
+<line x1="210.0" y1="446.0" x2="1160.0" y2="446.0" stroke="#8b949e" stroke-width="1.5"/>
+<line x1="210.0" y1="446.0" x2="210.0" y2="453.0" stroke="#8b949e" stroke-width="1.5"/>
+<text x="210.0" y="469.0" font-size="12" fill="#8b949e" text-anchor="start">0.0 s (release)</text>
+<line x1="248.0" y1="446.0" x2="248.0" y2="449.0" stroke="#8b949e" stroke-width="1.5"/>
+<line x1="286.0" y1="446.0" x2="286.0" y2="449.0" stroke="#8b949e" stroke-width="1.5"/>
+<line x1="324.0" y1="446.0" x2="324.0" y2="449.0" stroke="#8b949e" stroke-width="1.5"/>
+<line x1="362.0" y1="446.0" x2="362.0" y2="449.0" stroke="#8b949e" stroke-width="1.5"/>
+<line x1="400.0" y1="446.0" x2="400.0" y2="453.0" stroke="#8b949e" stroke-width="1.5"/>
+<text x="400.0" y="469.0" font-size="12" fill="#8b949e" text-anchor="middle">0.5 s</text>
+<line x1="438.0" y1="446.0" x2="438.0" y2="449.0" stroke="#8b949e" stroke-width="1.5"/>
+<line x1="476.0" y1="446.0" x2="476.0" y2="449.0" stroke="#8b949e" stroke-width="1.5"/>
+<line x1="514.0" y1="446.0" x2="514.0" y2="449.0" stroke="#8b949e" stroke-width="1.5"/>
+<line x1="552.0" y1="446.0" x2="552.0" y2="449.0" stroke="#8b949e" stroke-width="1.5"/>
+<line x1="590.0" y1="446.0" x2="590.0" y2="453.0" stroke="#8b949e" stroke-width="1.5"/>
+<text x="590.0" y="469.0" font-size="12" fill="#8b949e" text-anchor="middle">1.0 s</text>
+<line x1="628.0" y1="446.0" x2="628.0" y2="449.0" stroke="#8b949e" stroke-width="1.5"/>
+<line x1="666.0" y1="446.0" x2="666.0" y2="449.0" stroke="#8b949e" stroke-width="1.5"/>
+<line x1="704.0" y1="446.0" x2="704.0" y2="449.0" stroke="#8b949e" stroke-width="1.5"/>
+<line x1="742.0" y1="446.0" x2="742.0" y2="449.0" stroke="#8b949e" stroke-width="1.5"/>
+<line x1="780.0" y1="446.0" x2="780.0" y2="453.0" stroke="#8b949e" stroke-width="1.5"/>
+<text x="780.0" y="469.0" font-size="12" fill="#8b949e" text-anchor="middle">1.5 s</text>
+<line x1="818.0" y1="446.0" x2="818.0" y2="449.0" stroke="#8b949e" stroke-width="1.5"/>
+<line x1="856.0" y1="446.0" x2="856.0" y2="449.0" stroke="#8b949e" stroke-width="1.5"/>
+<line x1="894.0" y1="446.0" x2="894.0" y2="449.0" stroke="#8b949e" stroke-width="1.5"/>
+<line x1="932.0" y1="446.0" x2="932.0" y2="449.0" stroke="#8b949e" stroke-width="1.5"/>
+<line x1="970.0" y1="446.0" x2="970.0" y2="453.0" stroke="#8b949e" stroke-width="1.5"/>
+<text x="970.0" y="469.0" font-size="12" fill="#8b949e" text-anchor="middle">2.0 s</text>
+<line x1="1008.0" y1="446.0" x2="1008.0" y2="449.0" stroke="#8b949e" stroke-width="1.5"/>
+<line x1="1046.0" y1="446.0" x2="1046.0" y2="449.0" stroke="#8b949e" stroke-width="1.5"/>
+<line x1="1084.0" y1="446.0" x2="1084.0" y2="449.0" stroke="#8b949e" stroke-width="1.5"/>
+<line x1="1122.0" y1="446.0" x2="1122.0" y2="449.0" stroke="#8b949e" stroke-width="1.5"/>
+<line x1="1160.0" y1="446.0" x2="1160.0" y2="453.0" stroke="#8b949e" stroke-width="1.5"/>
+<text x="1160.0" y="469.0" font-size="12" fill="#8b949e" text-anchor="middle">2.5 s</text>
+<text x="32.0" y="502.0" font-size="12" fill="#8b949e" text-anchor="start">Note: Timed from physical button release (16 kHz Opus uplink). Hands-free open-mic deployments add 300–800 ms of endpointing delay.</text>
+<text x="32.0" y="524.0" font-size="12" fill="#8b949e" text-anchor="start">Unoptimized turn-by-turn cascade measured 3.6 s on the same hardware; pipelining optimizations are detailed in 02-architectures/cascade.md.</text>
+</svg>

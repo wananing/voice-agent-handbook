@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 604" width="100%" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
+<defs><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker></defs>
+<rect x="0" y="0" width="1200" height="604" fill="#0d1117"/>
+<text x="32.0" y="52.0" font-size="20" fill="#e6edf3" text-anchor="start" font-weight="600">Five-Layer Repository Structure and Cross-Reference Index</text>
+<text x="32.0" y="78.0" font-size="14" fill="#8b949e" text-anchor="start">Core Mechanisms (03) and Open-Source Audits (04) form a bidirectional matrix anchored by Foundations, Architectures, and Selection</text>
+<rect x="208.0" y="108.0" width="960.0" height="58.0" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+<text x="224.0" y="133.0" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="600">01 Foundations</text>
+<text x="224.0" y="152.0" font-size="12" fill="#8b949e" text-anchor="start">Metrics &amp; terminology</text>
+<rect x="376.0" y="122.0" width="55.2" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="403.6" y="142.0" font-size="14" fill="#e6edf3" text-anchor="middle">Audio</text>
+<rect x="438.2" y="122.0" width="48.0" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="462.2" y="142.0" font-size="14" fill="#e6edf3" text-anchor="middle">ASR</text>
+<rect x="493.2" y="122.0" width="48.0" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="517.2" y="142.0" font-size="14" fill="#e6edf3" text-anchor="middle">TTS</text>
+<rect x="548.2" y="122.0" width="48.0" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="572.2" y="142.0" font-size="14" fill="#e6edf3" text-anchor="middle">VAD</text>
+<rect x="603.2" y="122.0" width="86.6" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="646.5" y="142.0" font-size="14" fill="#e6edf3" text-anchor="middle">Transport</text>
+<rect x="696.8" y="122.0" width="125.8" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="759.6" y="142.0" font-size="14" fill="#e6edf3" text-anchor="middle">Latency Budget</text>
+<rect x="829.5" y="122.0" width="94.4" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="876.7" y="142.0" font-size="14" fill="#e6edf3" text-anchor="middle">Calculator</text>
+<rect x="208.0" y="186.0" width="960.0" height="58.0" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+<text x="224.0" y="211.0" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="600">02 Architectures</text>
+<text x="224.0" y="230.0" font-size="12" fill="#8b949e" text-anchor="start">Topologies &amp; invariants</text>
+<rect x="376.0" y="200.0" width="70.9" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="411.4" y="220.0" font-size="14" fill="#e6edf3" text-anchor="middle">Cascade</text>
+<rect x="453.9" y="200.0" width="110.1" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="508.9" y="220.0" font-size="14" fill="#e6edf3" text-anchor="middle">Half-Cascade</text>
+<rect x="571.0" y="200.0" width="48.0" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="595.0" y="220.0" font-size="14" fill="#e6edf3" text-anchor="middle">S2S</text>
+<rect x="626.0" y="200.0" width="102.2" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="677.1" y="220.0" font-size="14" fill="#e6edf3" text-anchor="middle">Full-Duplex</text>
+<rect x="735.2" y="200.0" width="94.4" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="782.4" y="220.0" font-size="14" fill="#e6edf3" text-anchor="middle">Turn Model</text>
+<rect x="836.6" y="200.0" width="117.9" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="895.6" y="220.0" font-size="14" fill="#e6edf3" text-anchor="middle">Floor Control</text>
+<rect x="961.5" y="200.0" width="133.6" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="1028.3" y="220.0" font-size="14" fill="#e6edf3" text-anchor="middle">State &amp; Context</text>
+<rect x="208.0" y="266.0" width="960.0" height="60.0" rx="6" fill="#122d4d" stroke="#58a6ff" stroke-width="1.5"/>
+<text x="224.0" y="291.0" font-size="14" fill="#58a6ff" text-anchor="start" font-weight="600">03 Mechanisms</text>
+<text x="224.0" y="311.0" font-size="12" fill="#8b949e" text-anchor="start">Primary mechanism index</text>
+<rect x="376.0" y="281.0" width="102.2" height="30.0" rx="6" fill="#0d1117" stroke="#58a6ff" stroke-width="1.5"/>
+<text x="427.1" y="301.0" font-size="14" fill="#e6edf3" text-anchor="middle">Endpointing</text>
+<rect x="485.2" y="281.0" width="110.1" height="30.0" rx="6" fill="#0d1117" stroke="#58a6ff" stroke-width="1.5"/>
+<text x="540.3" y="301.0" font-size="14" fill="#e6edf3" text-anchor="middle">Interruption</text>
+<rect x="602.3" y="281.0" width="102.2" height="30.0" rx="6" fill="#0d1117" stroke="#58a6ff" stroke-width="1.5"/>
+<text x="653.4" y="301.0" font-size="14" fill="#e6edf3" text-anchor="middle">First Audio</text>
+<rect x="711.6" y="281.0" width="94.4" height="30.0" rx="6" fill="#0d1117" stroke="#58a6ff" stroke-width="1.5"/>
+<text x="758.8" y="301.0" font-size="14" fill="#e6edf3" text-anchor="middle">Tool Calls</text>
+<rect x="813.0" y="281.0" width="78.7" height="30.0" rx="6" fill="#0d1117" stroke="#58a6ff" stroke-width="1.5"/>
+<text x="852.3" y="301.0" font-size="14" fill="#e6edf3" text-anchor="middle">Recovery</text>
+<rect x="898.7" y="281.0" width="94.4" height="30.0" rx="6" fill="#0d1117" stroke="#58a6ff" stroke-width="1.5"/>
+<text x="945.9" y="301.0" font-size="14" fill="#e6edf3" text-anchor="middle">Audio Prep</text>
+<rect x="1000.1" y="281.0" width="94.4" height="30.0" rx="6" fill="#0d1117" stroke="#58a6ff" stroke-width="1.5"/>
+<text x="1047.3" y="301.0" font-size="14" fill="#e6edf3" text-anchor="middle">Evaluation</text>
+<rect x="208.0" y="434.0" width="960.0" height="60.0" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+<text x="224.0" y="459.0" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="600">04 Projects (28)</text>
+<text x="224.0" y="479.0" font-size="12" fill="#8b949e" text-anchor="start">File &amp; function audits</text>
+<rect x="376.0" y="449.0" width="124.4" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="438.2" y="469.0" font-size="14" fill="#e6edf3" text-anchor="middle">Frameworks ×6</text>
+<rect x="507.4" y="449.0" width="93.0" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="553.9" y="469.0" font-size="14" fill="#e6edf3" text-anchor="middle">Duplex ×2</text>
+<rect x="607.4" y="449.0" width="69.5" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="642.1" y="469.0" font-size="14" fill="#e6edf3" text-anchor="middle">E2E ×3</text>
+<rect x="683.8" y="449.0" width="69.5" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="718.6" y="469.0" font-size="14" fill="#e6edf3" text-anchor="middle">ASR ×4</text>
+<rect x="760.3" y="449.0" width="69.5" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="795.1" y="469.0" font-size="14" fill="#e6edf3" text-anchor="middle">TTS ×6</text>
+<rect x="836.8" y="449.0" width="108.7" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="891.1" y="469.0" font-size="14" fill="#e6edf3" text-anchor="middle">Turn/VAD ×2</text>
+<rect x="952.5" y="449.0" width="85.2" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="995.1" y="469.0" font-size="14" fill="#e6edf3" text-anchor="middle">Audio ×3</text>
+<rect x="1044.6" y="449.0" width="100.8" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="1095.1" y="469.0" font-size="14" fill="#e6edf3" text-anchor="middle">Devices ×2</text>
+<rect x="208.0" y="514.0" width="960.0" height="58.0" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+<text x="224.0" y="539.0" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="600">05 Comparison</text>
+<text x="224.0" y="558.0" font-size="12" fill="#8b949e" text-anchor="start">Matrices &amp; decision tree</text>
+<rect x="376.0" y="528.0" width="141.4" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="446.7" y="548.0" font-size="14" fill="#e6edf3" text-anchor="middle">Framework Matrix</text>
+<rect x="524.4" y="528.0" width="188.5" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="618.7" y="548.0" font-size="14" fill="#e6edf3" text-anchor="middle">Model &amp; License Matrix</text>
+<rect x="719.9" y="528.0" width="227.7" height="30.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="833.8" y="548.0" font-size="14" fill="#e6edf3" text-anchor="middle">Architecture Decision Guide</text>
+<line x1="427.1" y1="326.0" x2="438.2" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
+<line x1="427.1" y1="326.0" x2="891.1" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
+<line x1="540.3" y1="326.0" x2="438.2" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
+<line x1="540.3" y1="326.0" x2="642.1" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
+<line x1="540.3" y1="326.0" x2="1095.1" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
+<line x1="653.4" y1="326.0" x2="718.6" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
+<line x1="653.4" y1="326.0" x2="795.1" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
+<line x1="758.8" y1="326.0" x2="438.2" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
+<line x1="758.8" y1="326.0" x2="642.1" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
+<line x1="852.3" y1="326.0" x2="438.2" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
+<line x1="852.3" y1="326.0" x2="553.9" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
+<line x1="945.9" y1="326.0" x2="995.1" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
+<line x1="945.9" y1="326.0" x2="1095.1" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
+<line x1="1047.3" y1="326.0" x2="438.2" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
+<line x1="1047.3" y1="326.0" x2="718.6" y2="434.0" stroke="#58a6ff" stroke-width="1.2" stroke-opacity="0.65"/>
+<circle cx="427.1" cy="326.0" r="2.8" fill="#58a6ff"/>
+<circle cx="540.3" cy="326.0" r="2.8" fill="#58a6ff"/>
+<circle cx="653.4" cy="326.0" r="2.8" fill="#58a6ff"/>
+<circle cx="758.8" cy="326.0" r="2.8" fill="#58a6ff"/>
+<circle cx="852.3" cy="326.0" r="2.8" fill="#58a6ff"/>
+<circle cx="945.9" cy="326.0" r="2.8" fill="#58a6ff"/>
+<circle cx="1047.3" cy="326.0" r="2.8" fill="#58a6ff"/>
+<circle cx="438.2" cy="434.0" r="2.8" fill="#58a6ff"/>
+<circle cx="553.9" cy="434.0" r="2.8" fill="#58a6ff"/>
+<circle cx="642.1" cy="434.0" r="2.8" fill="#58a6ff"/>
+<circle cx="718.6" cy="434.0" r="2.8" fill="#58a6ff"/>
+<circle cx="795.1" cy="434.0" r="2.8" fill="#58a6ff"/>
+<circle cx="891.1" cy="434.0" r="2.8" fill="#58a6ff"/>
+<circle cx="995.1" cy="434.0" r="2.8" fill="#58a6ff"/>
+<circle cx="1095.1" cy="434.0" r="2.8" fill="#58a6ff"/>
+<text x="214.0" y="373.0" font-size="12" fill="#58a6ff" text-anchor="start">Forward: 28-project table</text>
+<text x="214.0" y="395.0" font-size="12" fill="#58a6ff" text-anchor="start">Reverse: 7-mechanism audit</text>
+<text x="32.0" y="254.0" font-size="12" fill="#8b949e" text-anchor="start" font-weight="600">Reader Entry Paths</text>
+<rect x="32.0" y="271.0" width="144.0" height="50.0" rx="6" fill="#12361f" stroke="#3fb950" stroke-width="1.5"/>
+<text x="44.0" y="292.0" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="600">By Mechanism</text>
+<text x="44.0" y="310.0" font-size="12" fill="#3fb950" text-anchor="start">→ 03 Mechanisms</text>
+<line x1="176.0" y1="296.0" x2="204.0" y2="296.0" stroke="#3fb950" stroke-width="1.5" marker-end="url(#a-green)"/>
+<rect x="32.0" y="439.0" width="144.0" height="50.0" rx="6" fill="#12361f" stroke="#3fb950" stroke-width="1.5"/>
+<text x="44.0" y="460.0" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="600">By Codebase</text>
+<text x="44.0" y="478.0" font-size="12" fill="#3fb950" text-anchor="start">→ 04 Projects</text>
+<line x1="176.0" y1="464.0" x2="204.0" y2="464.0" stroke="#3fb950" stroke-width="1.5" marker-end="url(#a-green)"/>
+<rect x="32.0" y="519.0" width="144.0" height="50.0" rx="6" fill="#12361f" stroke="#3fb950" stroke-width="1.5"/>
+<text x="44.0" y="540.0" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="600">System Design</text>
+<text x="44.0" y="558.0" font-size="12" fill="#3fb950" text-anchor="start">→ 05 Decision Guide</text>
+<line x1="176.0" y1="544.0" x2="204.0" y2="544.0" stroke="#3fb950" stroke-width="1.5" marker-end="url(#a-green)"/>
+</svg>

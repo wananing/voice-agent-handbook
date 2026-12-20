@@ -1,125 +1,130 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 556" width="100%" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
-<rect x="0" y="0" width="1200" height="556" fill="#ffffff"/>
-<text x="32.0" y="52.0" font-size="20" fill="#1f2328" text-anchor="start" font-weight="600">一轮对话的时间都花在哪</text>
-<text x="32.0" y="80.0" font-size="14" fill="#656d76" text-anchor="start">从用户停止说话到听到第一个有内容的字，三种链路的典型分解</text>
-<rect x="756.8" y="42" width="14" height="12" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
-<text x="776.8" y="53.0" font-size="12" fill="#1f2328" text-anchor="start">听（判停、ASR）</text>
-<rect x="884.6" y="42" width="14" height="12" rx="3" fill="#fbefff" stroke="#8250df" stroke-width="1.5"/>
-<text x="904.6" y="53.0" font-size="12" fill="#1f2328" text-anchor="start">想（LLM / 模型）</text>
-<rect x="1020.2" y="42" width="14" height="12" rx="3" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
-<text x="1040.2" y="53.0" font-size="12" fill="#1f2328" text-anchor="start">说（TTS、下行、播放）</text>
-<rect x="792.2" y="70" width="14" height="12" rx="3" fill="#f6f8fa" stroke="#656d76" stroke-width="1.5"/>
-<text x="812.2" y="81.0" font-size="12" fill="#1f2328" text-anchor="start">实测样本</text>
-<rect x="876.2" y="70" width="14" height="12" rx="3" fill="#f6f8fa" stroke="#656d76" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="896.2" y="81.0" font-size="12" fill="#1f2328" text-anchor="start">推算 / 待确认</text>
-<line x1="999.0" y1="68" x2="999.0" y2="84" stroke="#1f2328" stroke-width="2"/>
-<text x="1012.0" y="81.0" font-size="12" fill="#1f2328" text-anchor="start">有内容首音</text>
-<line x1="1095.0" y1="68" x2="1095.0" y2="84" stroke="#656d76" stroke-width="2" stroke-dasharray="3 3"/>
-<text x="1108.0" y="81.0" font-size="12" fill="#1f2328" text-anchor="start">有声音首音</text>
-<line x1="200.0" y1="104" x2="200.0" y2="440" stroke="#d0d7de" stroke-width="1"/>
-<line x1="390.0" y1="104" x2="390.0" y2="440" stroke="#d0d7de" stroke-width="1"/>
-<line x1="580.0" y1="104" x2="580.0" y2="440" stroke="#d0d7de" stroke-width="1"/>
-<line x1="770.0" y1="104" x2="770.0" y2="440" stroke="#d0d7de" stroke-width="1"/>
-<line x1="960.0" y1="104" x2="960.0" y2="440" stroke="#d0d7de" stroke-width="1"/>
-<line x1="1150.0" y1="104" x2="1150.0" y2="440" stroke="#d0d7de" stroke-width="1"/>
-<text x="32.0" y="134.0" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">级联</text>
-<text x="32.0" y="152.0" font-size="12" fill="#656d76" text-anchor="start">ASR → LLM → TTS</text>
-<rect x="201.0" y="112" width="138.6" height="50" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
-<text x="270.3" y="133.0" font-size="14" fill="#1f2328" text-anchor="middle">ASR 定稿</text>
-<text x="270.3" y="151.0" font-size="12" fill="#656d76" text-anchor="middle">≈0.37 s 实测</text>
-<rect x="341.6" y="112" width="207.0" height="50" rx="6" fill="#fbefff" stroke="#8250df" stroke-width="1.5"/>
-<text x="445.1" y="133.0" font-size="14" fill="#1f2328" text-anchor="middle">LLM 首 token + 攒首段</text>
-<text x="445.1" y="151.0" font-size="12" fill="#656d76" text-anchor="middle">≈0.5 s 实测 + 待确认</text>
-<rect x="550.6" y="112" width="100.6" height="50" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="600.9" y="133.0" font-size="14" fill="#1f2328" text-anchor="middle">TTS 首包</text>
-<text x="600.9" y="151.0" font-size="12" fill="#656d76" text-anchor="middle">≤0.4 s 目标</text>
-<rect x="653.2" y="112" width="77.8" height="50" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="692.1" y="133.0" font-size="14" fill="#1f2328" text-anchor="middle">下行+播放</text>
-<text x="692.1" y="151.0" font-size="12" fill="#656d76" text-anchor="middle">待确认</text>
-<line x1="732.0" y1="106" x2="732.0" y2="168" stroke="#1f2328" stroke-width="2"/>
-<text x="742.0" y="134.0" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">有内容 1.4 s · P50 实测</text>
-<text x="742.0" y="152.0" font-size="12" fill="#656d76" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">工具回合同为 1.4 s（正文投机生成）</text>
-<text x="32.0" y="216.0" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">半级联</text>
-<text x="32.0" y="234.0" font-size="12" fill="#656d76" text-anchor="start">音频 LLM → TTS</text>
-<rect x="201.0" y="194" width="226.0" height="50" rx="6" fill="#fbefff" stroke="#8250df" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="314.0" y="215.0" font-size="14" fill="#1f2328" text-anchor="middle">音频 LLM 首 token + 攒首段</text>
-<text x="314.0" y="233.0" font-size="12" fill="#656d76" text-anchor="middle">参考 ≈0.56 s（含工具定义）</text>
-<rect x="429.0" y="194" width="104.4" height="50" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="481.2" y="215.0" font-size="14" fill="#1f2328" text-anchor="middle">TTS 首包</text>
-<text x="481.2" y="233.0" font-size="12" fill="#656d76" text-anchor="middle">≤0.4 s 目标</text>
-<rect x="535.4" y="194" width="81.6" height="50" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="576.2" y="215.0" font-size="14" fill="#1f2328" text-anchor="middle">下行+播放</text>
-<text x="576.2" y="233.0" font-size="12" fill="#656d76" text-anchor="middle">待确认</text>
-<line x1="618.0" y1="188" x2="618.0" y2="250" stroke="#1f2328" stroke-width="2"/>
-<text x="628.0" y="216.0" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">目标 P50 ≤1.1 s</text>
-<text x="628.0" y="234.0" font-size="12" fill="#656d76" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">无实测</text>
-<text x="32.0" y="298.0" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">S2S（半双工）</text>
-<text x="32.0" y="316.0" font-size="12" fill="#656d76" text-anchor="start">普通回合</text>
-<rect x="201.0" y="276" width="138.6" height="50" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="270.3" y="297.0" font-size="14" fill="#1f2328" text-anchor="middle">上游判停+识别</text>
-<text x="270.3" y="315.0" font-size="12" fill="#656d76" text-anchor="middle">≈0.37 s 待确认</text>
-<rect x="341.6" y="276" width="123.4" height="50" rx="6" fill="#fbefff" stroke="#8250df" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="403.3" y="297.0" font-size="14" fill="#1f2328" text-anchor="middle">模型首个音频块</text>
-<text x="403.3" y="315.0" font-size="12" fill="#656d76" text-anchor="middle">分段未实测</text>
-<rect x="467.0" y="276" width="81.6" height="50" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="507.8" y="297.0" font-size="14" fill="#1f2328" text-anchor="middle">下行+播放</text>
-<text x="507.8" y="315.0" font-size="12" fill="#656d76" text-anchor="middle">分段未实测</text>
-<line x1="549.6" y1="270" x2="549.6" y2="332" stroke="#1f2328" stroke-width="2"/>
-<text x="559.6" y="306.0" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">有内容 0.87–0.96 s · 实测</text>
-<text x="32.0" y="380.0" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">S2S（半双工）</text>
-<text x="32.0" y="398.0" font-size="12" fill="#656d76" text-anchor="start">工具回合</text>
-<rect x="201.0" y="358" width="138.6" height="50" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
-<text x="270.3" y="379.0" font-size="14" fill="#1f2328" text-anchor="middle">提交 → 识别完成</text>
-<text x="270.3" y="397.0" font-size="12" fill="#656d76" text-anchor="middle">≈0.37 s 实测</text>
-<rect x="341.6" y="358" width="161.4" height="50" rx="6" fill="#fbefff" stroke="#8250df" stroke-width="1.5"/>
-<text x="422.3" y="379.0" font-size="14" fill="#1f2328" text-anchor="middle">模型决定调工具</text>
-<text x="422.3" y="397.0" font-size="12" fill="#656d76" text-anchor="middle">累计 ≈0.8 s（实测）</text>
-<rect x="504.0" y="358" width="19.0" height="50" rx="3" fill="#f6f8fa" stroke="#656d76" stroke-width="1.5"/>
-<text x="513.5" y="424.0" font-size="12" fill="#656d76" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">工具执行 +1–50 ms</text>
-<rect x="524.0" y="358" width="473.0" height="50" rx="6" fill="#fbefff" stroke="#8250df" stroke-width="1.5"/>
-<text x="760.5" y="379.0" font-size="14" fill="#1f2328" text-anchor="middle">结果回传 → 模型再生成并合成</text>
-<text x="760.5" y="397.0" font-size="12" fill="#656d76" text-anchor="middle">≈1.2 s（实测），占大头</text>
-<line x1="998.0" y1="352" x2="998.0" y2="414" stroke="#1f2328" stroke-width="2"/>
-<text x="1008.0" y="380.0" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">有内容 ≈2.1 s · 实测</text>
-<text x="1008.0" y="398.0" font-size="12" fill="#656d76" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">慢在结果回传后再生成</text>
-<path d="M530.6,268 V264 H564.8 V268" fill="none" stroke="#1f2328" stroke-width="1.5"/>
-<line x1="530.6" y1="352" x2="530.6" y2="414" stroke="#656d76" stroke-width="2" stroke-dasharray="3 3"/>
-<text x="536.6" y="349.0" font-size="12" fill="#656d76" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">有声音 ≈0.87 s：function call 时本地播预合成提示语</text>
-<line x1="200" y1="440" x2="1150.0" y2="440" stroke="#656d76" stroke-width="1.5"/>
-<line x1="200.0" y1="440" x2="200.0" y2="446" stroke="#656d76" stroke-width="1.5"/>
-<text x="200.0" y="460.0" font-size="12" fill="#656d76" text-anchor="start">0 松键</text>
-<line x1="238.0" y1="440" x2="238.0" y2="443" stroke="#656d76" stroke-width="1.5"/>
-<line x1="276.0" y1="440" x2="276.0" y2="443" stroke="#656d76" stroke-width="1.5"/>
-<line x1="314.0" y1="440" x2="314.0" y2="443" stroke="#656d76" stroke-width="1.5"/>
-<line x1="352.0" y1="440" x2="352.0" y2="443" stroke="#656d76" stroke-width="1.5"/>
-<line x1="390.0" y1="440" x2="390.0" y2="446" stroke="#656d76" stroke-width="1.5"/>
-<text x="390.0" y="460.0" font-size="12" fill="#656d76" text-anchor="middle">0.5 s</text>
-<line x1="428.0" y1="440" x2="428.0" y2="443" stroke="#656d76" stroke-width="1.5"/>
-<line x1="466.0" y1="440" x2="466.0" y2="443" stroke="#656d76" stroke-width="1.5"/>
-<line x1="504.0" y1="440" x2="504.0" y2="443" stroke="#656d76" stroke-width="1.5"/>
-<line x1="542.0" y1="440" x2="542.0" y2="443" stroke="#656d76" stroke-width="1.5"/>
-<line x1="580.0" y1="440" x2="580.0" y2="446" stroke="#656d76" stroke-width="1.5"/>
-<text x="580.0" y="460.0" font-size="12" fill="#656d76" text-anchor="middle">1.0 s</text>
-<line x1="618.0" y1="440" x2="618.0" y2="443" stroke="#656d76" stroke-width="1.5"/>
-<line x1="656.0" y1="440" x2="656.0" y2="443" stroke="#656d76" stroke-width="1.5"/>
-<line x1="694.0" y1="440" x2="694.0" y2="443" stroke="#656d76" stroke-width="1.5"/>
-<line x1="732.0" y1="440" x2="732.0" y2="443" stroke="#656d76" stroke-width="1.5"/>
-<line x1="770.0" y1="440" x2="770.0" y2="446" stroke="#656d76" stroke-width="1.5"/>
-<text x="770.0" y="460.0" font-size="12" fill="#656d76" text-anchor="middle">1.5 s</text>
-<line x1="808.0" y1="440" x2="808.0" y2="443" stroke="#656d76" stroke-width="1.5"/>
-<line x1="846.0" y1="440" x2="846.0" y2="443" stroke="#656d76" stroke-width="1.5"/>
-<line x1="884.0" y1="440" x2="884.0" y2="443" stroke="#656d76" stroke-width="1.5"/>
-<line x1="922.0" y1="440" x2="922.0" y2="443" stroke="#656d76" stroke-width="1.5"/>
-<line x1="960.0" y1="440" x2="960.0" y2="446" stroke="#656d76" stroke-width="1.5"/>
-<text x="960.0" y="460.0" font-size="12" fill="#656d76" text-anchor="middle">2.0 s</text>
-<line x1="998.0" y1="440" x2="998.0" y2="443" stroke="#656d76" stroke-width="1.5"/>
-<line x1="1036.0" y1="440" x2="1036.0" y2="443" stroke="#656d76" stroke-width="1.5"/>
-<line x1="1074.0" y1="440" x2="1074.0" y2="443" stroke="#656d76" stroke-width="1.5"/>
-<line x1="1112.0" y1="440" x2="1112.0" y2="443" stroke="#656d76" stroke-width="1.5"/>
-<line x1="1150.0" y1="440" x2="1150.0" y2="446" stroke="#656d76" stroke-width="1.5"/>
-<text x="1150.0" y="460.0" font-size="12" fill="#656d76" text-anchor="middle">2.5 s</text>
-<text x="32.0" y="460.0" font-size="12" fill="#656d76" text-anchor="start">时间</text>
-<text x="32.0" y="490.0" font-size="12" fill="#656d76" text-anchor="start">口径：从松键起算（按键说话，判停≈0）；实测数字来自一份实践笔记（儿童伴游玩偶项目，中文，上行 Opus），样本量小，只代表那套环境。</text>
-<text x="32.0" y="508.0" font-size="12" fill="#656d76" text-anchor="start">级联、S2S 普通回合只实测了总时长，分段宽度按量级示意；半级联无实测，按目标 ≤1.1 s 画。开放麦克风下还要另加几百 ms 到数秒的判停。</text>
-<text x="32.0" y="526.0" font-size="12" fill="#656d76" text-anchor="start">S2S 样本是全双工 S2S 模型 + 原生 function call，在按键设备上半双工使用。</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="100%" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
+<defs><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#656d76"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8250df"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker></defs>
+<rect x="0" y="0" width="1200" height="560" fill="#ffffff"/>
+<text x="32.0" y="52.0" font-size="20" fill="#1f2328" text-anchor="start" font-weight="600">单轮对话首音延迟分解（松键至首个有内容音频）</text>
+<text x="32.0" y="78.0" font-size="14" fill="#656d76" text-anchor="start">按键说话（PTT）基准：实线框为实测分段，虚线框为理论推算或目标值</text>
+<rect x="210.0" y="100.0" width="14.0" height="12.0" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+<text x="230.0" y="111.0" font-size="12" fill="#1f2328" text-anchor="start">判停与语音识别</text>
+<rect x="352.0" y="100.0" width="14.0" height="12.0" rx="3" fill="#fbefff" stroke="#8250df" stroke-width="1.5"/>
+<text x="372.0" y="111.0" font-size="12" fill="#1f2328" text-anchor="start">模型推理与切句</text>
+<rect x="494.0" y="100.0" width="14.0" height="12.0" rx="3" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+<text x="514.0" y="111.0" font-size="12" fill="#1f2328" text-anchor="start">语音合成与播放</text>
+<rect x="652.0" y="100.0" width="14.0" height="12.0" rx="3" fill="#f6f8fa" stroke="#656d76" stroke-width="1.5"/>
+<text x="672.0" y="111.0" font-size="12" fill="#1f2328" text-anchor="start">实测数据</text>
+<rect x="748.0" y="100.0" width="14.0" height="12.0" rx="3" fill="#f6f8fa" stroke="#656d76" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="768.0" y="111.0" font-size="12" fill="#1f2328" text-anchor="start">推算 / 待实测</text>
+<line x1="900.0" y1="99.0" x2="900.0" y2="113.0" stroke="#1f2328" stroke-width="2.0"/>
+<text x="910.0" y="111.0" font-size="12" fill="#1f2328" text-anchor="start">有内容首音</text>
+<line x1="1018.0" y1="99.0" x2="1018.0" y2="113.0" stroke="#656d76" stroke-width="2.0" stroke-dasharray="5 4"/>
+<text x="1028.0" y="111.0" font-size="12" fill="#656d76" text-anchor="start">有声音首音（提示音）</text>
+<line x1="210.0" y1="126.0" x2="210.0" y2="446.0" stroke="#d0d7de" stroke-width="1.0"/>
+<line x1="400.0" y1="126.0" x2="400.0" y2="446.0" stroke="#d0d7de" stroke-width="1.0"/>
+<line x1="590.0" y1="126.0" x2="590.0" y2="446.0" stroke="#d0d7de" stroke-width="1.0"/>
+<line x1="780.0" y1="126.0" x2="780.0" y2="446.0" stroke="#d0d7de" stroke-width="1.0"/>
+<line x1="970.0" y1="126.0" x2="970.0" y2="446.0" stroke="#d0d7de" stroke-width="1.0"/>
+<line x1="1160.0" y1="126.0" x2="1160.0" y2="446.0" stroke="#d0d7de" stroke-width="1.0"/>
+<text x="32.0" y="156.0" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">级联链路</text>
+<text x="32.0" y="174.0" font-size="12" fill="#656d76" text-anchor="start">流式 STT → LLM → TTS</text>
+<rect x="210.0" y="136.0" width="138.6" height="52.0" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+<text x="279.3" y="159.0" font-size="14" fill="#1f2328" text-anchor="middle">STT 定稿</text>
+<text x="279.3" y="177.0" font-size="12" fill="#656d76" text-anchor="middle">≈0.37 s</text>
+<rect x="352.6" y="136.0" width="207.0" height="52.0" rx="6" fill="#fbefff" stroke="#8250df" stroke-width="1.5"/>
+<text x="456.1" y="159.0" font-size="14" fill="#1f2328" text-anchor="middle">LLM 首 token + 首短语</text>
+<text x="456.1" y="177.0" font-size="12" fill="#656d76" text-anchor="middle">≈0.55 s</text>
+<rect x="561.6" y="136.0" width="104.4" height="52.0" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="613.8" y="159.0" font-size="14" fill="#1f2328" text-anchor="middle">TTS 首包</text>
+<text x="613.8" y="177.0" font-size="12" fill="#656d76" text-anchor="middle">≤0.28 s</text>
+<rect x="668.0" y="136.0" width="74.0" height="52.0" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="705.0" y="159.0" font-size="14" fill="#1f2328" text-anchor="middle">播放</text>
+<text x="705.0" y="177.0" font-size="12" fill="#656d76" text-anchor="middle">0.2 s</text>
+<line x1="744.0" y1="130.0" x2="744.0" y2="194.0" stroke="#1f2328" stroke-width="2.0"/>
+<rect x="749.0" y="144.0" width="194.1" height="17.0" rx="3" fill="#ffffff"/>
+<text x="754.0" y="157.0" font-size="12" fill="#1f2328" text-anchor="start" font-weight="600">有内容首音 1.40 s（P50 实测）</text>
+<rect x="749.0" y="162.0" width="258.4" height="17.0" rx="3" fill="#ffffff"/>
+<text x="754.0" y="175.0" font-size="12" fill="#656d76" text-anchor="start">工具回合同为 ≈1.4 s（前导正文并行生成）</text>
+<text x="32.0" y="234.0" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">半级联链路</text>
+<text x="32.0" y="252.0" font-size="12" fill="#656d76" text-anchor="start">音频理解 LLM → 自有 TTS</text>
+<rect x="210.0" y="214.0" width="210.8" height="52.0" rx="6" fill="#fbefff" stroke="#8250df" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="315.4" y="237.0" font-size="14" fill="#1f2328" text-anchor="middle">音频 LLM 首 token + 切分</text>
+<text x="315.4" y="255.0" font-size="12" fill="#656d76" text-anchor="middle">≈0.56 s</text>
+<rect x="424.8" y="214.0" width="127.2" height="52.0" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="488.4" y="237.0" font-size="14" fill="#1f2328" text-anchor="middle">TTS 首包</text>
+<text x="488.4" y="255.0" font-size="12" fill="#656d76" text-anchor="middle">≤0.34 s</text>
+<rect x="554.0" y="214.0" width="74.0" height="52.0" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="591.0" y="237.0" font-size="14" fill="#1f2328" text-anchor="middle">播放</text>
+<text x="591.0" y="255.0" font-size="12" fill="#656d76" text-anchor="middle">0.2 s</text>
+<line x1="630.0" y1="208.0" x2="630.0" y2="272.0" stroke="#1f2328" stroke-width="2.0"/>
+<rect x="635.0" y="222.0" width="151.8" height="17.0" rx="3" fill="#ffffff"/>
+<text x="640.0" y="235.0" font-size="12" fill="#1f2328" text-anchor="start" font-weight="600">设计目标 P50 ≤ 1.10 s</text>
+<rect x="635.0" y="240.0" width="251.7" height="17.0" rx="3" fill="#ffffff"/>
+<text x="640.0" y="253.0" font-size="12" fill="#656d76" text-anchor="start">省去独立 ASR 定稿等待，保留出声前文本层</text>
+<text x="32.0" y="312.0" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">端到端 S2S</text>
+<text x="32.0" y="330.0" font-size="12" fill="#656d76" text-anchor="start">常规对话回合</text>
+<rect x="210.0" y="292.0" width="138.6" height="52.0" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="279.3" y="315.0" font-size="14" fill="#1f2328" text-anchor="middle">提交与编码</text>
+<text x="279.3" y="333.0" font-size="12" fill="#656d76" text-anchor="middle">≈0.37 s</text>
+<rect x="352.6" y="292.0" width="131.0" height="52.0" rx="6" fill="#fbefff" stroke="#8250df" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="418.1" y="315.0" font-size="14" fill="#1f2328" text-anchor="middle">首音频增量</text>
+<text x="418.1" y="333.0" font-size="12" fill="#656d76" text-anchor="middle">≈0.35 s</text>
+<rect x="485.6" y="292.0" width="74.0" height="52.0" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="522.6" y="315.0" font-size="14" fill="#1f2328" text-anchor="middle">播放</text>
+<text x="522.6" y="333.0" font-size="12" fill="#656d76" text-anchor="middle">0.2 s</text>
+<line x1="561.6" y1="286.0" x2="561.6" y2="350.0" stroke="#1f2328" stroke-width="2.0"/>
+<rect x="566.6" y="309.0" width="279.8" height="17.0" rx="3" fill="#ffffff"/>
+<text x="571.6" y="322.0" font-size="12" fill="#1f2328" text-anchor="start" font-weight="600">有内容首音 0.87–0.96 s（实测端到端总耗时）</text>
+<text x="32.0" y="396.0" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">端到端 S2S</text>
+<text x="32.0" y="414.0" font-size="12" fill="#656d76" text-anchor="start">原生工具调用回合</text>
+<rect x="210.0" y="376.0" width="138.6" height="52.0" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+<text x="279.3" y="399.0" font-size="14" fill="#1f2328" text-anchor="middle">提交与识别</text>
+<text x="279.3" y="417.0" font-size="12" fill="#656d76" text-anchor="middle">≈0.37 s</text>
+<rect x="352.6" y="376.0" width="161.4" height="52.0" rx="6" fill="#fbefff" stroke="#8250df" stroke-width="1.5"/>
+<text x="433.3" y="399.0" font-size="14" fill="#1f2328" text-anchor="middle">产出函数调用</text>
+<text x="433.3" y="417.0" font-size="12" fill="#656d76" text-anchor="middle">累计 ≈0.80 s</text>
+<rect x="516.0" y="376.0" width="20.8" height="52.0" rx="3" fill="#f6f8fa" stroke="#656d76" stroke-width="1.5"/>
+<line x1="540.6" y1="360.0" x2="540.6" y2="434.0" stroke="#656d76" stroke-width="2.0" stroke-dasharray="5 4"/>
+<rect x="543.6" y="357.0" width="240.6" height="17.0" rx="3" fill="#ffffff"/>
+<text x="548.6" y="370.0" font-size="12" fill="#656d76" text-anchor="start">有声音 ≈0.87 s：本地播报预合成提示音</text>
+<rect x="538.8" y="376.0" width="469.2" height="52.0" rx="6" fill="#fbefff" stroke="#8250df" stroke-width="1.5"/>
+<text x="773.4" y="399.0" font-size="14" fill="#1f2328" text-anchor="middle">回传结果 → 二次模型生成与语音合成</text>
+<text x="773.4" y="417.0" font-size="12" fill="#656d76" text-anchor="middle">≈1.20 s（实测主要耗时瓶颈，可通过静默收口消除）</text>
+<line x1="1010.0" y1="370.0" x2="1010.0" y2="434.0" stroke="#1f2328" stroke-width="2.0"/>
+<rect x="1013.0" y="385.0" width="106.0" height="17.0" rx="3" fill="#ffffff"/>
+<text x="1018.0" y="398.0" font-size="12" fill="#1f2328" text-anchor="start" font-weight="600">有内容 ≈2.10 s</text>
+<rect x="1013.0" y="403.0" width="59.0" height="17.0" rx="3" fill="#ffffff"/>
+<text x="1018.0" y="416.0" font-size="12" fill="#656d76" text-anchor="start">（实测）</text>
+<line x1="210.0" y1="446.0" x2="1160.0" y2="446.0" stroke="#656d76" stroke-width="1.5"/>
+<line x1="210.0" y1="446.0" x2="210.0" y2="453.0" stroke="#656d76" stroke-width="1.5"/>
+<text x="210.0" y="469.0" font-size="12" fill="#656d76" text-anchor="start">0.0 s（松键）</text>
+<line x1="248.0" y1="446.0" x2="248.0" y2="449.0" stroke="#656d76" stroke-width="1.5"/>
+<line x1="286.0" y1="446.0" x2="286.0" y2="449.0" stroke="#656d76" stroke-width="1.5"/>
+<line x1="324.0" y1="446.0" x2="324.0" y2="449.0" stroke="#656d76" stroke-width="1.5"/>
+<line x1="362.0" y1="446.0" x2="362.0" y2="449.0" stroke="#656d76" stroke-width="1.5"/>
+<line x1="400.0" y1="446.0" x2="400.0" y2="453.0" stroke="#656d76" stroke-width="1.5"/>
+<text x="400.0" y="469.0" font-size="12" fill="#656d76" text-anchor="middle">0.5 s</text>
+<line x1="438.0" y1="446.0" x2="438.0" y2="449.0" stroke="#656d76" stroke-width="1.5"/>
+<line x1="476.0" y1="446.0" x2="476.0" y2="449.0" stroke="#656d76" stroke-width="1.5"/>
+<line x1="514.0" y1="446.0" x2="514.0" y2="449.0" stroke="#656d76" stroke-width="1.5"/>
+<line x1="552.0" y1="446.0" x2="552.0" y2="449.0" stroke="#656d76" stroke-width="1.5"/>
+<line x1="590.0" y1="446.0" x2="590.0" y2="453.0" stroke="#656d76" stroke-width="1.5"/>
+<text x="590.0" y="469.0" font-size="12" fill="#656d76" text-anchor="middle">1.0 s</text>
+<line x1="628.0" y1="446.0" x2="628.0" y2="449.0" stroke="#656d76" stroke-width="1.5"/>
+<line x1="666.0" y1="446.0" x2="666.0" y2="449.0" stroke="#656d76" stroke-width="1.5"/>
+<line x1="704.0" y1="446.0" x2="704.0" y2="449.0" stroke="#656d76" stroke-width="1.5"/>
+<line x1="742.0" y1="446.0" x2="742.0" y2="449.0" stroke="#656d76" stroke-width="1.5"/>
+<line x1="780.0" y1="446.0" x2="780.0" y2="453.0" stroke="#656d76" stroke-width="1.5"/>
+<text x="780.0" y="469.0" font-size="12" fill="#656d76" text-anchor="middle">1.5 s</text>
+<line x1="818.0" y1="446.0" x2="818.0" y2="449.0" stroke="#656d76" stroke-width="1.5"/>
+<line x1="856.0" y1="446.0" x2="856.0" y2="449.0" stroke="#656d76" stroke-width="1.5"/>
+<line x1="894.0" y1="446.0" x2="894.0" y2="449.0" stroke="#656d76" stroke-width="1.5"/>
+<line x1="932.0" y1="446.0" x2="932.0" y2="449.0" stroke="#656d76" stroke-width="1.5"/>
+<line x1="970.0" y1="446.0" x2="970.0" y2="453.0" stroke="#656d76" stroke-width="1.5"/>
+<text x="970.0" y="469.0" font-size="12" fill="#656d76" text-anchor="middle">2.0 s</text>
+<line x1="1008.0" y1="446.0" x2="1008.0" y2="449.0" stroke="#656d76" stroke-width="1.5"/>
+<line x1="1046.0" y1="446.0" x2="1046.0" y2="449.0" stroke="#656d76" stroke-width="1.5"/>
+<line x1="1084.0" y1="446.0" x2="1084.0" y2="449.0" stroke="#656d76" stroke-width="1.5"/>
+<line x1="1122.0" y1="446.0" x2="1122.0" y2="449.0" stroke="#656d76" stroke-width="1.5"/>
+<line x1="1160.0" y1="446.0" x2="1160.0" y2="453.0" stroke="#656d76" stroke-width="1.5"/>
+<text x="1160.0" y="469.0" font-size="12" fill="#656d76" text-anchor="middle">2.5 s</text>
+<text x="32.0" y="502.0" font-size="12" fill="#656d76" text-anchor="start">注：计时起点为物理按键松开时刻（上行 Opus 16 kHz）；开放麦场景需在此基础上叠加 300–800 ms 的本地或服务端端点判停等待。</text>
+<text x="32.0" y="524.0" font-size="12" fill="#656d76" text-anchor="start">级联未做流式预建连与短语切分时的朴素实现实测首音为 3.6 s；优化至 1.1–1.4 s 的各分段条件详见 02-architectures/cascade.md。</text>
 </svg>

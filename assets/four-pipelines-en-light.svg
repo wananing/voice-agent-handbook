@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 584" width="100%" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
+<defs><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#656d76"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker></defs>
+<rect x="0" y="0" width="1200" height="584" fill="#ffffff"/>
+<text x="32.0" y="52.0" font-size="20" fill="#1f2328" text-anchor="start" font-weight="600">Four Real-Time Voice Pipeline Topologies and Control Boundaries</text>
+<text x="32.0" y="78.0" font-size="14" fill="#656d76" text-anchor="start">Two architectural invariants: whether an explicit pre-speech text layer exists, and who owns turn endpointing</text>
+<rect x="32.0" y="104.0" width="272.0" height="448.0" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="48.0" y="130.0" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">1. Cascade</text>
+<text x="48.0" y="148.0" font-size="12" fill="#656d76" text-anchor="start">STT → LLM → TTS</text>
+<text x="150.0" y="174.0" font-size="12" fill="#656d76" text-anchor="middle">User Audio</text>
+<line x1="150.0" y1="180.0" x2="150.0" y2="196.0" stroke="#656d76" stroke-width="1.5" marker-end="url(#a-mute)"/>
+<rect x="76.0" y="198.0" width="148.0" height="32.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="150.0" y="219.0" font-size="14" fill="#1f2328" text-anchor="middle">Streaming STT</text>
+<line x1="150.0" y1="230.0" x2="150.0" y2="250.0" stroke="#0969da" stroke-width="1.5" marker-end="url(#a-blue)"/>
+<text x="160.0" y="244.0" font-size="12" fill="#0969da" text-anchor="start">text</text>
+<rect x="76.0" y="252.0" width="148.0" height="32.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="150.0" y="273.0" font-size="14" fill="#1f2328" text-anchor="middle">Text LLM</text>
+<line x1="150.0" y1="284.0" x2="150.0" y2="304.0" stroke="#0969da" stroke-width="1.5" marker-end="url(#a-blue)"/>
+<text x="160.0" y="298.0" font-size="12" fill="#0969da" text-anchor="start">text</text>
+<rect x="76.0" y="306.0" width="148.0" height="32.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="150.0" y="327.0" font-size="14" fill="#1f2328" text-anchor="middle">Streaming TTS</text>
+<line x1="150.0" y1="338.0" x2="150.0" y2="356.0" stroke="#656d76" stroke-width="1.5" marker-end="url(#a-mute)"/>
+<text x="150.0" y="372.0" font-size="12" fill="#656d76" text-anchor="middle">Agent Audio</text>
+<line x1="48.0" y1="390.0" x2="288.0" y2="390.0" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="48.0" y="412.0" font-size="12" fill="#656d76" text-anchor="start">Text Layer</text>
+<text x="48.0" y="430.0" font-size="14" fill="#1f2328" text-anchor="start">Explicit text between stages</text>
+<text x="48.0" y="448.0" font-size="12" fill="#656d76" text-anchor="start">Pre-speech filtering &amp; templates</text>
+<text x="48.0" y="474.0" font-size="12" fill="#656d76" text-anchor="start">Endpointing:</text>
+<text x="128.0" y="474.0" font-size="14" fill="#1a7f37" text-anchor="start" font-weight="600">Local Runtime</text>
+<text x="48.0" y="492.0" font-size="12" fill="#656d76" text-anchor="start">VAD + semantic EOT / PTT</text>
+<line x1="48.0" y1="506.0" x2="288.0" y2="506.0" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="48.0" y="526.0" font-size="12" fill="#656d76" text-anchor="start">Examples</text>
+<text x="288.0" y="526.0" font-size="12" fill="#1f2328" text-anchor="end">pipecat · livekit-agents</text>
+<text x="288.0" y="543.0" font-size="12" fill="#656d76" text-anchor="end">xiaozhi-esp32-server</text>
+<rect x="320.0" y="104.0" width="272.0" height="448.0" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="336.0" y="130.0" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">2. Half-Cascade</text>
+<text x="336.0" y="148.0" font-size="12" fill="#656d76" text-anchor="start">Audio LLM → TTS</text>
+<text x="438.0" y="174.0" font-size="12" fill="#656d76" text-anchor="middle">User Audio</text>
+<line x1="438.0" y1="180.0" x2="438.0" y2="198.0" stroke="#656d76" stroke-width="1.5" marker-end="url(#a-mute)"/>
+<rect x="356.0" y="200.0" width="164.0" height="52.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="438.0" y="223.0" font-size="14" fill="#1f2328" text-anchor="middle">Audio LLM</text>
+<text x="438.0" y="241.0" font-size="12" fill="#656d76" text-anchor="middle">Audio in → Text out</text>
+<line x1="438.0" y1="252.0" x2="438.0" y2="302.0" stroke="#0969da" stroke-width="1.5" marker-end="url(#a-blue)"/>
+<text x="448.0" y="281.0" font-size="12" fill="#0969da" text-anchor="start">text stream</text>
+<rect x="356.0" y="304.0" width="164.0" height="34.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="438.0" y="326.0" font-size="14" fill="#1f2328" text-anchor="middle">Dedicated TTS</text>
+<line x1="438.0" y1="338.0" x2="438.0" y2="356.0" stroke="#656d76" stroke-width="1.5" marker-end="url(#a-mute)"/>
+<text x="438.0" y="372.0" font-size="12" fill="#656d76" text-anchor="middle">Agent Audio</text>
+<line x1="336.0" y1="390.0" x2="576.0" y2="390.0" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="336.0" y="412.0" font-size="12" fill="#656d76" text-anchor="start">Text Layer</text>
+<text x="336.0" y="430.0" font-size="14" fill="#1f2328" text-anchor="start">Audio LLM emits text stream</text>
+<text x="336.0" y="448.0" font-size="12" fill="#656d76" text-anchor="start">Pre-speech text + unified voice</text>
+<text x="336.0" y="474.0" font-size="12" fill="#656d76" text-anchor="start">Endpointing:</text>
+<text x="416.0" y="474.0" font-size="14" fill="#1a7f37" text-anchor="start" font-weight="600">Local Runtime</text>
+<text x="336.0" y="492.0" font-size="12" fill="#656d76" text-anchor="start">No ASR wait; local endpointing</text>
+<line x1="336.0" y1="506.0" x2="576.0" y2="506.0" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="336.0" y="526.0" font-size="12" fill="#656d76" text-anchor="start">Examples</text>
+<text x="576.0" y="526.0" font-size="12" fill="#1f2328" text-anchor="end">livekit-agents · pipecat</text>
+<text x="576.0" y="543.0" font-size="12" fill="#656d76" text-anchor="end">Ultravox · Step-Audio2</text>
+<rect x="608.0" y="104.0" width="272.0" height="448.0" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="624.0" y="130.0" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">3. End-to-End S2S</text>
+<text x="624.0" y="148.0" font-size="12" fill="#656d76" text-anchor="start">Audio In → Audio Out</text>
+<text x="706.0" y="174.0" font-size="12" fill="#656d76" text-anchor="middle">User Audio</text>
+<line x1="706.0" y1="180.0" x2="706.0" y2="206.0" stroke="#656d76" stroke-width="1.5" marker-end="url(#a-mute)"/>
+<rect x="628.0" y="208.0" width="156.0" height="98.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="706.0" y="234.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Realtime S2S Model</text>
+<text x="706.0" y="254.0" font-size="12" fill="#656d76" text-anchor="middle">Native audio-to-audio</text>
+<text x="706.0" y="286.0" font-size="12" fill="#0969da" text-anchor="middle">Co-emitted transcript</text>
+<line x1="784.0" y1="256.0" x2="804.0" y2="256.0" stroke="#656d76" stroke-width="1.5" stroke-dasharray="5 4" marker-start="url(#a-mute)" marker-end="url(#a-mute)"/>
+<rect x="806.0" y="236.0" width="62.0" height="40.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="837.0" y="261.0" font-size="14" fill="#1f2328" text-anchor="middle">Tools</text>
+<line x1="706.0" y1="306.0" x2="706.0" y2="356.0" stroke="#656d76" stroke-width="1.5" marker-end="url(#a-mute)"/>
+<text x="706.0" y="372.0" font-size="12" fill="#656d76" text-anchor="middle">Agent Audio</text>
+<line x1="624.0" y1="390.0" x2="864.0" y2="390.0" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="624.0" y="412.0" font-size="12" fill="#656d76" text-anchor="start">Text Layer</text>
+<text x="624.0" y="430.0" font-size="14" fill="#1f2328" text-anchor="start">Co-emitted transcript (~tens of ms)</text>
+<text x="624.0" y="448.0" font-size="12" fill="#656d76" text-anchor="start">No pre-speech full text gate</text>
+<text x="624.0" y="474.0" font-size="12" fill="#656d76" text-anchor="start">Endpointing:</text>
+<text x="704.0" y="474.0" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">Upstream Server</text>
+<text x="624.0" y="492.0" font-size="12" fill="#656d76" text-anchor="start">Server VAD (optional manual commit)</text>
+<line x1="624.0" y1="506.0" x2="864.0" y2="506.0" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="624.0" y="526.0" font-size="12" fill="#656d76" text-anchor="start">Examples</text>
+<text x="864.0" y="526.0" font-size="12" fill="#1f2328" text-anchor="end">OpenAI Realtime · Gemini Live</text>
+<text x="864.0" y="543.0" font-size="12" fill="#656d76" text-anchor="end">Qwen-Omni / Muse Realtime</text>
+<rect x="896.0" y="104.0" width="272.0" height="448.0" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="912.0" y="130.0" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">4. Full-Duplex</text>
+<text x="912.0" y="148.0" font-size="12" fill="#656d76" text-anchor="start">Simultaneous Listen &amp; Speak</text>
+<text x="1032.0" y="174.0" font-size="12" fill="#656d76" text-anchor="middle">Continuous Duplex Streams (80 ms)</text>
+<line x1="1006.0" y1="182.0" x2="1006.0" y2="210.0" stroke="#656d76" stroke-width="1.5" marker-end="url(#a-mute)"/>
+<line x1="1058.0" y1="210.0" x2="1058.0" y2="182.0" stroke="#656d76" stroke-width="1.5" marker-end="url(#a-mute)"/>
+<text x="998.0" y="200.0" font-size="12" fill="#656d76" text-anchor="end">In</text>
+<text x="1066.0" y="200.0" font-size="12" fill="#656d76" text-anchor="start">Out</text>
+<rect x="920.0" y="212.0" width="224.0" height="68.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="1032.0" y="243.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Native Full-Duplex Model</text>
+<text x="1032.0" y="261.0" font-size="12" fill="#656d76" text-anchor="middle">No turn events · Duplex I/O</text>
+<rect x="916.0" y="296.0" width="232.0" height="74.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="928.0" y="318.0" font-size="12" fill="#1f2328" text-anchor="start" font-weight="600">Assembled Duplex (Unmute)</text>
+<text x="928.0" y="338.0" font-size="12" fill="#656d76" text-anchor="start">Streaming cascade + STT pause head</text>
+<text x="928.0" y="356.0" font-size="12" fill="#656d76" text-anchor="start">Instant barge-in; turn-alternating</text>
+<line x1="912.0" y1="390.0" x2="1152.0" y2="390.0" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="912.0" y="412.0" font-size="12" fill="#656d76" text-anchor="start">Text Layer</text>
+<text x="912.0" y="430.0" font-size="14" fill="#1f2328" text-anchor="start">Native: inner monologue +80 ms</text>
+<text x="912.0" y="448.0" font-size="12" fill="#656d76" text-anchor="start">Assembled (unmute): cascade text</text>
+<text x="912.0" y="474.0" font-size="12" fill="#656d76" text-anchor="start">Endpointing:</text>
+<text x="992.0" y="474.0" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">Implicit Inside Model</text>
+<text x="912.0" y="492.0" font-size="12" fill="#656d76" text-anchor="start">80 ms frame-level speak/pad token</text>
+<line x1="912.0" y1="506.0" x2="1152.0" y2="506.0" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="912.0" y="526.0" font-size="12" fill="#656d76" text-anchor="start">Examples</text>
+<text x="1152.0" y="526.0" font-size="12" fill="#1f2328" text-anchor="end">Moshi (native full-duplex)</text>
+<text x="1152.0" y="543.0" font-size="12" fill="#656d76" text-anchor="end">Unmute (streaming cascade)</text>
+</svg>

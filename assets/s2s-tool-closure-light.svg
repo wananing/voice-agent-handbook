@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="100%" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
+<defs><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#656d76"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8250df"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="a-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#bc4c00"/></marker></defs>
+<rect x="0" y="0" width="1200" height="520" fill="#ffffff"/>
+<text x="32.0" y="52.0" font-size="20" fill="#1f2328" text-anchor="start" font-weight="600">S2S 工具回合收口策略对比：回传再生成 vs 静默收口与本地直报</text>
+<text x="32.0" y="78.0" font-size="14" fill="#656d76" text-anchor="start">将能力外置给工具层时，采用静默收口配合本地模板或 TTS 直报可省去二次模型生成（约 0.8–1.2 s），且打断时必须补发收口回执</text>
+<rect x="32.0" y="108.0" width="1136.0" height="116.0" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="48.0" y="134.0" font-size="14" fill="#8250df" text-anchor="start" font-weight="600">路线 A：标准回传再生成（实测有内容首音 ≈ 2.1 s）</text>
+<rect x="48.0" y="152.0" width="196.0" height="54.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="146.0" y="176.0" font-size="14" fill="#1f2328" text-anchor="middle">1. S2S 首轮推理</text>
+<text x="146.0" y="194.0" font-size="12" fill="#656d76" text-anchor="middle">function_call (≈0.8 s)</text>
+<line x1="244.0" y1="179.0" x2="278.0" y2="179.0" stroke="#656d76" stroke-width="1.5" marker-end="url(#a-mute)"/>
+<rect x="280.0" y="152.0" width="184.0" height="54.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="372.0" y="176.0" font-size="14" fill="#1f2328" text-anchor="middle">2. 本地执行工具</text>
+<text x="372.0" y="194.0" font-size="12" fill="#656d76" text-anchor="middle">业务校验与执行 (1–50 ms)</text>
+<line x1="464.0" y1="179.0" x2="498.0" y2="179.0" stroke="#8250df" stroke-width="1.5" marker-end="url(#a-purple)"/>
+<rect x="500.0" y="152.0" width="252.0" height="54.0" rx="6" fill="#fbefff" stroke="#8250df" stroke-width="1.5"/>
+<text x="626.0" y="176.0" font-size="14" fill="#1f2328" text-anchor="middle">3. 回传结果 + response.create</text>
+<text x="626.0" y="194.0" font-size="12" fill="#656d76" text-anchor="middle">强制触发上游二次生成</text>
+<line x1="752.0" y1="179.0" x2="786.0" y2="179.0" stroke="#8250df" stroke-width="1.5" marker-end="url(#a-purple)"/>
+<rect x="788.0" y="152.0" width="360.0" height="54.0" rx="6" fill="#fbefff" stroke="#8250df" stroke-width="1.5"/>
+<text x="968.0" y="176.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">4. S2S 二次推理与合成（+1.2 s）</text>
+<text x="968.0" y="194.0" font-size="12" fill="#656d76" text-anchor="middle">耗时高，且数字与专名易被二次改写</text>
+<rect x="32.0" y="244.0" width="1136.0" height="116.0" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+<text x="48.0" y="270.0" font-size="14" fill="#1a7f37" text-anchor="start" font-weight="600">路线 B：静默收口 + 本地模板 / 本地 TTS 直报（有内容首音 ≈ 1.15–1.30 s，节省 ≈ 0.85 s）</text>
+<rect x="48.0" y="288.0" width="196.0" height="54.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="146.0" y="312.0" font-size="14" fill="#1f2328" text-anchor="middle">1. S2S 首轮推理</text>
+<text x="146.0" y="330.0" font-size="12" fill="#656d76" text-anchor="middle">function_call (≈0.8 s)</text>
+<line x1="244.0" y1="315.0" x2="278.0" y2="315.0" stroke="#656d76" stroke-width="1.5" marker-end="url(#a-mute)"/>
+<rect x="280.0" y="288.0" width="184.0" height="54.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="372.0" y="312.0" font-size="14" fill="#1f2328" text-anchor="middle">2. 前置校验与执行</text>
+<text x="372.0" y="330.0" font-size="12" fill="#656d76" text-anchor="middle">幂等键去重 (1–50 ms)</text>
+<line x1="464.0" y1="315.0" x2="498.0" y2="315.0" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#a-green)"/>
+<rect x="500.0" y="288.0" width="276.0" height="54.0" rx="6" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+<text x="638.0" y="312.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">3. 静默收口（省略再生成）</text>
+<text x="638.0" y="330.0" font-size="12" fill="#656d76" text-anchor="middle">仅回传 function_call_output 闭合</text>
+<line x1="776.0" y1="315.0" x2="810.0" y2="315.0" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#a-green)"/>
+<rect x="812.0" y="288.0" width="336.0" height="54.0" rx="6" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+<text x="980.0" y="312.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">4. 仲裁器播报模板 / 本地 TTS</text>
+<text x="980.0" y="330.0" font-size="12" fill="#656d76" text-anchor="middle">措辞确定，按客户端播放回执记账</text>
+<rect x="32.0" y="380.0" width="1136.0" height="108.0" rx="6" fill="#fff1e5" stroke="#bc4c00" stroke-width="1.5"/>
+<text x="48.0" y="406.0" font-size="14" fill="#bc4c00" text-anchor="start" font-weight="600">打断收口不变量（实测 40 次播报中途打断对照）</text>
+<rect x="48.0" y="420.0" width="530.0" height="54.0" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="313.0" y="444.0" font-size="14" fill="#1f2328" text-anchor="middle">反例：打断后仅停播、遗留悬空调用状态</text>
+<text x="313.0" y="462.0" font-size="12" fill="#656d76" text-anchor="middle">后续回合正常恢复出声率：15 / 20（易沉默）</text>
+<line x1="578.0" y1="447.0" x2="616.0" y2="447.0" stroke="#bc4c00" stroke-width="1.5" marker-end="url(#a-orange)"/>
+<rect x="618.0" y="420.0" width="530.0" height="54.0" rx="6" fill="#ffffff" stroke="#bc4c00" stroke-width="1.5"/>
+<text x="883.0" y="444.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">规范：打断时补发收口回执 {"interrupted": true}</text>
+<text x="883.0" y="462.0" font-size="12" fill="#656d76" text-anchor="middle">后续回合正常恢复出声率：20 / 20（0 死锁）</text>
+</svg>

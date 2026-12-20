@@ -2,6 +2,8 @@
 
 [中文](README.md) · English · [Online documentation](https://wananing.github.io/voice-agent-handbook/)
 
+<img src="./assets/social-preview.png" alt="Voice Agent Handbook — Real-Time Pipelines, Turn Control & 28 Codebase Audits" width="100%">
+
 This repository documents system architectures and open-source implementations for real-time voice agents. Written for engineers designing, building, or evaluating voice interaction systems, it consists of two parts:
 
 1. **Pipeline architectures and core mechanisms**: An analysis of the operational boundaries among four pipeline topologies—cascade (STT → LLM → TTS), half-cascade, end-to-end speech-to-speech (S2S), and native full-duplex—followed by technical breakdowns of seven core runtime mechanisms: endpointing, barge-in and context truncation, first-audio latency control, tool-call closure, session recovery, audio preprocessing, and system evaluation.
@@ -20,11 +22,16 @@ This documentation is structured around three recurring engineering problems (ex
 3. **Externalizing reasoning from end-to-end S2S models**: Current S2S models trail same-generation text models in reasoning and instruction adherence, though the gap depends on task scope. On a frozen 63-utterance single-step tool-selection benchmark, native S2S function calling achieved 81% accuracy compared with 84% for a small text LLM; the substantive gap lies in multi-step reasoning, long-context retention, and refraining from fabricating unprovided facts. Production architectures typically restrict S2S to conversational presence and prosody while externalizing state validation, execution gates, and complex reasoning to deterministic tool layers and background text models. Because each externalized operation introduces a tool turn—and S2S post-tool regeneration adds ~1.2 s over an ordinary turn—externalization must be paired with silent tool closure and local template or local TTS playback to avoid a second S2S generation pass. See [s2s-intelligence-externalization](02-architectures/essays/s2s-intelligence-externalization.md), [s2s](02-architectures/s2s.md), and [tool-calls](03-mechanisms/tool-calls.md).
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/latency-timeline-dark.svg">
-  <img alt="Per-stage time breakdown from end of user speech to first content audio across cascade, half-cascade, and S2S pipelines" src="./assets/latency-timeline-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/latency-timeline-en-dark.svg">
+  <img alt="Per-stage time breakdown from end of user speech to first content audio across cascade, half-cascade, and S2S pipelines" src="./assets/latency-timeline-en-light.svg" width="100%">
 </picture>
 
 Solid boxes denote measured values; dashed boxes denote calculated estimates or design targets. Data attribution rules are detailed below.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/s2s-tool-closure-en-dark.svg">
+  <img alt="S2S tool-turn closure comparison: standard upstream regeneration (~2.1 s) versus silent closure with local verbatim or TTS playout (~1.15–1.30 s) and barge-in closure invariant" src="./assets/s2s-tool-closure-en-light.svg" width="100%">
+</picture>
 
 ## Navigation
 
@@ -35,8 +42,8 @@ The repository is organized into five layers with three primary entry paths:
 - **For architecture selection**: Start in [decision-guide](05-comparison/decision-guide.md), which provides eight scoping questions, a selection decision tree, and six reference configurations with documented constraints.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/handbook-map-dark.svg">
-  <img alt="Five-layer repository structure and cross-references between mechanism and project pages" src="./assets/handbook-map-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/handbook-map-en-dark.svg">
+  <img alt="Five-layer repository structure and cross-references between mechanism and project pages" src="./assets/handbook-map-en-light.svg" width="100%">
 </picture>
 
 ## Companion Runtime: voice-agent-kit
@@ -50,14 +57,14 @@ This repository covers architectural specifications and source-code analysis rat
 ## Repository Structure
 
 - **[01-foundations](01-foundations/)**: Shared engineering definitions and metrics—sample rates and framing, first-token versus finalization latency in streaming ASR, three streaming modes in TTS, VAD versus semantic endpointing, WebSocket versus WebRTC transport trade-offs, and single-turn latency budgeting.
-- **[02-architectures](02-architectures/)**: Detailed analyses of the four pipeline topologies ([cascade](02-architectures/cascade.md), [half-cascade](02-architectures/half-cascade.md), [s2s](02-architectures/s2s.md), [full-duplex](02-architectures/full-duplex.md)), three pipeline-independent invariants ([turn-model](02-architectures/turn-model.md), [floor-control](02-architectures/floor-control.md), [state-and-context](02-architectures/state-and-context.md)), and the three technical essays under `essays/`.
+- **[02-architectures](02-architectures/)**: Detailed analyses of the four pipeline topologies ([cascade](02-architectures/cascade.md), [half-cascade](02-architectures/half-cascade.md), [s2s](02-architectures/s2s.md), [full-duplex](02-architectures/full-duplex.md)), three pipeline-independent invariants ([turn-model](02-architectures/turn-model.md), [floor-control](02-architectures/floor-control.md), [state-and-context](02-architectures/state-and-context.md)), and four in-depth technical monographs under `essays/` (including [OpenAI Skydive: Duplex Audio-Visual Computer-Use Architecture](02-architectures/essays/openai-skydive-live-computer-use.md)).
 - **[03-mechanisms](03-mechanisms/)**: Engineering analyses of the seven core mechanisms—[turn-detection](03-mechanisms/turn-detection.md), [interruption](03-mechanisms/interruption.md), [first-audio](03-mechanisms/first-audio.md), [tool-calls](03-mechanisms/tool-calls.md), [session-recovery](03-mechanisms/session-recovery.md), [audio-preprocessing](03-mechanisms/audio-preprocessing.md), and [evaluation](03-mechanisms/evaluation.md).
 - **[04-projects](04-projects/)**: Code-level audits of 28 open-source repositories grouped into eight functional categories, each pinned to a documented commit hash.
 - **[05-comparison](05-comparison/)**: Side-by-side [framework-matrix](05-comparison/framework-matrix.md), [model-matrix](05-comparison/model-matrix.md) (including verified commercial licensing terms for model weights), and [decision-guide](05-comparison/decision-guide.md).
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/four-pipelines-dark.svg">
-  <img alt="Module topology and endpointing responsibility across cascade, half-cascade, S2S, and full-duplex pipelines" src="./assets/four-pipelines-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/four-pipelines-en-dark.svg">
+  <img alt="Module topology and endpointing responsibility across cascade, half-cascade, S2S, and full-duplex pipelines" src="./assets/four-pipelines-en-light.svg" width="100%">
 </picture>
 
 ## Representative Source-Analysis Findings
@@ -78,8 +85,8 @@ Each finding below is verified against upstream source code or controlled test r
 12. **`xiaozhi-esp32` omits turn identifiers on the wire, and its reference server does not truncate interrupted assistant responses**: Firmware gates incoming audio packets solely on the connection-level `session_id` and local `Speaking` state (`application.cc:OnIncomingAudio`). Upon interruption, `xiaozhi-esp32-server` appends the entire LLM-generated text to conversation history (`core/connection.py`), and the device reports no playback position, causing stored context to diverge from what was actually played. ([interruption](03-mechanisms/interruption.md), commits `8ce50d2` and `87c6df77`)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/project-landscape-dark.svg">
-  <img alt="Functional placement of the 28 analyzed open-source repositories across the voice agent pipeline" src="./assets/project-landscape-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/project-landscape-en-dark.svg">
+  <img alt="Functional placement of the 28 analyzed open-source repositories across the voice agent pipeline" src="./assets/project-landscape-en-light.svg" width="100%">
 </picture>
 
 ## Data Sources and Attribution Rules

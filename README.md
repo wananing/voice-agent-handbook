@@ -2,6 +2,8 @@
 
 中文 · [English](README.en.md) · [在线文档](https://wananing.github.io/voice-agent-handbook/)
 
+<img src="./assets/social-preview.png" alt="Voice Agent Handbook — 实时语音系统架构规范与 28 个开源项目源码分析" width="100%">
+
 本仓库是一份实时语音 Agent 的系统架构与开源实现分析文档，面向从事语音交互系统设计、开发与选型的工程师，包含以下两部分内容：
 
 1. **链路架构与核心机制**：对比级联（STT → LLM → TTS）、半级联、端到端语音模型（S2S）与原生全双工四类架构的适用边界，并拆解端点判停、打断与上下文截断、首音延迟控制、工具调用收口、会话恢复、音频前处理与系统评测七项核心机制的技术方案。
@@ -25,6 +27,11 @@
 </picture>
 
 图中实线框表示实测数据，虚线框表示理论推算值或设计目标值；数据口径说明见后文。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/s2s-tool-closure-dark.svg">
+  <img alt="S2S 工具回合收口策略对比：标准回传再生成（约 2.1 s）与静默收口加本地模板或 TTS 直报（约 1.15–1.30 s）及打断收口不变量" src="./assets/s2s-tool-closure-light.svg" width="100%">
+</picture>
 
 ## 阅读与检索路径
 
@@ -52,7 +59,7 @@
 ## 目录结构
 
 - **[01-foundations](01-foundations/)（基础概念）**：界定后续章节共用的工程术语与度量口径，包括音频采样率与分帧编码、流式 ASR 的首字延迟与定稿延迟、流式 TTS 的三种形态、VAD 与语义判停的职责边界、WebSocket 与 WebRTC 的传输特性对比，以及单轮对话的延迟预算拆解。
-- **[02-architectures](02-architectures/)（架构模式）**：前四篇分别论述[级联](02-architectures/cascade.md)、[半级联](02-architectures/half-cascade.md)、[端到端 S2S](02-architectures/s2s.md) 和[原生全双工](02-architectures/full-duplex.md)四类链路的拓扑结构与优缺点；后三篇讨论独立于具体链路的公共架构约束，包括[回合模型](02-architectures/turn-model.md)（帧级 `turn_id` 绑定与明确终态）、[话筒归属与输出仲裁](02-architectures/floor-control.md)（发声授权、代际编号与队列冲刷）以及[状态与上下文管理](02-architectures/state-and-context.md)（本地权威状态记录与上游镜像重建）。`essays/` 目录收录三篇专题技术文章。
+- **[02-architectures](02-architectures/)（架构模式）**：前四篇分别论述[级联](02-architectures/cascade.md)、[半级联](02-architectures/half-cascade.md)、[端到端 S2S](02-architectures/s2s.md) 和[原生全双工](02-architectures/full-duplex.md)四类链路的拓扑结构与优缺点；后三篇讨论独立于具体链路的公共架构约束，包括[回合模型](02-architectures/turn-model.md)（帧级 `turn_id` 绑定与明确终态）、[话筒归属与输出仲裁](02-architectures/floor-control.md)（发声授权、代际编号与队列冲刷）以及[状态与上下文管理](02-architectures/state-and-context.md)（本地权威状态记录与上游镜像重建）。`essays/` 目录收录四篇深度专题（含 [OpenAI Skydive 实时音视频桌面控制架构剖析](02-architectures/essays/openai-skydive-live-computer-use.md)）。
 - **[03-mechanisms](03-mechanisms/)（核心机制）**：分别探讨[判停](03-mechanisms/turn-detection.md)、[打断与截断](03-mechanisms/interruption.md)、[首音优化](03-mechanisms/first-audio.md)、[工具回合](03-mechanisms/tool-calls.md)、[会话恢复与上下文同步](03-mechanisms/session-recovery.md)、[音频前处理](03-mechanisms/audio-preprocessing.md)及[评测方法](03-mechanisms/evaluation.md)。每篇均按"问题定义 → 主流技术路线与代价 → 开源项目实现对照 → 场景选型建议"的结构编排。
 - **[04-projects](04-projects/)（开源项目实现分析）**：覆盖 28 个开源仓库，按职责分为八类：编排框架（6 个）、开源全双工（2 个）、端到端音频模型（3 个）、ASR（4 个）、TTS（6 个）、判停与 VAD（2 个）、音频前处理与传输（3 个）、硬件端与配套服务端（2 个）。每篇文档顶部均标注所分析的基准 commit。
 - **[05-comparison](05-comparison/)（横向对比与选型指南）**：包括[编排框架对比矩阵](05-comparison/framework-matrix.md)、[开源模型与权重许可矩阵](05-comparison/model-matrix.md)及[选型决策指南](05-comparison/decision-guide.md)，区分架构层面的本质差异与工程实现进度差异。

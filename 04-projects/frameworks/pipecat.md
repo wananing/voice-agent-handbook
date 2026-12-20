@@ -216,3 +216,4 @@ S2S 链路（`examples/realtime/`）：移除 STT 与 TTS 节点，将 LLM 节�
 - 机制页：[判停](../../03-mechanisms/turn-detection.md)、[打断与截断](../../03-mechanisms/interruption.md)、[首音优化](../../03-mechanisms/first-audio.md)、[工具回合](../../03-mechanisms/tool-calls.md)、[会话恢复与上下文同步](../../03-mechanisms/session-recovery.md)、[音频前处理](../../03-mechanisms/audio-preprocessing.md)、[评测](../../03-mechanisms/evaluation.md)
 - 项目页：[pipecat-flows](pipecat-flows.md)、[livekit-agents](livekit-agents.md)、[smart-turn](../turn-vad/smart-turn.md)、[openai-realtime-agents](openai-realtime-agents.md)
 - 对比页：[framework-matrix](../../05-comparison/framework-matrix.md)、[decision-guide](../../05-comparison/decision-guide.md)
+- 专题页：[OpenAI Skydive 实时音视频桌面控制专题](../../02-architectures/essays/openai-skydive-live-computer-use.md)（对照 `OpenAILiveLLMService` 双通道委派与 `UIWorker` 界面协同）

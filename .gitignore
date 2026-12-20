@@ -8,9 +8,11 @@ __pycache__/
 
 # 本地渲染产物与站点构建目录
 *.png
+!assets/social-preview.png
 node_modules/
 .vitepress/dist/
 .vitepress/cache/
+.vitepress/.temp/
 public/
 
 # skill 评测工作区

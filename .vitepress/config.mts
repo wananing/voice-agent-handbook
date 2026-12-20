@@ -8,6 +8,33 @@ export default defineConfig({
   ignoreDeadLinks: true,
   srcExclude: ["_templates/**", "skills/**", "node_modules/**"],
 
+  head: [
+    ["meta", { property: "og:type", content: "website" }],
+    ["meta", { property: "og:title", content: "Voice Agent Handbook" }],
+    [
+      "meta",
+      {
+        property: "og:description",
+        content: "实时语音 Agent 系统架构规范与 28 个开源项目源码级对照分析",
+      },
+    ],
+    [
+      "meta",
+      {
+        property: "og:image",
+        content: "https://wananing.github.io/voice-agent-handbook/assets/social-preview.png",
+      },
+    ],
+    ["meta", { name: "twitter:card", content: "summary_large_image" }],
+    [
+      "meta",
+      {
+        name: "twitter:image",
+        content: "https://wananing.github.io/voice-agent-handbook/assets/social-preview.png",
+      },
+    ],
+  ],
+
   rewrites: {
     "README.md": "index.md",
     "(:dir)/README.md": "(:dir)/index.md",
@@ -54,7 +81,7 @@ export default defineConfig({
         ],
       },
       {
-        text: "02 · 架构策略与长文",
+        text: "02 · 架构模式与专题",
         collapsed: false,
         items: [
           { text: "导读", link: "/02-architectures/" },
@@ -64,10 +91,11 @@ export default defineConfig({
           { text: "原生全双工 (Full-Duplex)", link: "/02-architectures/full-duplex" },
           { text: "回合模型 (Turn Model)", link: "/02-architectures/turn-model" },
           { text: "话筒归属与输出仲裁", link: "/02-architectures/floor-control" },
-          { text: "状态与上下文唯一真相", link: "/02-architectures/state-and-context" },
-          { text: "长文：级联架构的首音优化", link: "/02-architectures/essays/cascade-first-audio-optimization" },
-          { text: "长文：半级联与混合架构", link: "/02-architectures/essays/half-cascade-hybrid-architecture" },
-          { text: "长文：S2S 架构下的智力外置", link: "/02-architectures/essays/s2s-intelligence-externalization" },
+          { text: "状态与上下文管理", link: "/02-architectures/state-and-context" },
+          { text: "专题：级联架构的首音优化", link: "/02-architectures/essays/cascade-first-audio-optimization" },
+          { text: "专题：半级联与混合架构", link: "/02-architectures/essays/half-cascade-hybrid-architecture" },
+          { text: "专题：S2S 架构下的智力外置", link: "/02-architectures/essays/s2s-intelligence-externalization" },
+          { text: "专题：OpenAI Skydive 实时桌面控制", link: "/02-architectures/essays/openai-skydive-live-computer-use" },
         ],
       },
       {
